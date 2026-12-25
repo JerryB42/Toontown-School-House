@@ -1,4 +1,5 @@
 from panda3d.core import *
+from otp.otpbase.PythonUtil import Enum
 
 RedeemErrors = Enum('Success, CodeDoesntExist, CodeIsExpired, CodeAlreadyRedeemed, AwardCouldntBeGiven, TooManyAttempts, SystemUnavailable, ')
 

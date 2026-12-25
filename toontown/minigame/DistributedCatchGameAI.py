@@ -1,9 +1,10 @@
-from DistributedMinigameAI import *
+from otp.otpbase.PythonUtil import roundHalfUp
+from .DistributedMinigameAI import *
 from toontown.ai.ToonBarrier import *
 from direct.fsm import ClassicFSM, State
 from direct.fsm import State
-import CatchGameGlobals
-import MinigameGlobals
+from . import CatchGameGlobals
+from . import MinigameGlobals
 
 class DistributedCatchGameAI(DistributedMinigameAI):
 
@@ -48,7 +49,7 @@ class DistributedCatchGameAI(DistributedMinigameAI):
             self.scoreDict[avId] = max(1, int(self.scoreDict[avId] / 2))
             if perfect:
                 self.notify.debug('PERFECT GAME!')
-                self.scoreDict[avId] += round(self.numFruits / 4.0)
+                self.scoreDict[avId] += roundHalfUp(self.numFruits / 4.0)
                 self.logAllPerfect()
 
         self.gameFSM.request('cleanup')

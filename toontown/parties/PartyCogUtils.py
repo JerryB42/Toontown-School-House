@@ -4,16 +4,17 @@
 #
 # Purpose: Utility functions and classes for the Party Cog Activity
 #===============================================================================
+from otp.otpbase.PythonUtil import roundHalfUp
 import math
 
 from panda3d.core import NodePath, Point3
 
-import PartyGlobals
+from . import PartyGlobals
 
 inverse_e = 1.0/math.e
 
 def getCogDistanceUnitsFromCenter(distance):
-    return int(round(distance * (PartyGlobals.CogActivityArenaLength/2.0)))
+    return int(roundHalfUp(distance * (PartyGlobals.CogActivityArenaLength/2.0)))
 
 
 class CameraManager:

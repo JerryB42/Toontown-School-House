@@ -28,9 +28,9 @@ from toontown.effects import Splash
 from toontown.minigame.MinigamePowerMeter import MinigamePowerMeter
 from toontown.minigame.ArrowKeys import ArrowKeys
 
-import PartyGlobals
-import PartyUtils
-from DistributedPartyTeamActivity import DistributedPartyTeamActivity
+from . import PartyGlobals
+from . import PartyUtils
+from .DistributedPartyTeamActivity import DistributedPartyTeamActivity
 
 
 class DistributedPartyTugOfWarActivity(DistributedPartyTeamActivity):
@@ -639,7 +639,7 @@ class DistributedPartyTugOfWarActivity(DistributedPartyTeamActivity):
                 if self.getAvatar(toonId):
                     self.getAvatar(toonId).loop("victory")
 
-        for ival in self.toonIdsToAnimIntervals.values():
+        for ival in list(self.toonIdsToAnimIntervals.values()):
             if ival is not None:
                 ival.finish()
 

@@ -121,7 +121,7 @@ class RPCClient:
         self._callQueue = []
         self._availableChannels = []
         self._runningChannels = {}
-        for x in xrange(rpc_client_pool.getValue()):
+        for x in range(rpc_client_pool.getValue()):
             channel = self.client.makeChannel(True)
             self.channels.append(channel)
             self._availableChannels.append(channel)
@@ -139,7 +139,7 @@ class RPCClient:
             tries = self.defaultTries
         elif _retry == False:
             tries = 1
-        elif isinstance(_retry, (int, long)):
+        elif isinstance(_retry, int):
             tries = _retry
         else:
             assert False
@@ -171,7 +171,7 @@ class RPCClient:
             call.begin(channel)
 
     def _task(self, task):
-        for channel, call in self._runningChannels.items():
+        for channel, call in list(self._runningChannels.items()):
             if not channel.run():
                 del self._runningChannels[channel]
                 call.onFinish()

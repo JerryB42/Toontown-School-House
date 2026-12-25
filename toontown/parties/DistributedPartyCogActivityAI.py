@@ -8,9 +8,9 @@ from direct.showbase.PythonUtil import bound as clamp
 
 from toontown.toonbase import TTLocalizer
 
-from DistributedPartyTeamActivityAI import DistributedPartyTeamActivityAI
-import PartyGlobals
-import PartyCogUtils
+from .DistributedPartyTeamActivityAI import DistributedPartyTeamActivityAI
+from . import PartyGlobals
+from . import PartyCogUtils
 
 
 class DistributedPartyCogActivityAI(DistributedPartyTeamActivityAI):
@@ -120,7 +120,7 @@ class DistributedPartyCogActivityAI(DistributedPartyTeamActivityAI):
         """Check to see if a new high score has been made, and broadcast"""
         highScoreFound = False
 
-        for toonId, score in self.toonScore.items():
+        for toonId, score in list(self.toonScore.items()):
             if score > self.highScore[1] and toonId in self.air.doId2do:
                 self.highScore = (self.air.doId2do[toonId].getName(), score)
                 highScoreFound = True

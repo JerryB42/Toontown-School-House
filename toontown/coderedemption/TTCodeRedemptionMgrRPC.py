@@ -168,7 +168,7 @@ class TTCodeRedemptionMgrRPC(DirectObject):
 
                 self.handleRPCViewLot(request, lotName, True, self.db.LotFilter.All)
             else:
-                createLotId = self.createLotSerialGen.next()
+                createLotId = next(self.createLotSerialGen)
                 gen = self.db.createLot(self.air.codeRedemptionManager._requestRandomSamples, lotName, numCodes,
                                         rewardType, rewardItemId,
                                         expirationDate)

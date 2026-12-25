@@ -85,7 +85,7 @@ class TTCodeRedemptionMgrUD(DistributedObjectGlobalUD):
     if __dev__:
         def _sendTestRedemptions(self):
             assert self.notify.debugCall()
-            for avId in self._avId2table.keys():
+            for avId in list(self._avId2table.keys()):
                 redemptions = self._avId2table[avId]
                 for i in range(len(redemptions)):
                     redemption = redemptions[i]
@@ -95,7 +95,7 @@ class TTCodeRedemptionMgrUD(DistributedObjectGlobalUD):
         def _sendDisabledTestRedemptions(self):
             saved = TTCodeRedemptionMgrUD.Disabled
             TTCodeRedemptionMgrUD.Disabled = True
-            for avId in self._disabledAvId2table.keys():
+            for avId in list(self._disabledAvId2table.keys()):
                 redemptions = self._disabledAvId2table[avId]
                 for i in range(len(redemptions)):
                     redemption = redemptions[i]
@@ -131,7 +131,7 @@ class TTCodeRedemptionMgrUD(DistributedObjectGlobalUD):
 
     def _requestRandomSamples(self, callback, numSamples):
         assert self.notify.debugCall()
-        context = self._randSampleContextGen.next()
+        context = next(self._randSampleContextGen)
         self._randSampleContext2callback[context] = callback
         self.air.dispatchUpdateToGlobalDoId("NonRepeatableRandomSourceUD", "getRandomSamples",
                                             OtpDoGlobals.OTP_DO_ID_TOONTOWN_NON_REPEATABLE_RANDOM_SOURCE,
@@ -220,7 +220,7 @@ class TTCodeRedemptionMgrUD(DistributedObjectGlobalUD):
     def _giveReward(self, avId, rewardType, rewardItemId, callback):
         assert self.notify.debugCall()
         # callback takes result
-        context = self._rewardSerialNumGen.next()
+        context = next(self._rewardSerialNumGen)
         self._rewardContextTable[context] = callback
         self.air.dispatchUpdateToGlobalDoId(
             "AwardManagerUD", "giveAwardToToon",

@@ -1,14 +1,14 @@
 from panda3d.core import *
-import ShtikerPage
+from . import ShtikerPage
 from toontown.toontowngui import TTDialog
 from direct.gui.DirectGui import *
 from toontown.toonbase import TTLocalizer
-import DisplaySettingsDialog
+from . import DisplaySettingsDialog
 from direct.task import Task
 from otp.speedchat import SpeedChat
 from otp.speedchat import SCColorScheme
 from otp.speedchat import SCStaticTextTerminal
-from direct.showbase import PythonUtil
+from otp.otpbase import PythonUtil
 from direct.directnotify import DirectNotifyGlobal
 from toontown.toonbase import ToontownGlobals
 speedChatStyles = ((2000,
@@ -115,7 +115,7 @@ class OptionsPage(ShtikerPage.ShtikerPage):
             self.codesTab['state'] = DGG.DISABLED
             self.codesTabPage.enter()
         else:
-            raise StandardError, 'OptionsPage::setMode - Invalid Mode %s' % mode
+            raise Exception('OptionsPage::setMode - Invalid Mode %s' % mode)
 
 
 class OptionsTabPage(DirectFrame):

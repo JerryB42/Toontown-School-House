@@ -1,4 +1,5 @@
-from DistributedMinigameAI import *
+from otp.otpbase.PythonUtil import roundHalfUp
+from .DistributedMinigameAI import *
 from direct.fsm import ClassicFSM, State
 from direct.fsm import State
 from toontown.minigame import PlayingCardGlobals
@@ -51,7 +52,7 @@ class DistributedPairingGameAI(DistributedMinigameAI):
             self.faceUpDict[avId] = []
 
         self.deck = PairingGameGlobals.createDeck(self.deckSeed, self.numPlayers)
-        for index in xrange(len(self.deck.cards)):
+        for index in range(len(self.deck.cards)):
             cardValue = self.deck.cards[index]
             oneCard = PlayingCardBase(cardValue)
             self.cards.append(oneCard)
@@ -81,7 +82,7 @@ class DistributedPairingGameAI(DistributedMinigameAI):
             lowFlipBonus = self.calcLowFlipBonus()
             self.scoreDict[avId] += lowFlipBonus
             if self.matches == len(self.cards) / 2:
-                self.scoreDict[avId] += round(len(self.cards) / 4.0)
+                self.scoreDict[avId] += roundHalfUp(len(self.cards) / 4.0)
                 self.logAllPerfect()
 
         logAvId = self.avIdList[0]
@@ -134,7 +135,7 @@ class DistributedPairingGameAI(DistributedMinigameAI):
 
     def isCardFaceUp(self, deckOrderIndex):
         retval = False
-        for key in self.faceUpDict.keys():
+        for key in list(self.faceUpDict.keys()):
             if deckOrderIndex in self.faceUpDict[key]:
                 retval = True
                 break
@@ -146,12 +147,12 @@ class DistributedPairingGameAI(DistributedMinigameAI):
 
     def checkForMatch(self):
         faceUpList = []
-        for oneToonFaceUpList in self.faceUpDict.values():
+        for oneToonFaceUpList in list(self.faceUpDict.values()):
             faceUpList += oneToonFaceUpList
 
-        for i in xrange(len(faceUpList)):
+        for i in range(len(faceUpList)):
             cardA = faceUpList[i]
-            for j in xrange(i + 1, len(faceUpList)):
+            for j in range(i + 1, len(faceUpList)):
                 cardB = faceUpList[j]
                 if self.cards[cardA].rank == self.cards[cardB].rank:
                     return (cardA, cardB)
@@ -160,7 +161,7 @@ class DistributedPairingGameAI(DistributedMinigameAI):
 
     def handleMatch(self, cardA, cardB):
         self.notify.debug('we got a match %d %d' % (cardA, cardB))
-        for key in self.faceUpDict.keys():
+        for key in list(self.faceUpDict.keys()):
             if cardA in self.faceUpDict[key]:
                 self.faceUpDict[key].remove(cardA)
             if cardB in self.faceUpDict[key]:
@@ -171,7 +172,7 @@ class DistributedPairingGameAI(DistributedMinigameAI):
 
     def turnDownCard(self, cardA):
         self.notify.debug('turning down card %d' % cardA)
-        for key in self.faceUpDict.keys():
+        for key in list(self.faceUpDict.keys()):
             if cardA in self.faceUpDict[key]:
                 self.faceUpDict[key].remove(cardA)
 

@@ -8,6 +8,7 @@ from direct.showbase.JobManagerGlobal import *
 from direct.showbase.EventManagerGlobal import *
 from otp.otpbase.PythonUtil import *
 from otp.otpbase import PythonUtil
+from otp.ai import ErrorIsolation
 from direct.interval.IntervalManager import ivalMgr
 from direct.task import Task
 from direct.showbase import EventManager

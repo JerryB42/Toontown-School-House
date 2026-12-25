@@ -54,7 +54,7 @@ class DistributedPartyCannonActivityAI(DistributedPartyActivityAI):
 
     def delete(self):
         self.ignoreAll()
-        for cannon in self.cannons.values():
+        for cannon in list(self.cannons.values()):
             cannon.requestDelete()
         self.cannons.clear()
         self.flyingToons.clear()
@@ -133,7 +133,7 @@ class DistributedPartyCannonActivityAI(DistributedPartyActivityAI):
         self.notify.debug("cloudsColorRequest")
         senderId = self.air.getAvatarIdFromSender()
         cloudColorList = []
-        for key, value in self.cloudColors.items():
+        for key, value in list(self.cloudColors.items()):
             cloudColorList.append([key, value[0], value[1], value[2]])
 
         self.d_cloudsColorResponse(senderId, cloudColorList)
@@ -206,7 +206,7 @@ class DistributedPartyCannonActivityAI(DistributedPartyActivityAI):
         if avId in self.flyingToons:
             result = True
         else:
-            for cannon in self.cannons.values():
+            for cannon in list(self.cannons.values()):
                 if cannon.getToonInsideId() == avId:
                     result = True
                     break

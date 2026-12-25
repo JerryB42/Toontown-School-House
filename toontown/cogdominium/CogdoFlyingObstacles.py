@@ -3,16 +3,16 @@ from direct.showbase.DirectObject import DirectObject
 from direct.interval.IntervalGlobal import LerpFunc, ActorInterval, LerpPosInterval
 from direct.interval.MetaInterval import Sequence
 from direct.directutil import Mopath
-from direct.showbase import PythonUtil
+from otp.otpbase import PythonUtil
 from panda3d.core import *
 from panda3d.physics import *
 from toontown.toonbase import ToontownGlobals
 from toontown.suit import Suit
 from toontown.suit import SuitDNA
 from toontown.battle import BattleProps
-import CogdoUtil
-import CogdoFlyingGameGlobals as Globals
-from CogdoFlyingUtil import swapAvatarShadowPlacer
+from . import CogdoUtil
+from . import CogdoFlyingGameGlobals as Globals
+from .CogdoFlyingUtil import swapAvatarShadowPlacer
 from direct.particles import ParticleEffect
 from direct.particles import Particles
 from direct.particles import ForceGroup

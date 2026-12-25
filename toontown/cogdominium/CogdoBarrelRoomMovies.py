@@ -1,6 +1,6 @@
-from panda3d.core import NodePath, Point3, PlaneNode, TextNode
+from panda3d.core import NodePath, Point3, PlaneNode, TextNode, Plane
 from direct.interval.IntervalGlobal import *
-from direct.showbase.ShowBase import Plane
+
 from direct.directnotify import DirectNotifyGlobal
 from direct.showbase.RandomNumGen import RandomNumGen
 from direct.interval.MetaInterval import Sequence, Parallel
@@ -10,9 +10,9 @@ from toontown.toonbase.ToontownGlobals import *
 from toontown.toonbase import TTLocalizer
 from toontown.suit import Suit, SuitDNA
 from toontown.toon import Toon, ToonHead, ToonDNA
-from DistributedCogdoInterior import *
-from CogdoUtil import CogdoGameMovie
-import CogdoBarrelRoomConsts, CogdoUtil
+from .DistributedCogdoInterior import *
+from .CogdoUtil import CogdoGameMovie
+from . import CogdoBarrelRoomConsts, CogdoUtil
 
 class CogdoBarrelRoomIntro(CogdoGameMovie):
     notify = DirectNotifyGlobal.directNotify.newCategory('CogdoElevatorMovie')

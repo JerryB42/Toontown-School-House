@@ -6,6 +6,7 @@ from toontown.friends import ToontownFriendSecret
 from toontown.toonbase import ToontownGlobals
 from toontown.toonbase import TTLocalizer
 from otp.otpbase import OTPGlobals
+import functools
 FLPPets = 1
 FLPOnline = 2
 FLPAll = 3
@@ -217,7 +218,7 @@ class FriendsListPanel(DirectFrame, StateData.StateData):
         if showType == 1 and playerId:
             if not playerName:
                 return
-                print 'ABORTING!!!'
+                print('ABORTING!!!')
             friendName = playerName
             rolloverName = toonName
         else:
@@ -555,7 +556,7 @@ class FriendsListPanel(DirectFrame, StateData.StateData):
                          0))
 
         if self.panelType == FLPPets:
-            for objId, obj in base.cr.doId2do.items():
+            for objId, obj in list(base.cr.doId2do.items()):
                 from toontown.pets import DistributedPet
                 if isinstance(obj, DistributedPet.DistributedPet):
                     friendPair = (objId, 0)
@@ -568,19 +569,19 @@ class FriendsListPanel(DirectFrame, StateData.StateData):
         if self.panelType == FLPAll or self.panelType == FLPOnline:
             if base.wantPets and base.localAvatar.hasPet():
                 petFriends.insert(0, (base.localAvatar.getPetId(), 0))
-        for friendPair in self.friends.keys():
+        for friendPair in list(self.friends.keys()):
             friendButton = self.friends[friendPair]
             self.scrollList.removeItem(friendButton, refresh=0)
             friendButton.destroy()
             del self.friends[friendPair]
 
-        newFriends.sort(compareFriends)
-        petFriends.sort(compareFriends)
-        freeChatOneRef.sort(compareFriends)
-        speedChatOneRef.sort(compareFriends)
-        freeChatDouble.sort(compareFriends)
-        speedChatDouble.sort(compareFriends)
-        offlineFriends.sort(compareFriends)
+        newFriends.sort(key=functools.cmp_to_key(compareFriends))
+        petFriends.sort(key=functools.cmp_to_key(compareFriends))
+        freeChatOneRef.sort(key=functools.cmp_to_key(compareFriends))
+        speedChatOneRef.sort(key=functools.cmp_to_key(compareFriends))
+        freeChatDouble.sort(key=functools.cmp_to_key(compareFriends))
+        speedChatDouble.sort(key=functools.cmp_to_key(compareFriends))
+        offlineFriends.sort(key=functools.cmp_to_key(compareFriends))
         for friendPair in newFriends:
             if friendPair not in self.friends:
                 friendButton = self.makeFriendButton(friendPair)

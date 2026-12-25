@@ -1,7 +1,7 @@
 from direct.directnotify import DirectNotifyGlobal
 
 from toontown.parties.DistributedPartyCogActivityAI import DistributedPartyCogActivityAI
-import PartyGlobals
+from . import PartyGlobals
 
 
 class DistributedPartyWinterCogActivityAI(DistributedPartyCogActivityAI):

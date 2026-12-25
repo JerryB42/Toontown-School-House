@@ -1,7 +1,7 @@
 from panda3d.core import *
 from panda3d.physics import *
 from direct.interval.IntervalGlobal import *
-from EffectController import EffectController
+from .EffectController import EffectController
 
 class BlastEffect(NodePath, EffectController):
     

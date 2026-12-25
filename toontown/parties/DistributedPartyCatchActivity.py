@@ -155,12 +155,12 @@ class DistributedPartyCatchActivity(DistributedPartyActivity, DistributedPartyCa
 
         if __dev__:
             # log stats on drop rates for diff numbers of players
-            for o in xrange(3):
+            for o in range(3):
                 print ({0: 'SPOTS PER PLAYER',
                        1: 'DROPS PER MINUTE PER SPOT DURING NORMAL DROP PERIOD',
                        2: 'DROPS PER MINUTE PER PLAYER DURING NORMAL DROP PERIOD',
                         }[o])
-                for i in xrange(1, self.FallRateCap_Players+10):
+                for i in range(1, self.FallRateCap_Players+10):
                     self.defineConstants(forceNumPlayers=i)
                     numDropLocations = self.DropRows * self.DropColumns
                     numDropsPerMin = 60. / self.DropPeriod
@@ -302,7 +302,7 @@ class DistributedPartyCatchActivity(DistributedPartyActivity, DistributedPartyCa
 
         del self.__textGen
 
-        for avId in self.toonSDs.keys():
+        for avId in list(self.toonSDs.keys()):
             if avId in self.toonSDs:
                 toonSD = self.toonSDs[avId]
                 toonSD.unload()
@@ -320,7 +320,7 @@ class DistributedPartyCatchActivity(DistributedPartyActivity, DistributedPartyCa
 
         base.cr.parentMgr.unregisterParent(self._avatarNodePathParentToken)
 
-        for model in self.dropObjModels.values():
+        for model in list(self.dropObjModels.values()):
             model.removeNode()
         del self.dropObjModels
 
@@ -827,7 +827,7 @@ class DistributedPartyCatchActivity(DistributedPartyActivity, DistributedPartyCa
 
     def finishAllDropIntervals(self):
         if hasattr(self, "dropIntervals"):
-            for dropInterval in self.dropIntervals.values():
+            for dropInterval in list(self.dropIntervals.values()):
                 dropInterval.finish()
 
     def setGenerations(self, generations):
@@ -843,7 +843,7 @@ class DistributedPartyCatchActivity(DistributedPartyActivity, DistributedPartyCa
             gen2nt[id] = timestamp32
             gen2np[id] = numPlayers
         # prune removed generations
-        ids = self._id2gen.keys()
+        ids = list(self._id2gen.keys())
         for id in ids:
             if id not in gen2t:
                 self._removeGeneration(id)
@@ -1245,7 +1245,7 @@ class DistributedPartyCatchActivity(DistributedPartyActivity, DistributedPartyCa
         if base.localAvatar.doId in self.toonIds:
             self.takeLocalAvatarOutOfActivity()
         # get rid of the drop intervals
-        for ival in self.dropIntervals.values():
+        for ival in list(self.dropIntervals.values()):
             ival.finish()
         del self.dropIntervals
 

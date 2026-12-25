@@ -1,3 +1,4 @@
+from otp.otpbase.PythonUtil import roundHalfUp
 from direct.showbase import PythonUtil
 from toontown.toonbase import ToontownGlobals
 from toontown.hood import ZoneUtil
@@ -8,7 +9,7 @@ JellybeanTrolleyHolidayScoreMultiplier = 2
 DifficultyOverrideMult = int(1 << 16)
 
 def QuantizeDifficultyOverride(diffOverride):
-    return int(round(diffOverride * DifficultyOverrideMult)) / float(DifficultyOverrideMult)
+    return int(roundHalfUp(diffOverride * DifficultyOverrideMult)) / float(DifficultyOverrideMult)
 
 
 NoDifficultyOverride = 2147483647

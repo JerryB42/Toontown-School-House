@@ -1,3 +1,4 @@
+from otp.otpbase.PythonUtil import roundHalfUp
 from direct.distributed.DistributedObjectAI import DistributedObjectAI
 from direct.distributed.DistributedObjectGlobalAI import DistributedObjectGlobalAI
 from direct.directnotify.DirectNotifyGlobal import directNotify
@@ -347,7 +348,7 @@ class DistributedPartyManagerAI(DistributedObjectAI):
             result = [centerGridY]
         else:
             result = list(range(int(centerGridY + size/2.0),
-                                int(centerGridY - round(size/2.0)),
+                                int(centerGridY - roundHalfUp(size/2.0)),
                                 -1))
 
         return result
@@ -358,7 +359,7 @@ class DistributedPartyManagerAI(DistributedObjectAI):
             result = [centerGridX]
         else:
             result = list(range(int(centerGridX + size/2.0),
-                                int(centerGridX - round(size/2.0)),
+                                int(centerGridX - roundHalfUp(size/2.0)),
                                 -1))
 
         return result

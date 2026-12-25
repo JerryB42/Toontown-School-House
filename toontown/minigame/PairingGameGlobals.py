@@ -1,4 +1,5 @@
-import PlayingCardDeck
+from otp.otpbase.PythonUtil import roundHalfUp
+from . import PlayingCardDeck
 EasiestGameDuration = 120
 HardestGameDuration = 90
 EndlessGame = config.GetBool('endless-pairing-game', 0)
@@ -23,7 +24,7 @@ def calcGameDuration(difficulty):
 
 
 def calcLowFlipModifier(matches, flips):
-    idealFlips = round(matches * 2 * 1.6)
+    idealFlips = roundHalfUp(matches * 2 * 1.6)
     if idealFlips < 2:
         idealFlips = 2
     maxFlipsForBonus = idealFlips * 2

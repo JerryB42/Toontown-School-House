@@ -7,8 +7,8 @@
 # - Nov 2009 Migrated to DistributedPartyTeamActivityAI
 # -------------------------------------------------------------------------------
 from toontown.toonbase import ToontownGlobals
-from DistributedPartyTeamActivityAI import DistributedPartyTeamActivityAI
-import PartyGlobals
+from .DistributedPartyTeamActivityAI import DistributedPartyTeamActivityAI
+from . import PartyGlobals
 
 
 class DistributedPartyTugOfWarActivityAI(DistributedPartyTeamActivityAI):
@@ -108,7 +108,7 @@ class DistributedPartyTugOfWarActivityAI(DistributedPartyTeamActivityAI):
         forceTotals = [0.0, 0.0]  # left team force, right team force
         # total up all the toon forces on each side
         for teamIndex in [0, 1]:
-            for x in self.forceDictList[teamIndex].values():
+            for x in list(self.forceDictList[teamIndex].values()):
                 forceTotals[teamIndex] += x
 
         deltaF = forceTotals[1] - forceTotals[0]

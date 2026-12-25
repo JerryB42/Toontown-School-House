@@ -1,7 +1,7 @@
 from panda3d.core import *
 from panda3d.physics import *
 from direct.interval.IntervalGlobal import *
-from direct.showbase import PythonUtil
+from otp.otpbase import PythonUtil
 from toontown.battle.BattleProps import globalPropPool
 from direct.directnotify import DirectNotifyGlobal
 

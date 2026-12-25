@@ -1,4 +1,4 @@
-# from enum import Enum
+from otp.otpbase.PythonUtil import Enum
 
 GiveAwardErrors = Enum('Success, WrongGender, NotRewardable, FullMailbox, FullAwardMailbox, AlreadyInMailbox, AlreadyInGiftQueue, '
                        'AlreadyInOrderedQueue, AlreadyInCloset, AlreadyInTrunk, AlreadyBeingWorn, AlreadyInAwardMailbox, '

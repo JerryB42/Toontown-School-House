@@ -266,7 +266,7 @@ class TTPartyDB:
         parties = []
 
         for party in partyData[PartiesFieldName]:
-            if str(party[PartyIdFieldName]) in str(partyIds):
+            if party[PartyIdFieldName] in partyIds:
                 parties.append(party)
 
         if sortByStartTime:
@@ -295,40 +295,40 @@ class TTPartyDB:
 
         if future and cancelled:
             for party in partyData[PartiesFieldName]:
-                if str(party[PartyIdFieldName]) in str(partyIds) and \
+                if party[PartyIdFieldName] in partyIds and \
                    party[StartTimeFieldName] >= thresholdTime and \
                    party[StatusIdFieldName] == PartyStatus.Cancelled:
-                    if counter <= limit:
+                    if counter < limit:
                         parties.append(party)
                         counter = counter + 1
 
             parties = sorted(parties, key=itemgetter(StartTimeFieldName))
-        elif future and cancelled:
+        elif future and not cancelled:
             for party in partyData[PartiesFieldName]:
-                if str(party[PartyIdFieldName]) in str(partyIds) and \
+                if party[PartyIdFieldName] in partyIds and \
                    party[StartTimeFieldName] >= thresholdTime and \
                    party[StatusIdFieldName] != PartyStatus.Cancelled:
-                    if counter <= limit:
+                    if counter < limit:
                         parties.append(party)
                         counter = counter + 1
 
             parties = sorted(parties, key=itemgetter(StartTimeFieldName))
-        elif not future and not cancelled:
+        elif not future and cancelled:
             for party in partyData[PartiesFieldName]:
-                if str(party[PartyIdFieldName]) in str(partyIds) and \
+                if party[PartyIdFieldName] in partyIds and \
                    party[StartTimeFieldName] < thresholdTime and \
                    party[StatusIdFieldName] == PartyStatus.Cancelled:
-                    if counter <= limit:
+                    if counter < limit:
                         parties.append(party)
                         counter = counter + 1
 
             parties = sorted(parties, key=itemgetter(StartTimeFieldName), reverse=True)
         else:
             for party in partyData[PartiesFieldName]:
-                if str(party[PartyIdFieldName]) in str(partyIds) and \
+                if party[PartyIdFieldName] in partyIds and \
                    party[StartTimeFieldName] < thresholdTime and \
                    party[StatusIdFieldName] != PartyStatus.Cancelled:
-                    if counter <= limit:
+                    if counter < limit:
                         parties.append(party)
                         counter = counter + 1
 
@@ -357,40 +357,40 @@ class TTPartyDB:
 
         if future and cancelled:
             for party in partyData[PartiesFieldName]:
-                if str(party[HostIdFieldName]) in str(hostId) and \
+                if party[HostIdFieldName] == hostId and \
                    party[StartTimeFieldName] >= thresholdTime and \
                    party[StatusIdFieldName] == PartyStatus.Cancelled:
-                    if counter <= limit:
+                    if counter < limit:
                         parties.append(party)
                         counter = counter + 1
 
             parties = sorted(parties, key=itemgetter(StartTimeFieldName))
         elif future and not cancelled:
             for party in partyData[PartiesFieldName]:
-                if str(party[HostIdFieldName]) in str(hostId) and \
+                if party[HostIdFieldName] == hostId and \
                    party[StartTimeFieldName] >= thresholdTime and \
                    party[StatusIdFieldName] != PartyStatus.Cancelled:
-                    if counter <= limit:
+                    if counter < limit:
                         parties.append(party)
                         counter = counter + 1
 
             parties = sorted(parties, key=itemgetter(StartTimeFieldName))
         elif not future and cancelled:
             for party in partyData[PartiesFieldName]:
-                if str(party[HostIdFieldName]) in str(hostId) and \
+                if party[HostIdFieldName] == hostId and \
                    party[StartTimeFieldName] < thresholdTime and \
                    party[StatusIdFieldName] == PartyStatus.Cancelled:
-                    if counter <= limit:
+                    if counter < limit:
                         parties.append(party)
                         counter = counter + 1
 
             parties = sorted(parties, key=itemgetter(StartTimeFieldName), reverse=True)
         else:
             for party in partyData[PartiesFieldName]:
-                if str(party[HostIdFieldName]) in str(hostId) and \
+                if party[HostIdFieldName] == hostId and \
                    party[StartTimeFieldName] < thresholdTime and \
                    party[StatusIdFieldName] != PartyStatus.Cancelled:
-                    if counter <= limit:
+                    if counter < limit:
                         parties.append(party)
                         counter = counter + 1
 
@@ -413,7 +413,7 @@ class TTPartyDB:
         partiesForcedToFinish = []
 
         for party in partyData[PartiesFieldName]:
-            if party[StatusIdFieldName] == PartyStatus.Started and party[StatusIdFieldName] < thresholdTime:
+            if party[StatusIdFieldName] == PartyStatus.Started and party[EndTimeFieldName] < thresholdTime:
                 partiesForcedToFinish.append({
                     PartyIdFieldName: party[PartyIdFieldName],
                     HostIdFieldName: party[HostIdFieldName],

@@ -113,8 +113,8 @@ class PartyEditorGrid:
         Every square must be available for this method to return true.
         """
         xOffsetLow, xOffsetHigh, yOffset = self.getXYOffsets(size)
-        for y in range(int(gridSquare.y-size[1]/2), int(gridSquare.y+size[1]/2)+yOffset):
-            for x in range(int(gridSquare.x-size[0]/2)+xOffsetLow, int(gridSquare.x+size[0]/2)+xOffsetHigh):
+        for y in range(int(gridSquare.y-size[1]//2), int(gridSquare.y+size[1]//2)+yOffset):
+            for x in range(int(gridSquare.x-size[0]//2)+xOffsetLow, int(gridSquare.x+size[0]//2)+xOffsetHigh):
                 testGridSquare = self.getGridSquare(x,y)
                 if testGridSquare is None:
                     return False
@@ -156,8 +156,8 @@ class PartyEditorGrid:
         assert self.notify.debug("centerGridSquare x=%d y=%d" %
                                  (centerGridSquare.x, centerGridSquare.y))
         assert self.notify.debug("xOffsetLow=%s, xOffsetHight=%s, yOffset=%s" % ( xOffsetLow, xOffsetHigh, yOffset))
-        for y in range(int(centerGridSquare.y-size[1]/2), int(centerGridSquare.y+size[1]/2)+yOffset):
-            for x in range(int(centerGridSquare.x-size[0]/2)+xOffsetLow, int(centerGridSquare.x+size[0]/2)+xOffsetHigh):
+        for y in range(int(centerGridSquare.y-size[1]//2), int(centerGridSquare.y+size[1]//2)+yOffset):
+            for x in range(int(centerGridSquare.x-size[0]//2)+xOffsetLow, int(centerGridSquare.x+size[0]//2)+xOffsetHigh):
                 testGridSquare = self.getGridSquare(x,y)
                 if testGridSquare is None:
                     return False
@@ -170,8 +170,8 @@ class PartyEditorGrid:
 
     def removeElement(self, centerGridSquare, size):
         xOffsetLow, xOffsetHigh, yOffset = self.getXYOffsets(size)
-        for y in range(int(centerGridSquare.y-size[1]/2), int(centerGridSquare.y+size[1]/2)+yOffset):
-            for x in range(int(centerGridSquare.x-size[0]/2)+xOffsetLow, int(centerGridSquare.x+size[0]/2)+xOffsetHigh):
+        for y in range(int(centerGridSquare.y-size[1]//2), int(centerGridSquare.y+size[1]//2)+yOffset):
+            for x in range(int(centerGridSquare.x-size[0]//2)+xOffsetLow, int(centerGridSquare.x+size[0]//2)+xOffsetHigh):
                 testGridSquare = self.getGridSquare(x,y)
                 if testGridSquare is None:
                     return False

@@ -4,9 +4,10 @@
 #
 # Purpose: Central location for Toontown Parties' variables
 # -------------------------------------------------------------------------------
+from otp.otpbase.PythonUtil import roundHalfUp
 from panda3d.core import BitMask32, Point3, VBase4
 
-from direct.showbase import PythonUtil
+from otp.otpbase import PythonUtil
 
 from toontown.toonbase import TTLocalizer
 
@@ -947,18 +948,18 @@ CogPinataPushHeadFactor = CogPinataPushBodyFactor * abs(CogActivityHitPointsForH
 CogActivityAvgBeansPerSecond = 0.15
 
 # Total beans awarded per player (* 2 for split between two teams).
-CogActivityBeansToAward = round(CogActivityAvgBeansPerSecond * CogActivityDuration * 2.0)
+CogActivityBeansToAward = roundHalfUp(CogActivityAvgBeansPerSecond * CogActivityDuration * 2.0)
 
 # Bean split for winning team vs. losing team.
-CogActivityWinBeans = int(round(CogActivityBeansToAward * 0.6))
-CogActivityLossBeans = int(round(CogActivityBeansToAward * 0.4))
+CogActivityWinBeans = int(roundHalfUp(CogActivityBeansToAward * 0.6))
+CogActivityLossBeans = int(roundHalfUp(CogActivityBeansToAward * 0.4))
 
 # Bean split for ties. Like tug of war, the reward resembles a loss for both teams (not total loss).
-CogActivityTieBeans = int(round(CogActivityBeansToAward * 0.4))
+CogActivityTieBeans = int(roundHalfUp(CogActivityBeansToAward * 0.4))
 
 # Bean split for winning team vs. losing team if the winners got all the cogs to the very end.
-CogActivityPerfectWinBeans = int(round(CogActivityBeansToAward * 0.75))
-CogActivityPerfectLossBeans = int(round(CogActivityBeansToAward * 0.25))
+CogActivityPerfectWinBeans = int(roundHalfUp(CogActivityBeansToAward * 0.75))
+CogActivityPerfectLossBeans = int(roundHalfUp(CogActivityBeansToAward * 0.25))
 
 CogActivityArenaLength = 50.0
 
@@ -1168,7 +1169,7 @@ from . import CatchActivityGlobals
 for np in range(4):
     for sz in (2000,1000,5000,4000,3000,9000):
         numFruits = CatchActivityGlobals.NumFruits[np][sz]
-        jb = int(int(numFruits / 2) + round(numFruits / 4.))
+        jb = int(int(numFruits / 2) + roundHalfUp(numFruits / 4.))
         print('%s: %s: %s' % (np, sz, jb))
 """
 # this is for the AI, so it doesn't have to do calculations, and so the
@@ -1298,7 +1299,7 @@ JUKEBOX_TIMEOUT = 30.0  # seconds
 MUSIC_PATH = "phase_%s/audio/bgm/"
 
 # Used to determine how many times a song should loop:
-# times = round(music_min_lenght_seconds / length)
+# times = roundHalfUp(music_min_lenght_seconds / length)
 MUSIC_MIN_LENGTH_SECONDS = 50.0
 # Seconds to wait between tunes
 MUSIC_GAP = 2.5
@@ -1498,7 +1499,7 @@ def countMusic():
 
 
 def getMusicRepeatTimes(length, minLength=MUSIC_MIN_LENGTH_SECONDS):
-    times = round(float(minLength) / length)
+    times = roundHalfUp(float(minLength) / length)
     if minLength <= 0 or times < 1.0:
         times = 1.0
     return times

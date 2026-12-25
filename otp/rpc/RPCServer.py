@@ -3,13 +3,13 @@ from direct.directnotify.DirectNotifyGlobal import *
 from direct.fsm.FSM import *
 
 from otp.otpbase import PythonUtil
-import urlparse
+import urllib.parse
 import binascii
 import json
 import asyncore
 import asynchat
 import socket
-import httplib
+import http.client
 import time
 
 rpc_server_endpoint = ConfigVariableString(
@@ -41,7 +41,7 @@ class RPCServer(asyncore.dispatcher):
         asyncore.dispatcher.__init__(self)
 
         self.handler = handler
-        url = urlparse.urlparse(url or rpc_server_endpoint.getValue())
+        url = urllib.parse.urlparse(url or rpc_server_endpoint.getValue())
 
         if url.scheme and url.scheme != 'http':
             self.notify.error('Scheme must be HTTP, not %s!' % url.scheme)
@@ -205,7 +205,7 @@ class RPCConnection(asynchat.async_chat, FSM):
 
         self.id = request.get('id')
 
-        if not isinstance(request['method'], basestring) or \
+        if not isinstance(request['method'], str) or \
            not isinstance(request['params'], (tuple, list, dict)):
             return self.demand('JSONError', -32600, 'Invalid Request')
 
@@ -245,7 +245,7 @@ class RPCConnection(asynchat.async_chat, FSM):
 
     def sendResponse(self, body, contentType=None, code=200):
         # First, look up a description for the code:
-        description = httplib.responses.get(code, 'Code %d' % code)
+        description = http.client.responses.get(code, 'Code %d' % code)
 
         # Prepare response:
         response = 'HTTP/1.1 %d %s\r\n' % (code, description)
@@ -293,7 +293,7 @@ class RPCConnection(asynchat.async_chat, FSM):
         self.server.notify.warning('Received bad HTTP request: Error code %d' % code)
 
         # First, look up a description for the code:
-        description = httplib.responses.get(code, 'Code %d' % code)
+        description = http.client.responses.get(code, 'Code %d' % code)
 
         # Now we send our response:
         self.sendResponse('%d %s\n' % (code, description),

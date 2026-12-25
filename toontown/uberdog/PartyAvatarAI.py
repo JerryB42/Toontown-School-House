@@ -71,7 +71,7 @@ class PartyAvatarAI:
     def createFromFields(fields):
         avatar = PartyAvatarAI()
 
-        for key, value in fields.iteritems():
+        for key, value in list(fields.items()):
             getattr(avatar, key)(value)
 
         return avatar

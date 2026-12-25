@@ -106,7 +106,7 @@ class StretchingArrow(DirectFrame):
             self.ratioDrawn = -downTime
 
         # if arrow is starting out
-        if cmp(oldRatio,0) != cmp(self.ratioDrawn, 0) and result != StretchingArrow.arrowComplete:
+        if (oldRatio > 0) - (oldRatio < 0) != (self.ratioDrawn > 0) - (self.ratioDrawn < 0) and result != StretchingArrow.arrowComplete:
             result = StretchingArrow.arrowBegin
 
         if not animate:

@@ -1,3 +1,4 @@
+import base64
 from direct.directnotify.DirectNotifyGlobal import directNotify
 from direct.distributed.DistributedObjectGlobalUD import DistributedObjectGlobalUD
 
@@ -313,7 +314,7 @@ class AwardManagerUD(DistributedObjectGlobalUD):
                 newFields = fields
 
                 for key in ('setDeliverySchedule', 'setGiftSchedule', 'setMailboxContents', 'setAwardMailboxContents', 'setAwardSchedule', 'setDNAString'):
-                    newFields[key] = newFields[key][0].encode('base64')
+                    newFields[key] = base64.b64encode(newFields[key][0]).decode()
 
                 avatarFields = self.copyDict(newFields,
                                              'setDeliverySchedule', 'setGiftSchedule', 'setMailboxContents',

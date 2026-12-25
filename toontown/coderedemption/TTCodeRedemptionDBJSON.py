@@ -96,7 +96,7 @@ class TTCodeRedemptionDBTester(Job):
         return code
 
     def _getUnusedUtf8ManualCode(self):
-        chars = '\u65e5\u672c\u8a9e'
+        chars = '\\u65e5\\u672c\\u8a9e'
         code = str('')
         while 1:
             code += random.choice(chars)
@@ -934,7 +934,7 @@ class TTCodeRedemptionDB(DirectObject):
         if len(self._manualCode2outstandingRedemptions):
             self.notify.info('committing cached manual code redemption counts to DB')
 
-        for key in self._manualCode2outstandingRedemptions.keys():
+        for key in list(self._manualCode2outstandingRedemptions.keys()):
             code, lotName = key
             count = self._manualCode2outstandingRedemptions[key]
             self._updateRedemptionCount(code, True, None, lotName, count)
@@ -1321,7 +1321,7 @@ class TTCodeRedemptionDB(DirectObject):
             codeSetData = self.loadCodeSetFile(codeSetFile)
 
             for codeSet in codeSetData:
-                if TTCodeRedemptionDBConsts.OldAvatarIdFieldName in codeSet.keys():
+                if TTCodeRedemptionDBConsts.OldAvatarIdFieldName in list(codeSet.keys()):
                     codeSet[TTCodeRedemptionDBConsts.AvatarIdFieldName] = codeSet[TTCodeRedemptionDBConsts.OldAvatarIdFieldName]
                     del codeSet[TTCodeRedemptionDBConsts.OldAvatarIdFieldName]
 

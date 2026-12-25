@@ -4,7 +4,7 @@ import math
 
 class PyVec3:
     Epsilon = 0.0001
-    ScalarTypes = (types.FloatType, types.IntType, types.LongType)
+    ScalarTypes = (float, int, int)
 
     def __init__(self, *args):
         self.assign(*args)
@@ -106,7 +106,7 @@ class PyVec3:
     def __mul__(a, s):
         return PyVec3(a.getX() * s, a.getY() * s, a.getZ() * s)
 
-    def __div__(a, s):
+    def __truediv__(a, s):
         return PyVec3(a.getX() / s, a.getY() / s, a.getZ() / s)
 
     def __iadd__(self, other):

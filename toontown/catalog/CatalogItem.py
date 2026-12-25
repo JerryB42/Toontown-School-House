@@ -8,6 +8,7 @@ from direct.distributed.PyDatagram import PyDatagram
 from direct.distributed.PyDatagramIterator import PyDatagramIterator
 import types
 import sys
+from functools import total_ordering
 CatalogReverseType = None
 CatalogItemVersion = 8
 CatalogBackorderMarkup = 1.2
@@ -23,7 +24,7 @@ CatalogTypeBackorder = 2
 CatalogTypeMonthly = 3
 CatalogTypeLoyalty = 4
 
-
+@total_ordering
 class CatalogItem:
     notify = DirectNotifyGlobal.directNotify.newCategory('CatalogItem')
 
@@ -260,11 +261,11 @@ class CatalogItem:
     def getHashContents(self):
         return None
 
-    def __cmp__(self, other):
-        c = cmp(self.__class__, other.__class__)
-        if c != 0:
-            return c
-        return self.compareTo(other)
+    def __eq__(self, other):
+        return (self.__class__ == other.__class__)
+
+    def __lt__(self, other):
+        return (self.__class__ < other.__class__)
 
     def __hash__(self):
         return hash((self.__class__, self.getHashContents()))
@@ -329,7 +330,7 @@ class CatalogItem:
         dg.addUint8(self.specialEventId)
 
     def getTypeCode(self):
-        import CatalogItemTypes
+        from . import CatalogItemTypes
         return CatalogItemTypes.CatalogItemTypes[self.__class__]
 
     def applyColor(self, model, colorDesc):
@@ -339,17 +340,17 @@ class CatalogItem:
             matches = model.findAllMatches(partName)
             if color == None:
                 matches.hide()
-            elif isinstance(color, types.StringType):
+            elif isinstance(color, str):
                 tex = loader.loadTexture(color)
                 tex.setMinfilter(Texture.FTLinearMipmapLinear)
                 tex.setMagfilter(Texture.FTLinear)
-                for i in xrange(matches.getNumPaths()):
+                for i in range(matches.getNumPaths()):
                     matches.getPath(i).setTexture(tex, 1)
 
             else:
                 needsAlpha = color[3] != 1
                 color = VBase4(color[0], color[1], color[2], color[3])
-                for i in xrange(matches.getNumPaths()):
+                for i in range(matches.getNumPaths()):
                     matches.getPath(i).setColorScale(color, 1)
                     if needsAlpha:
                         matches.getPath(i).setTransparency(1)
@@ -413,7 +414,7 @@ class CatalogItem:
 
 
 def encodeCatalogItem(dg, item, store):
-    import CatalogItemTypes
+    from . import CatalogItemTypes
     flags = item.getTypeCode()
     if item.isSaleItem():
         flags |= CatalogItemTypes.CatalogItemSaleFlag
@@ -431,10 +432,10 @@ def encodeCatalogItem(dg, item, store):
 
 def decodeCatalogItem(di, versionNumber, store):
     global CatalogReverseType
-    import CatalogItemTypes
+    from . import CatalogItemTypes
     if CatalogReverseType == None:
         CatalogReverseType = {}
-        for itemClass, index in CatalogItemTypes.CatalogItemTypes.items():
+        for itemClass, index in list(CatalogItemTypes.CatalogItemTypes.items()):
             CatalogReverseType[index] = itemClass
 
     startIndex = di.getCurrentIndex()
@@ -448,11 +449,11 @@ def decodeCatalogItem(di, versionNumber, store):
             code = di.getUint8()
         itemClass = CatalogReverseType[typeIndex]
         item = itemClass(di, versionNumber, store=store)
-    except Exception, e:
+    except Exception as e:
         CatalogItem.notify.warning('Invalid catalog item in stream: %s, %s' % (sys.exc_info()[0], e))
         d = Datagram(di.getDatagram().getMessage()[startIndex:])
         d.dumpHex(Notify.out())
-        import CatalogInvalidItem
+        from . import CatalogInvalidItem
         return CatalogInvalidItem.CatalogInvalidItem()
 
     if flags & CatalogItemTypes.CatalogItemSaleFlag:
@@ -468,8 +469,8 @@ def getItem(blob, store=0):
     try:
         versionNumber = di.getUint8()
         return decodeCatalogItem(di, versionNumber, store)
-    except Exception, e:
+    except Exception as e:
         CatalogItem.notify.warning('Invalid catalog item: %s, %s' % (sys.exc_info()[0], e))
         dg.dumpHex(Notify.out())
-        import CatalogInvalidItem
+        from . import CatalogInvalidItem
         return CatalogInvalidItem.CatalogInvalidItem()

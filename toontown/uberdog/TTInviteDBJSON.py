@@ -68,7 +68,7 @@ class TTInviteDB:
         }
 
         inviteData[InvitesFieldName].append(party)
-        inviteData[NextInviteIdFieldName] = partyId + 1
+        inviteData[NextInviteIdFieldName] = inviteId + 1
 
         self.saveFile(invitesFile, inviteData)
 
@@ -85,7 +85,7 @@ class TTInviteDB:
         assert self.notify.debugCall()
 
         invitesFile = self.getFileName(self.invitesFileName)
-        inviteData = self.loadPartiesFile(invitesFile)
+        inviteData = self.loadInvitesFile(invitesFile)
         removedInvite = False
 
         for idx, invite in enumerate(inviteData[InvitesFieldName]):
@@ -159,7 +159,7 @@ class TTInviteDB:
 
         return ()
 
-    def getInviteesOfParty(self, inviteKey):
+    def getInviteesOfParty(self, partyId):
         """
         Attempts to get all invites for the given party Id
 
@@ -173,7 +173,7 @@ class TTInviteDB:
         invites = []
 
         for invite in inviteData[InvitesFieldName]:
-            if (invite[InviteIdFieldName] == inviteKey):
+            if (invite[PartyIdFieldName] == partyId):
                 invites.append(invite)
 
         return tuple(invites)

@@ -1,3 +1,4 @@
+from otp.otpbase.PythonUtil import roundHalfUp
 import collections, types
 
 from direct.distributed.ClockDelta import *
@@ -31,7 +32,7 @@ from toontown.toonbase import TTLocalizer
 from toontown.parties import PartyGlobals
 from toontown.parties import PartyUtils
 
-import MagicWordConfig
+from . import MagicWordConfig
 import time
 import random
 import json
@@ -86,7 +87,7 @@ class MagicWord:
         if self.__class__.__name__ != "MagicWord": # If not the base class,
             self.aliases = self.aliases if self.aliases is not None else [] # if we use [] by default, it might get overwritten
             self.aliases.insert(0, self.__class__.__name__)  # add the class name to the alias list,
-            self.aliases = map(lambda x: x.lower(), self.aliases)  # make all the aliases lowercase,
+            self.aliases = [x.lower() for x in self.aliases]  # make all the aliases lowercase,
             self.arguments = self.arguments if self.arguments is not None else []
 
             if len(self.arguments) > 0:
@@ -304,26 +305,26 @@ class MaxToon(MagicWord):
 
         allFish = TTLocalizer.FishSpeciesNames
         fishLists = [[], [], []]
-        for genus in allFish.keys():
-            for species in xrange(len(allFish[genus])):
+        for genus in list(allFish.keys()):
+            for species in range(len(allFish[genus])):
                 fishLists[0].append(genus)
                 fishLists[1].append(species)
                 fishLists[2].append(FishGlobals.getRandomWeight(genus, species))
         toon.b_setFishCollection(*fishLists)
         toon.b_setFishingRod(FishGlobals.MaxRodId)
-        toon.b_setFishingTrophies(FishGlobals.TrophyDict.keys())
+        toon.b_setFishingTrophies(list(FishGlobals.TrophyDict.keys()))
 
         if not toon.hasKart() and simbase.wantKarts:
-            toon.b_setKartBodyType(KartDict.keys()[1])
+            toon.b_setKartBodyType(list(KartDict.keys())[1])
         toon.b_setTickets(RaceGlobals.MaxTickets)
         maxTrophies = RaceGlobals.NumTrophies + RaceGlobals.NumCups
-        toon.b_setKartingTrophies(range(1, maxTrophies + 1))
+        toon.b_setKartingTrophies(list(range(1, maxTrophies + 1)))
         
         toon.b_setGardenStarted(True)
         allFlowers = TTLocalizer.FlowerFunnyNames
         flowerLists = [[], []]
-        for speciesName in allFlowers.keys():
-            for funnyName in xrange(len(allFlowers[speciesName])):
+        for speciesName in list(allFlowers.keys()):
+            for funnyName in range(len(allFlowers[speciesName])):
                 flowerLists[0].append(speciesName)
                 flowerLists[1].append(funnyName)
         toon.b_setFlowerCollection(*flowerLists)
@@ -331,7 +332,7 @@ class MaxToon(MagicWord):
         toon.b_setWateringCan(3)
         toon.b_setShovelSkill(639)
         toon.b_setWateringCanSkill(999)
-        toon.b_setGardenTrophies(GardenGlobals.TrophyDict.keys())
+        toon.b_setGardenTrophies(list(GardenGlobals.TrophyDict.keys()))
 
         toon.b_setGolfHistory([600] * (GolfGlobals.MaxHistoryIndex * 2))
 
@@ -379,7 +380,7 @@ class UnlockEmotes(MagicWord):
         if len(emoteAccess) < len(OTPLocalizer.EmoteFuncDict):
             emoteAccess = [0] * len(OTPLocalizer.EmoteFuncDict)
 
-        for emoteId in OTPLocalizer.EmoteFuncDict.values():
+        for emoteId in list(OTPLocalizer.EmoteFuncDict.values()):
             if emoteId > 24 or emoteId in [16, 17, 18, 19]:
                 continue
             emoteAccess[emoteId] = 1
@@ -605,10 +606,10 @@ class SetTracks(MagicWord):
 
         tracks = [("toonup", 1), ("trap", 1), ("lure", 1), ("sound", 1), ("throw", 1), ("squirt", 1), ("drop", 1)]
         tracks = collections.OrderedDict(tracks)
-        if leftOutTrack in tracks.keys():
+        if leftOutTrack in list(tracks.keys()):
             tracks[leftOutTrack] = 0
 
-        toon.b_setTrackAccess(tracks.values())
+        toon.b_setTrackAccess(list(tracks.values()))
         if leftOutTrack:
             msg = "Set your gag tracks, %sless Toon!" % (leftOutTrack)
         else:
@@ -831,7 +832,7 @@ class RevealMap(MagicWord):
     def handleWord(self, invoker, avId, toon, *args):
         mazeGame = None
         from toontown.cogdominium.DistCogdoMazeGame import DistCogdoMazeGame
-        for do in base.cr.doId2do.values():
+        for do in list(base.cr.doId2do.values()):
             if isinstance(do, DistCogdoMazeGame):
                 if invoker.doId in do.getToonIds():
                     mazeGame = do
@@ -851,7 +852,7 @@ class EndMaze(MagicWord):
     def handleWord(self, invoker, avId, toon, *args):
         mazeGame = None
         from toontown.cogdominium.DistCogdoMazeGameAI import DistCogdoMazeGameAI
-        for do in simbase.air.doId2do.values():
+        for do in list(simbase.air.doId2do.values()):
             if isinstance(do, DistCogdoMazeGameAI):
                 if invoker.doId in do.getToonIds():
                     mazeGame = do
@@ -903,10 +904,10 @@ class SpawnFO(MagicWord):
         except KeyError:
             return "You\'re not on a street!"
         if building is None:
-            return "Unable to spawn a %s Field Office with a difficulty of %d." % (ToontownGlobals.Dept2Dept.get(track), difficulty)
+            return "Unable to spawn a %s Field Office with a difficulty of %d." % (CogDisguiseGlobals.dept2deptIndex(track), difficulty)
 
         building.cogdoTakeOver(track, difficulty, 2)
-        return "Successfully spawned a %s Field Office with a difficulty of %d!" % (ToontownGlobals.Dept2Dept.get(track), difficulty)
+        return "Successfully spawned a %s Field Office with a difficulty of %d!" % (CogDisguiseGlobals.dept2deptIndex(track), difficulty)
 
 class SetCEIndex(MagicWord):
     aliases = ["setce", "ce", "cheesyeffect"]
@@ -1086,7 +1087,7 @@ class SetInventory(MagicWord):
             targetTrack = -1 or track
             if not -1 <= targetTrack < len(ToontownBattleGlobals.Tracks):
                 return "Invalid target track index: {0}".format(targetTrack)
-            for track in xrange(0, len(ToontownBattleGlobals.Tracks)):
+            for track in range(0, len(ToontownBattleGlobals.Tracks)):
                 if (targetTrack == -1) or (track == targetTrack):
                     inventory.inventory[track][:maxLevelIndex + 1] = [0] * (maxLevelIndex + 1)
             toon.b_setInventory(inventory.makeNetString())
@@ -1119,7 +1120,7 @@ class SetInventory(MagicWord):
             maxLevelIndex = level or 6
             if not 0 <= maxLevelIndex < len(ToontownBattleGlobals.Levels[0]):
                 return "Invalid max level index: {0}".format(maxLevelIndex)
-            for _ in xrange(track):
+            for _ in range(track):
                 inventory.addItem(targetTrack, maxLevelIndex)
                 toon.b_setInventory(inventory.makeNetString())
             return "Restored {0} Gags to: {1}, {2}".format(track, targetTrack, maxLevelIndex)
@@ -1424,7 +1425,7 @@ class SkipCFO(MagicWord):
 
         from toontown.suit.DistributedCashbotBossAI import DistributedCashbotBossAI
         boss = None
-        for do in simbase.air.doId2do.values():
+        for do in list(simbase.air.doId2do.values()):
             if isinstance(do, DistributedCashbotBossAI):
                 if invoker.doId in do.involvedToons:
                     boss = do
@@ -1463,7 +1464,7 @@ class HitCFO(MagicWord):
         dmg = args[0]
         from toontown.suit.DistributedCashbotBossAI import DistributedCashbotBossAI
         boss = None
-        for do in simbase.air.doId2do.values():
+        for do in list(simbase.air.doId2do.values()):
             if isinstance(do, DistributedCashbotBossAI):
                 if invoker.doId in do.involvedToons:
                     boss = do
@@ -1495,7 +1496,7 @@ class SkipCJ(MagicWord):
         battle = args[0]
         from toontown.suit.DistributedLawbotBossAI import DistributedLawbotBossAI
         boss = None
-        for do in simbase.air.doId2do.values():
+        for do in list(simbase.air.doId2do.values()):
             if isinstance(do, DistributedLawbotBossAI):
                 if invoker.doId in do.involvedToons:
                     boss = do
@@ -1545,7 +1546,7 @@ class FillJury(MagicWord):
     def handleWord(self, invoker, avId, toon, *args):
         boss = None
         from toontown.suit.DistributedLawbotBossAI import DistributedLawbotBossAI
-        for do in simbase.air.doId2do.values():
+        for do in list(simbase.air.doId2do.values()):
             if isinstance(do, DistributedLawbotBossAI):
                 if invoker.doId in do.involvedToons:
                     boss = do
@@ -1554,7 +1555,7 @@ class FillJury(MagicWord):
             return "You aren't in a CJ!"
         if not boss.state == 'BattleTwo':
             return "You aren't in the cannon round."
-        for i in xrange(len(boss.chairs)):
+        for i in range(len(boss.chairs)):
             boss.chairs[i].b_setToonJurorIndex(0)
             boss.chairs[i].requestToonJuror()
         return "Filled chairs."
@@ -1570,7 +1571,7 @@ class SkipVP(MagicWord):
         battle = args[0]
         from toontown.suit.DistributedSellbotBossAI import DistributedSellbotBossAI
         boss = None
-        for do in simbase.air.doId2do.values():
+        for do in list(simbase.air.doId2do.values()):
             if isinstance(do, DistributedSellbotBossAI):
                 if invoker.doId in do.involvedToons:
                     boss = do
@@ -1607,7 +1608,7 @@ class StunVP(MagicWord):
     def handleWord(self, invoker, avId, toon, *args):
         from toontown.suit.DistributedSellbotBossAI import DistributedSellbotBossAI
         boss = None
-        for do in simbase.air.doId2do.values():
+        for do in list(simbase.air.doId2do.values()):
             if isinstance(do, DistributedSellbotBossAI):
                 if invoker.doId in do.involvedToons:
                     boss = do
@@ -1631,7 +1632,7 @@ class SkipCEO(MagicWord):
         battle = args[0]
         from toontown.suit.DistributedBossbotBossAI import DistributedBossbotBossAI
         boss = None
-        for do in simbase.air.doId2do.values():
+        for do in list(simbase.air.doId2do.values()):
             if isinstance(do, DistributedBossbotBossAI):
                 if invoker.doId in do.involvedToons:
                     boss = do
@@ -1691,7 +1692,7 @@ class FeedDiners(MagicWord):
     def handleWord(self, invoker, avId, toon, *args):
         boss = None
         from toontown.suit.DistributedBossbotBossAI import DistributedBossbotBossAI
-        for do in simbase.air.doId2do.values():
+        for do in list(simbase.air.doId2do.values()):
             if isinstance(do, DistributedBossbotBossAI):
                 if invoker.doId in do.involvedToons:
                     boss = do
@@ -1703,7 +1704,7 @@ class FeedDiners(MagicWord):
             return "You aren't in the waiter round!"
 
         for table in boss.tables:
-            for chairIndex in table.dinerInfo.keys():
+            for chairIndex in list(table.dinerInfo.keys()):
                 dinerStatus = table.getDinerStatus(chairIndex)
                 if dinerStatus in (table.HUNGRY, table.ANGRY):
                     table.foodServed(chairIndex)
@@ -1852,7 +1853,7 @@ class UnlockTricks(MagicWord):
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
 
     def handleWord(self, invoker, avId, toon, *args):
-        invoker.b_setPetTrickPhrases(range(7))
+        invoker.b_setPetTrickPhrases(list(range(7)))
         return "Unlocked pet tricks!"
 
 
@@ -1864,8 +1865,8 @@ class RestockSummons(MagicWord):
     def handleWord(self, invoker, avId, toon, *args):
         # Make sure we have every cog in our Cog Page.
         cogCount = []
-        for deptIndex in xrange(5):
-            for cogIndex in xrange(9):
+        for deptIndex in range(5):
+            for cogIndex in range(9):
                 cogCount.append(CogPageGlobals.COG_QUOTAS[1][cogIndex] if cogIndex != 8 else 0)
         invoker.b_setCogCount(cogCount)
         invoker.b_setCogStatus(([CogPageGlobals.COG_COMPLETE2] * 8 + [0]) * 5)
@@ -2012,9 +2013,9 @@ class SetCogSuit(MagicWord):
         # Make sure they gave a level that is in range.
         if typeIndex == 7:
             # The final suit can go up to Level 50.
-            levelRange = range(8, 51)  # Last digit is exclusive.
+            levelRange = list(range(8, 51))  # Last digit is exclusive.
         else:
-            levelRange = range((typeIndex + 1), (typeIndex + 6))
+            levelRange = list(range((typeIndex + 1), (typeIndex + 6)))
         if level not in levelRange:
             return "Invalid level specified for %s disguise %s." % (
                 corp.capitalize(), SuitBattleGlobals.SuitAttributes[type]['name'])
@@ -2144,7 +2145,7 @@ class Phrase(MagicWord):
         strings = OTPLocalizer.CustomSCStrings
         scId = int(phraseId)*10
         id = None
-        if scId in strings.iterkeys():
+        if scId in iter(list(strings.keys())):
             id = scId
 
         if id:
@@ -2172,7 +2173,7 @@ class SetSos(MagicWord):
         if not 0 <= amt <= 100:
             return "The amount must be between 0 and 100!"
 
-        for npcId, npcName in TTLocalizer.NPCToonNames.items():
+        for npcId, npcName in list(TTLocalizer.NPCToonNames.items()):
             if name.lower() == npcName.lower():
                 if npcId not in NPCToons.npcFriends:
                     continue
@@ -2211,8 +2212,8 @@ class MaxGarden(MagicWord):
         invoker.b_setGardenStarted(True)
         allFlowers = TTLocalizer.FlowerFunnyNames
         flowerLists = [[], []]
-        for speciesName in allFlowers.keys():
-            for funnyName in xrange(len(allFlowers[speciesName])):
+        for speciesName in list(allFlowers.keys()):
+            for funnyName in range(len(allFlowers[speciesName])):
                 flowerLists[0].append(speciesName)
                 flowerLists[1].append(funnyName)
         invoker.b_setFlowerCollection(*flowerLists)
@@ -2220,7 +2221,7 @@ class MaxGarden(MagicWord):
         invoker.b_setWateringCan(3)
         invoker.b_setShovelSkill(639)
         invoker.b_setWateringCanSkill(999)
-        invoker.b_setGardenTrophies(GardenGlobals.TrophyDict.keys())
+        invoker.b_setGardenTrophies(list(GardenGlobals.TrophyDict.keys()))
 
 
 class InstaDelivery(MagicWord):
@@ -2311,7 +2312,7 @@ class EndFlying(MagicWord):
     def handleWord(self, invoker, avId, toon, *args):
         from toontown.cogdominium.DistCogdoFlyingGameAI import DistCogdoFlyingGameAI
         flyingGame = None
-        for do in simbase.air.doId2do.values():
+        for do in list(simbase.air.doId2do.values()):
             if isinstance(do, DistCogdoFlyingGameAI):
                 if invoker.doId in do.getToonIds():
                     flyingGame = do
@@ -2399,32 +2400,32 @@ class PrintChildren(MagicWord):
             node = render2d
 
         if not mode:
-            print node.getChildren()
+            print(node.getChildren())
         elif mode == 2:
             for child in node.getChildren():
                 for secondaryChild in child.getChildren():
-                    print secondaryChild.getChildren()
+                    print(secondaryChild.getChildren())
         elif mode == 3:
             for child in node.getChildren():
                 for secondaryChild in child.getChildren():
                     for thirdChild in secondaryChild.getChildren():
-                        print thirdChild.getChildren()
+                        print(thirdChild.getChildren())
         elif mode == 4:
             for child in node.getChildren():
                 for secondaryChild in child.getChildren():
                     for thirdChild in secondaryChild.getChildren():
                         for fourthChild in thirdChild.getChildren():
-                            print fourthChild.getChildren()
+                            print(fourthChild.getChildren())
         elif mode == 5:
             for child in node.getChildren():
                 for secondaryChild in child.getChildren():
                     for thirdChild in secondaryChild.getChildren():
                         for fourthChild in thirdChild.getChildren():
                             for fifthChild in fourthChild.getChildren():
-                                print fifthChild.getChildren()
+                                print(fifthChild.getChildren())
         else:
             for child in node.getChildren():
-                print child.getChildren()
+                print(child.getChildren())
 
 # Parties
 class CreateParty(MagicWord):
@@ -2465,7 +2466,7 @@ class CreateParty(MagicWord):
                 # Not a problem with center>=2 in this example:
                 #   The range without rounding: range(int(3.5), int(0.5), -1)
                 #   The range with rounding:    range(int(3.5), int(0), -1)
-                result =  range(int(centerGrid + size/2.0), int(centerGrid - round(size/2.0)), -1)
+                result =  list(range(int(centerGrid + size/2.0), int(centerGrid - roundHalfUp(size/2.0)), -1))
                     
                 # The result list should be the same size as given.
                 assert len(result) == size, "Bad result range: c=%s s=%s result=%s" % (centerGrid, size, result)
@@ -2653,6 +2654,6 @@ class CanBuyParties(MagicWord):
 
 # Instantiate all classes defined here to register them.
 # A bit hacky, but better than the old system
-for item in globals().values():
-    if isinstance(item, types.ClassType) and issubclass(item, MagicWord):
+for item in list(globals().values()):
+    if isinstance(item, type) and issubclass(item, MagicWord):
         i = item()

@@ -16,7 +16,7 @@ from libotp import CFSpeech, CFTimeout
 
 from otp.otpbase import OTPLocalizer
 
-from DistributedNPCToonBase import *
+from .DistributedNPCToonBase import *
 from toontown.toon import NPCToons
 from toontown.toonbase import TTLocalizer
 from toontown.toontowngui import TTDialog

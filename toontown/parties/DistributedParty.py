@@ -23,7 +23,7 @@ from toontown.toonbase import TTLocalizer
 from toontown.toon import Toon
 from toontown.parties import PartyGlobals
 from toontown.parties.Decoration import Decoration
-import PartyUtils
+from . import PartyUtils
 
 
 class DistributedParty(DistributedObject.DistributedObject):
@@ -88,8 +88,8 @@ class DistributedParty(DistributedObject.DistributedObject):
 
         # This uses essentially the same functionality as computeGridYRange and computeGridXRange.
         def fillGrid(x, y, size):
-            for i in range(-size[1]/2+1, size[1]/2+1):
-                for j in range(-size[0]/2+1, size[0]/2+1):
+            for i in range(-size[1]//2+1, size[1]//2+1):
+                for j in range(-size[0]//2+1, size[0]//2+1):
                     self.grid[i+y][j+x] = False
 
         for activityBase in self.partyInfo.activityList:
@@ -237,7 +237,7 @@ class DistributedParty(DistributedObject.DistributedObject):
         # A party with no clear squares shouldn't be able to make it through validation. If you get
         # this exception, take a look at DistributedPartyManagerAI.validatePartyAndReturnCost().
         if len(clearPositions) == 0:
-            raise StandardError, "Party %s has no empty grid squares." % self.doId
+            raise Exception("Party %s has no empty grid squares." % self.doId)
 
         return random.choice(clearPositions)
 

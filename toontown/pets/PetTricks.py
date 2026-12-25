@@ -1,4 +1,5 @@
-from direct.showbase.PythonUtil import Enum, invertDictLossless
+from direct.showbase.PythonUtil import invertDictLossless
+from otp.otpbase.PythonUtil import Enum
 from direct.interval.IntervalGlobal import *
 import types
 import random
@@ -62,7 +63,7 @@ TrickSounds = {Tricks.BACKFLIP: 'phase_5/audio/sfx/backflip.ogg',
 def getSoundIval(trickId):
     sounds = TrickSounds.get(trickId, None)
     if sounds:
-        if type(sounds) == types.StringType:
+        if type(sounds) == str:
             sound = loader.loadSfx(sounds)
             return SoundInterval(sound)
         else:
@@ -79,7 +80,7 @@ def getTrickIval(pet, trickId):
     anims = TrickAnims[trickId]
     animRate = random.uniform(0.9, 1.1)
     waitTime = random.uniform(0.0, 1.0)
-    if type(anims) == types.StringType:
+    if type(anims) == str:
         if trickId == Tricks.JUMP:
             animIval = Parallel()
             animIval.append(ActorInterval(pet, anims, playRate=animRate))

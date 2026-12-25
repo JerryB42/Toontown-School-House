@@ -13,6 +13,9 @@ if config.GetBool('want-rpc-server', False):
     from toontown.rpc.ToontownRPCHandler import ToontownRPCHandler
 
 
+from otp.ai import ErrorIsolation
+
+
 class ToontownUberRepository(ToontownInternalRepository):
     notify = DirectNotifyGlobal.directNotify.newCategory('ToontownUberRepository')
 
@@ -40,6 +43,7 @@ class ToontownUberRepository(ToontownInternalRepository):
         if config.GetBool('want-rpc-server', False):
             self.rpcserver = RPCServer(ToontownRPCHandler(self))
 
+        ErrorIsolation.enable()
         self.notify.info('Done.')
 
     def createLocals(self):

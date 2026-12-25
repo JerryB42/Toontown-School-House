@@ -111,7 +111,7 @@ class DistributedRacePadAI(DistributedKartPadAI, FSM):
         elif self.state in ('AllAboard', 'WaitBoarding'):
             return KartGlobals.ERROR_CODE.eBoardOver
         elif startingBlock.avId != 0:
-            return KartGlobals.ERROR_CODE.eOcuppied
+            return KartGlobals.ERROR_CODE.eOccupied
         elif RaceGlobals.getEntryFee(self.trackInfo[0], self.trackInfo[1]) > av.getTickets():
             return KartGlobals.ERROR_CODE.eTickets
 

@@ -1,6 +1,7 @@
-import TTLocalizer
+from . import TTLocalizer
 from otp.otpbase.OTPGlobals import *
-from direct.showbase.PythonUtil import Enum, invertDict
+from direct.showbase.PythonUtil import invertDict
+from otp.otpbase.PythonUtil import Enum
 from panda3d.core import BitMask32, Vec4
 import collections
 MapHotkeyOn = 'alt'
@@ -306,7 +307,7 @@ factoryId2factoryType = {MockupFactoryId: FT_FullSuit,
  SellbotFactoryInt: FT_FullSuit,
  LawbotOfficeInt: FT_FullSuit}
 StreetNames = TTLocalizer.GlobalStreetNames
-StreetBranchZones = StreetNames.keys()
+StreetBranchZones = list(StreetNames.keys())
 Hoods = (DonaldsDock,
  ToontownCentral,
  TheBrrrgh,

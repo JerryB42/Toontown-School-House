@@ -1,5 +1,4 @@
-import anydbm
-import dumbdbm
+import dbm.dumb
 import sys
 import time
 from datetime import datetime
@@ -7,6 +6,7 @@ from datetime import datetime
 from direct.directnotify import DirectNotifyGlobal
 from direct.distributed.DistributedObjectGlobalUD import DistributedObjectGlobalUD
 from direct.distributed.PyDatagram import *
+from direct.distributed.MsgTypes import *
 from direct.fsm.FSM import FSM
 
 from otp.distributed import OtpDoGlobals
@@ -30,12 +30,7 @@ class AccountDB:
         # This uses dbm, so we open the DB file:
         accountDbFile = simbase.config.GetString('accountdb-local-file', 'astron/databases/accounts.db')
 
-        if sys.platform == 'darwin':
-            dbm = dumbdbm
-        else:
-            dbm = anydbm
-
-        self.dbm = dbm.open(accountDbFile, 'c')
+        self.dbm = dbm.dumb.open(accountDbFile, 'c')
 
     def lookup(self, playToken, callback):
         raise NotImplementedError('lookup')  # Must be overridden by subclass.
@@ -356,7 +351,7 @@ class GetAvatarsOperation(AvatarOperation):
         potentialAvatars = []
 
         # Loop through the avatarFields array:
-        for avId, fields in self.avatarFields.items():
+        for avId, fields in list(self.avatarFields.items()):
             # Get the appropriate values.
             index = self.avList.index(avId)
             wishNameState = fields.get('WishNameState', [''])[0]
@@ -508,7 +503,7 @@ class LoadAvatarOperation(AvatarOperation):
         cleanupDatagram.addUint32(self.avId)
         datagram = PyDatagram()
         datagram.addServerHeader(channel, self.gameServicesManager.air.ourChannel, CLIENTAGENT_ADD_POST_REMOVE)
-        datagram.addString(cleanupDatagram.getMessage())
+        datagram.addBlob(cleanupDatagram.getMessage())
         self.gameServicesManager.air.send(datagram)
 
         # We will now set the account's days since creation on the client.
@@ -572,14 +567,14 @@ class LoadAvatarOperation(AvatarOperation):
 
         datagram = PyDatagram()
         datagram.addServerHeader(channel, self.gameServicesManager.air.ourChannel, CLIENTAGENT_ADD_POST_REMOVE)
-        datagram.addString(cleanupDatagram.getMessage())
+        datagram.addBlob(cleanupDatagram.getMessage())
         self.gameServicesManager.air.send(datagram)
 
         # Post-remove for an avatar that disconnects unexpectedly.
         cleanupDatagram = self.gameServicesManager.air.netMessenger.prepare('avatarOffline', [self.avId])
         datagram = PyDatagram()
         datagram.addServerHeader(channel, self.gameServicesManager.air.ourChannel, CLIENTAGENT_ADD_POST_REMOVE)
-        datagram.addString(cleanupDatagram.getMessage())
+        datagram.addBlob(cleanupDatagram.getMessage())
         self.gameServicesManager.air.send(datagram)
 
         # We can now finally shut down this operation.

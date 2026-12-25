@@ -1,5 +1,5 @@
 from toontown.parties.DistributedPartyCogActivity import DistributedPartyCogActivity
-import PartyGlobals
+from . import PartyGlobals
 
 class DistributedPartyWinterCogActivity(DistributedPartyCogActivity):
     """ Reskinned cog pie arena for winter holiday parties. """

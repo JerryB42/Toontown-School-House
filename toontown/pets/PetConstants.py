@@ -1,5 +1,6 @@
 from panda3d.core import *
-from direct.showbase.PythonUtil import Enum, invertDictLossless
+from direct.showbase.PythonUtil import invertDictLossless
+from otp.otpbase.PythonUtil import Enum
 import math
 from toontown.toonbase import ToontownGlobals
 OurPetsMoodChangedKey = 'OurPetsMoodChanged'

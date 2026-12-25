@@ -1,8 +1,15 @@
 from direct.directnotify import DirectNotifyGlobal
+import direct.distributed.AstronInternalRepository as AstronInternalRepositoryModule
 from direct.distributed.AstronInternalRepository import AstronInternalRepository
+from toontown.distributed.ToontownNetMessenger import ToontownNetMessenger
+from direct.distributed.MsgTypes import *
 from direct.distributed.PyDatagram import PyDatagram
 
+from otp.ai import ErrorIsolation
 from otp.distributed.OtpDoGlobals import *
+
+# OpenToontown's engine defaults to the OTP NetMessenger, which cannot talk to Astron.
+AstronInternalRepositoryModule.NetMessenger = ToontownNetMessenger
 
 
 class ToontownInternalRepository(AstronInternalRepository):
@@ -14,6 +21,37 @@ class ToontownInternalRepository(AstronInternalRepository):
                  threadedNet=None):
         AstronInternalRepository.__init__(self, baseChannel, serverId, dcFileNames, dcSuffix, connectMethod,
                                           threadedNet)
+        maxChannels = self.config.GetInt('air-channel-allocation', 1000000)
+        self.minChannel = baseChannel
+        self.maxChannel = baseChannel + maxChannels - 1
+
+    def startTrackRequestDeletedDO(self, distObj):
+        pass
+
+    def stopTrackRequestDeletedDO(self, distObj):
+        pass
+
+    def readerPollOnce(self):
+        try:
+            return AstronInternalRepository.readerPollOnce(self)
+        except Exception:
+            if not ErrorIsolation.isEnabled():
+                raise
+            ErrorIsolation.report('Network message %s' % self.getMsgType())
+            return 1
+
+    def handleDatagram(self, di):
+        # Official Panda3D applies these in compiled code; OpenToontown's
+        # build only recognizes the OTP version of the message.
+        if self.getMsgType() == STATESERVER_OBJECT_SET_FIELD:
+            doId = di.getUint32()
+            do = self.doId2do.get(doId)
+            if do is not None:
+                do.dclass.receiveUpdate(do, di)
+            else:
+                self.notify.debug('Received update for unknown object %d' % doId)
+        else:
+            AstronInternalRepository.handleDatagram(self, di)
 
     def handleConnected(self):
         self.netMessenger.register(0, 'avatarOnline')

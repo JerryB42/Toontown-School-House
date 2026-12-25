@@ -1,14 +1,14 @@
-from panda3d.core import NodePath, Point3, PlaneNode
-from direct.showbase.ShowBase import Plane
+from panda3d.core import NodePath, Point3, PlaneNode, Plane
+
 from direct.showbase.RandomNumGen import RandomNumGen
 from direct.interval.MetaInterval import Sequence, Parallel
 from direct.interval.FunctionInterval import Func, Wait
 from toontown.toonbase import TTLocalizer
 from toontown.suit import Suit, SuitDNA
 from toontown.toon import Toon, ToonHead, ToonDNA
-from CogdoUtil import CogdoGameMovie
-import CogdoMazeGameGlobals as Globals
-import CogdoUtil
+from .CogdoUtil import CogdoGameMovie
+from . import CogdoMazeGameGlobals as Globals
+from . import CogdoUtil
 
 class CogdoMazeGameIntro(CogdoGameMovie):
 

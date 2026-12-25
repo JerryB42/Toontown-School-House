@@ -1,5 +1,6 @@
 from direct.directnotify import DirectNotifyGlobal
-from direct.showbase.PythonUtil import list2dict, Enum
+from direct.showbase.PythonUtil import list2dict
+from otp.otpbase.PythonUtil import Enum
 from toontown.pets import PetTricks
 import types
 notify = DirectNotifyGlobal.directNotify.newCategory('PetObserve')
@@ -10,7 +11,7 @@ def getEventName(zoneId):
 
 def send(zoneIds, petObserve):
     if petObserve.isValid():
-        if type(zoneIds) not in (types.ListType, types.TupleType):
+        if type(zoneIds) not in (list, tuple):
             zoneIds = [zoneIds]
         for zoneId in zoneIds:
             messenger.send(getEventName(zoneId), [petObserve])

@@ -309,7 +309,7 @@ class TTCRDBConnection:
             if self.WantTableLocking:
                 if len(self._tableLocks):
                     cmd = 'LOCK TABLES '
-                    for table, lock in self._tableLocks.items():
+                    for table, lock in list(self._tableLocks.items()):
                         cmd += '%s %s, ' % (table, lock)
                     cmd = cmd[:-2] + ';'
                     self.getCursor().execute(cmd)
@@ -433,7 +433,7 @@ class TTCodeRedemptionDBTester(Job):
         return code
 
     def _getUnusedUtf8ManualCode(self):
-        chars = '\u65e5\u672c\u8a9e'
+        chars = '\\u65e5\\u672c\\u8a9e'
         code = str('')
         while 1:
             code += random.choice(chars)
@@ -1333,7 +1333,7 @@ class TTCodeRedemptionDB(DirectObject):
             self.notify.info('committing cached manual code redemption counts to DB')
         conn = TTCRDBConnection(self)
         cursor = conn.getDictCursor()
-        for key in self._manualCode2outstandingRedemptions.keys():
+        for key in list(self._manualCode2outstandingRedemptions.keys()):
             code, lotName = key
             count = self._manualCode2outstandingRedemptions[key]
             self._updateRedemptionCount(cursor, code, True, None, lotName, count)

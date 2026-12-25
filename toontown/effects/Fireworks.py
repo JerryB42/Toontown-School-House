@@ -6,7 +6,7 @@ from direct.particles import Particles
 from direct.particles import ForceGroup
 
 import random
-from FireworkGlobals import *
+from .FireworkGlobals import *
 
 colors = {
     WHITE : Vec4(1,1,1,1),
