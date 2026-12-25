@@ -30,15 +30,14 @@ goto find
 :nopython
 echo.
 echo   Install Python 3.14 (64-bit) from https://www.python.org/downloads/
-echo   and then open "Start Toontown.bat" again.
+echo   and then try again.
 echo.
 pause
 exit /b 1
 
 :run
-%PY% -m starter
+%PY% -m starter %1
 if errorlevel 1 (
     echo.
-    echo   The starter closed because of the error above.
     pause
 )

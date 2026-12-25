@@ -7,6 +7,7 @@ from otp.distributed.OtpDoGlobals import *
 
 from toontown.distributed.ToontownInternalRepository import ToontownInternalRepository
 from toontown.parties.ToontownTimeManager import ToontownTimeManager
+from toontown.uberdog.AdminPanelUD import AdminPanelUD
 
 if config.GetBool('want-rpc-server', False):
     from otp.rpc.RPCServer import RPCServer
@@ -67,3 +68,4 @@ class ToontownUberRepository(ToontownInternalRepository):
                                                              'NonRepeatableRandomSource')
         self.partyManager = self.generateGlobalObject(OTP_DO_ID_TOONTOWN_PARTY_MANAGER,
                                                       "DistributedPartyManager")
+        self.adminPanel = AdminPanelUD(self)

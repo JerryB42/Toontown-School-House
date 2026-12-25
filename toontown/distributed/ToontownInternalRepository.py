@@ -56,6 +56,8 @@ class ToontownInternalRepository(AstronInternalRepository):
     def handleConnected(self):
         self.netMessenger.register(0, 'avatarOnline')
         self.netMessenger.register(1, 'avatarOffline')
+        self.netMessenger.register(2, 'setAccountRank')
+        self.netMessenger.register(3, 'accountRankChanged')
 
     def getAvatarIdFromSender(self):
         return self.getMsgSender() & 0xFFFFFFFF

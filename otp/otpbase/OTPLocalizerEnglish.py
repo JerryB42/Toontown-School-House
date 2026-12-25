@@ -189,8 +189,8 @@ CRBootedReasons = {
  BootedFileMismatch: 'Your installed files appear to be invalid.  If you are getting this error repeatedly, the server host is likely running a different version of the game.',
  BootedNoAdminPrivileges: 'You are not authorized to use administrator privileges.',
  BootedToonIssue: 'A problem has occurred with your Toon.  If this issue persists, please contact Toontown Online support.',
- BootedKickedForMaintenance: 'You have been logged out by an administrator working on the servers.',
- BootedBanned: "There has been a reported violation of this server's rules connected to '%(name)s'. You have been banned.",
+ BootedKickedForMaintenance: 'You have been removed from the game by an admin.',
+ BootedBanned: 'This account is banned from this server.',
  BootedDistrictReset: 'The district you were playing on has been reset.  Everyone who was playing on that district has been disconnected.  However, you should be able to connect again and go right back into the game.',
  BootedOutOfTime: 'Sorry, you have run out of time to play.'
 }

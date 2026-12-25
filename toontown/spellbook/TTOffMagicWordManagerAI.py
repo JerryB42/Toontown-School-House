@@ -4,6 +4,8 @@ from direct.distributed import DistributedObjectAI
 from otp.avatar.DistributedPlayerAI import DistributedPlayerAI
 from otp.otpbase import OTPGlobals
 
+from starter import adminlog as AdminLog
+
 from toontown.spellbook.MagicWordConfig import *
 from toontown.spellbook.MagicWordIndex import *
 
@@ -14,17 +16,7 @@ import os
 MagicWordIndex = magicWordIndex.copy()
 
 spellbookJsonDefaultValues = '''{
-    "words":
-    [
-        {
-            "name": "SetPos",
-            "access": "USER"
-        },
-        {
-            "name": "GetPos",
-            "access": "USER"
-        }
-    ]
+    "words": []
 }
 '''
 
@@ -97,22 +89,27 @@ class TTOffMagicWordManagerAI(DistributedObjectAI.DistributedObjectAI):
             self.generateResponse(avId=avId, responseType = "NoTarget")
             return
 
+        allowedIds = []
         for targetId in targetIds:
-            if targetId == avId:
-                continue
             targetToon = self.air.doId2do.get(targetId)
-            if not targetToon:
-                continue
-            if targetToon.getAccessLevel() >= toon.getAccessLevel():
-                targetIds.remove(targetId)
-                continue
+            if targetId != avId:
+                if not isinstance(targetToon, DistributedPlayerAI):
+                    continue
+                if targetToon.getAccessLevel() >= toon.getAccessLevel():
+                    continue
+            allowedIds.append(targetId)
 
-        if len(targetIds) == 0:
+        targetIds = allowedIds
+        if not targetIds:
             self.generateResponse(avId=avId, responseType = "NoAccessToTarget")
+            return
 
         magicWord, args = (magicWord.split(' ', 1) + [''])[:2]
         magicWord = magicWord.lower()
-        magicWordInfo = MagicWordIndex[magicWord]
+        magicWordInfo = MagicWordIndex.get(magicWord)
+        if not magicWordInfo:
+            self.generateResponse(avId=avId, responseType = "BadWord")
+            return
 
         if affectRange not in magicWordInfo['affectRange']:
             self.generateResponse(avId=avId, responseType = "RestrictionOther")
@@ -122,7 +119,7 @@ class TTOffMagicWordManagerAI(DistributedObjectAI.DistributedObjectAI):
             self.generateResponse(avId=avId, responseType = "NoAccess")
             return
 
-        if self.air.defaultAccessLevel == 'NO_ACCESS':
+        if self.air.defaultAccessLevel == OTPGlobals.AccessLevelName2Int['NO_ACCESS']:
             if not magicWordInfo['administrative']:
                 self.generateResponse(avId=avId, responseType = "LegitServer")
                 return
@@ -162,13 +159,20 @@ class TTOffMagicWordManagerAI(DistributedObjectAI.DistributedObjectAI):
 
             parsedArgList.append(parsedArg)
 
+        def log(result):
+            names = ', '.join(self.air.doId2do[targetId].getName() for targetId in targetIds)
+            AdminLog.write('%s, %s in game (%s)' % (OTPGlobals.getRankName(toon.getAccessLevel()), toon.getName(), avId),
+                           '%s %s' % (magicWordInfo['classname'], args), names, result)
+
         if magicWordInfo['execLocation'] == EXEC_LOC_CLIENT:
+            log('sent to their game')
             self.sendClientCommand(avId, magicWord, magicWordInfo['classname'], targetIds=targetIds, parsedArgList=parsedArgList, affectRange=affectRange,
                                          affectType=affectType, affectExtra=affectExtra, lastClickedAvId=lastClickedAvId)
         else:
             command = getMagicWord(magicWordInfo['classname'])
             command = command(self.air, None, avId, targetIds, parsedArgList)
             returnValue = command.executeWord()
+            log(returnValue or 'done')
             if returnValue:
                 self.generateResponse(avId=avId, responseType = "Success", returnValue=returnValue)
             else:

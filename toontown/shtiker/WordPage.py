@@ -329,12 +329,16 @@ class WordsTabPage(DirectFrame):
         wordName['state'] = DGG.DISABLED
         self.currentLabel['text'] = TTLocalizer.WordPageCurrent + wordName['text']
 
+    def canUse(self, wordName):
+        needed = OTPGlobals.AccessLevelName2Int.get(magicWordIndex[wordName]['access'], 0)
+        return base.localAvatar.getAccessLevel() >= needed
+
     def updateWordSearch(self, extraArgs=None):
         self.hiddenMagicWords = []
         searchTerm = self.searchBarEntry.get().lower()
         for word in self.magicWords + self.hiddenMagicWords:
             wordLabel = word['text'].lower()
-            if searchTerm not in wordLabel and word in self.magicWords:
+            if (searchTerm not in wordLabel or not self.canUse(wordLabel)) and word in self.magicWords:
                 self.hiddenMagicWords.append(word)
                 if word['state'] != DGG.NORMAL:
                     self.currentLabel['text'] = TTLocalizer.WordPageCurrent + TTLocalizer.WordPageNA

@@ -76,6 +76,7 @@ class LocalToon(DistributedToon.DistributedToon, LocalAvatar.LocalAvatar):
             self.LocalToon_initialized = 1
             self.numFlowers = 0
             self.maxFlowerBasket = 0
+            self.wordPage = None
             DistributedToon.DistributedToon.__init__(self, cr)
             chatMgr = ToontownChatManager.ToontownChatManager(cr, self)
             talkAssistant = TTTalkAssistant.TTTalkAssistant()
@@ -265,7 +266,7 @@ class LocalToon(DistributedToon.DistributedToon, LocalAvatar.LocalAvatar):
         del self.fishPage
         del self.gardenPage
         del self.trackPage
-        del self.wordPage
+        self.wordPage = None
         del self.book
         if base.wantKarts:
             if hasattr(self, 'kartPage'):
@@ -367,9 +368,7 @@ class LocalToon(DistributedToon.DistributedToon, LocalAvatar.LocalAvatar):
         self.addEventsPage()
         if WantNewsPage:
             self.addNewsPage()
-        self.wordPage = WordPage.WordPage()
-        self.wordPage.load()
-        self.book.addPage(self.wordPage, pageName=TTLocalizer.SpellbookPageTitle)
+        self.addWordPage()
         self.book.setPage(self.mapPage, enterPage=False)
         self.laffMeter = LaffMeter.LaffMeter(self.style, self.hp, self.maxHp)
         self.laffMeter.setAvatar(self)
@@ -1800,6 +1799,18 @@ class LocalToon(DistributedToon.DistributedToon, LocalAvatar.LocalAvatar):
 
     def sbFriendRemove(self, id):
         print('sbFriendRemove')
+
+    def addWordPage(self):
+        if self.wordPage or not self.cr.wantMagicWords:
+            return
+        self.wordPage = WordPage.WordPage()
+        self.wordPage.load()
+        self.book.addPage(self.wordPage, pageName=TTLocalizer.SpellbookPageTitle)
+
+    def setAccessLevel(self, accessLevel):
+        DistributedToon.DistributedToon.setAccessLevel(self, accessLevel)
+        if hasattr(self, 'book'):
+            self.addWordPage()
 
     def addGolfPage(self):
         if self.hasPlayedGolf():

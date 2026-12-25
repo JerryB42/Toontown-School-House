@@ -10,7 +10,25 @@ This project is currently inactive, but feel free to submit pull requests and jo
 You are free to use this project for any purpose that is not prohibited by the project's licensing. See the "License" section in this README for more details.
 
 # Playing on Windows
-Double-click `Start Toontown.bat` in this folder. It installs anything that is missing, starts the servers, and gives you a small menu to play, stop or restart the servers, view logs and back up toons.
+Double-click `Start Toontown.bat` in this folder. It installs anything that is missing, starts the servers and opens the admin panel. The servers stop when you close the panel.
+
+* **Server**: play, stop or restart the servers, back up toons and read the logs.
+* **Players**: see who is online and where, then heal, teleport, message or kick them, fill their gags or give them jellybeans.
+* **Accounts**: every account and its toons. Set ranks, ban, unban and make new accounts here.
+
+Double-click `Play Toontown.bat` for the launcher. It makes accounts, remembers them, and opens a game for each one you choose, several at once if you like. If the servers are off, it opens the admin panel to start them.
+
+## Ranks
+Every new account starts as a Player. Ranks belong to the account, so all of its toons share one.
+
+* **Player**: no commands.
+* **Moderator**: kick, message, teleport and look up players.
+* **Admin**: every command except changing ranks.
+* **Owner**: everything.
+
+In the game, type `~` and a command to use it on yourself. To use it on someone else, click their name tag and type `~~` instead, like `~~kick Please take a break`. The Spellbook page in the Shticker Book lists the commands your rank can use. Everything admins do is saved in `logs/admin.log`.
+
+`config/spellbook.json` can change the level a command needs. Its `words` list takes entries like `{"name": "SetHP", "access": "MODERATOR"}`. The levels for the ranks above are `NO_ACCESS`, `MODERATOR`, `ADMIN` and `SERVER_HOSTER`.
 
 The servers only accept players on the same PC, because accounts have no passwords. This is set by the `7198` line in `astron/config/astrond.yml`.
 

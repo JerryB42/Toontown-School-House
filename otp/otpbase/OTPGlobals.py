@@ -356,16 +356,6 @@ AccessInvalid = 3
 AvatarPendingCreate = -1
 AvatarSlotUnavailable = -2
 AvatarSlotAvailable = -3
-accessLevelValues = {'NO_ACCESS': 0,
- 'USER': 100,
- 'MODERATOR': 200,
- 'ADMIN': 300,
- 'SYSTEM_ADMIN': 400,
- 'SERVER_HOSTER': 500,
- 'TTOFF_MODERATOR': 600,
- 'TTOFF_CREATIVE_TEAM': 700,
- 'TTOFF_DEVELOPER': 800}
-
 BootedUnexpectedProblem = 1
 BootedLoggedInElsewhere = 100
 BootedKeyboardChatAuth = 120 # If I remember correctly, this is a bogus error message for hackers, but it doesn't seem to be used in TTOff
@@ -378,7 +368,7 @@ BootedKickedForMaintenance = 151
 BootedBanned = 152
 BootedDistrictReset = 153
 BootedOutOfTime = 288
-BootedMoreInfo = [BootedUnexpectedProblem, BootedConnectionKilled, BootedToonIssue]
+BootedMoreInfo = [BootedUnexpectedProblem, BootedConnectionKilled, BootedToonIssue, BootedKickedForMaintenance, BootedBanned]
 BootedNoReconnect = [BootedToonIssue, BootedBanned]
 AccessLevelName2Int = {
  'RESTRICTED': -100,  # A user that has been banned, or is restricted in some manner
@@ -406,3 +396,20 @@ AccessLevelInt2Name = {
  700: 'TTOFF_MODERATOR',
  800: 'TTOFF_DEVELOPER'
 }
+
+# The ranks an account can have, and the access level each one is saved as.
+RANKS = {'Player': 'NO_ACCESS', 'Moderator': 'MODERATOR', 'Admin': 'ADMIN', 'Owner': 'SERVER_HOSTER'}
+BANNED = 'RESTRICTED'
+
+
+def getRankName(accessLevel):
+    """The rank for a saved access level name, or for its number."""
+    if isinstance(accessLevel, str):
+        accessLevel = AccessLevelName2Int.get(accessLevel, 0)
+    if accessLevel < 0:
+        return 'Banned'
+    rank = 'Player'
+    for name, level in RANKS.items():
+        if accessLevel >= AccessLevelName2Int[level]:
+            rank = name
+    return rank

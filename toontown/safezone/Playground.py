@@ -443,7 +443,7 @@ class Playground(Place.Place):
     def enterNPCFA(self, requestStatus):
         self.acceptOnce(self.npcfaDoneEvent, self.enterNPCFACallback, [requestStatus])
         self.npcfa = NPCForceAcknowledge.NPCForceAcknowledge(self.npcfaDoneEvent)
-        self.npcfa.enter()
+        self.npcfa.enter(skip=requestStatus.get('byAdmin'))
 
     def exitNPCFA(self):
         self.ignore(self.npcfaDoneEvent)

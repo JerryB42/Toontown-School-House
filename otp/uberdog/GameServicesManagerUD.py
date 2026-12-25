@@ -45,12 +45,23 @@ class AccountDB:
             callback(False)
 
 
+def newAccountFields(name, accessLevel):
+    """What a brand new account is saved with."""
+    return {'ACCOUNT_AV_SET': [0] * 6,
+            'ESTATE_ID': 0,
+            'ACCOUNT_AV_SET_DEL': [],
+            'CREATED': time.ctime(),
+            'LAST_LOGIN': time.ctime(),
+            'ACCOUNT_ID': str(name),
+            'ACCESS_LEVEL': accessLevel}
+
+
 class DeveloperAccountDB(AccountDB):
     """
     DeveloperAccountDB is a special account database interface implementation designed for use on developer builds of
     the game. This is the default account database interface when running the server locally via source code, which is
-    assumed to be a development environment. DeveloperAccountDB accepts a username, and assigns each new user with
-    "TTOFF_DEVELOPER" access automatically upon login.
+    assumed to be a development environment. DeveloperAccountDB accepts a username. Each new account starts as a
+    Player, with no access to commands; ranks are set from the admin panel.
     """
     notify = DirectNotifyGlobal.directNotify.newCategory('DeveloperAccountDB')
 
@@ -61,7 +72,7 @@ class DeveloperAccountDB(AccountDB):
             callback({'success': True,
                       'accountId': 0,
                       'databaseId': playToken,
-                      'accessLevel': "TTOFF_DEVELOPER"})
+                      'accessLevel': OTPGlobals.RANKS['Player']})
         else:
             def handleAccount(dclass, fields):
                 if dclass != self.gameServicesManager.air.dclassesByName['AccountUD']:
@@ -155,13 +166,7 @@ class LoginOperation(GameOperation):
 
     def enterCreateAccount(self):
         # Creates a brand new account & stores it in the database.
-        self.account = {'ACCOUNT_AV_SET': [0] * 6,
-                        'ESTATE_ID': 0,
-                        'ACCOUNT_AV_SET_DEL': [],
-                        'CREATED': time.ctime(),
-                        'LAST_LOGIN': time.ctime(),
-                        'ACCOUNT_ID': str(self.databaseId),
-                        'ACCESS_LEVEL': self.accessLevel}
+        self.account = newAccountFields(self.databaseId, self.accessLevel)
 
         # Create the account object in the database using the data from self.account.
         # self.__handleCreate is the callback which will be called after createObject has completed.
@@ -221,8 +226,14 @@ class LoginOperation(GameOperation):
             self.demand('Kill', 'Your account object (%s) was not found in the database!' % dclass)
             return
 
-        # We can now enter the SetAccount state.
         self.account = fields
+        if fields.get('ACCESS_LEVEL') == OTPGlobals.BANNED:
+            self.gameServicesManager.air.writeServerEvent('banned-login', self.target, self.playToken)
+            self.gameServicesManager.killConnection(self.target, 'An admin can lift the ban.', OTPGlobals.BootedBanned)
+            self.demand('Off')
+            return
+
+        # We can now enter the SetAccount state.
         self.demand('SetAccount')
 
     def enterSetAccount(self):
@@ -253,8 +264,7 @@ class LoginOperation(GameOperation):
         self.gameServicesManager.air.dbInterface.updateObject(self.gameServicesManager.air.dbId, self.accountId,
                                                               self.gameServicesManager.air.dclassesByName['AccountUD'],
                                                               {'LAST_LOGIN': time.ctime(),
-                                                               'ACCOUNT_ID': str(self.databaseId),
-                                                               'ACCESS_LEVEL': self.accessLevel})
+                                                               'ACCOUNT_ID': str(self.databaseId)})
 
         # We're done.
         self.gameServicesManager.air.writeServerEvent('account-login', clientId=self.target, accId=self.accountId,
@@ -520,7 +530,7 @@ class LoadAvatarOperation(AvatarOperation):
 
         # Get the avatar's "true" access (that is, the integer value that corresponds to the assigned string value).
         accessLevel = self.account.get('ACCESS_LEVEL', 'NO_ACCESS')
-        accessLevel = OTPGlobals.accessLevelValues.get(accessLevel, 0)
+        accessLevel = max(OTPGlobals.AccessLevelName2Int.get(accessLevel, 0), 0)
 
         # We will now activate the avatar on the DBSS.
         self.gameServicesManager.air.sendActivate(self.avId, 0, 0, self.gameServicesManager.air.dclassesByName[
@@ -695,11 +705,11 @@ class GameServicesManagerUD(DistributedObjectGlobalUD):
         self.connection2fsm[sender] = LoginOperation(self, sender)
         self.connection2fsm[sender].request('Start', playToken)
 
-    def killConnection(self, connectionId, reason):
+    def killConnection(self, connectionId, reason, code=OTPGlobals.BootedConnectionKilled):
         # Sends CLIENTAGENT_EJECT to the given connectionId with the given reason.
         datagram = PyDatagram()
         datagram.addServerHeader(connectionId, self.air.ourChannel, CLIENTAGENT_EJECT)
-        datagram.addUint16(OTPGlobals.BootedConnectionKilled)
+        datagram.addUint16(code)
         datagram.addString(reason)
         self.air.send(datagram)
 
@@ -712,9 +722,9 @@ class GameServicesManagerUD(DistributedObjectGlobalUD):
 
         self.killConnection(connectionId, 'An operation is already running: %s' % fsm.name)
 
-    def killAccount(self, accountId, reason):
+    def killAccount(self, accountId, reason, code=OTPGlobals.BootedConnectionKilled):
         # Kills the account's connection given an accountId & a reason.
-        self.killConnection(self.GetAccountConnectionChannel(accountId), reason=reason)
+        self.killConnection(self.GetAccountConnectionChannel(accountId), reason, code)
 
     def killAccountFSM(self, accountId):
         # Kills the account for duplicate FSMs.

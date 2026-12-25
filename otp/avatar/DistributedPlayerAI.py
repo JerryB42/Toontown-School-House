@@ -123,6 +123,13 @@ class DistributedPlayerAI(DistributedAvatarAI.DistributedAvatarAI, PlayerBase.Pl
     def setAccessLevel(self, accessLevel):
         self.accessLevel = accessLevel
 
+    def d_setAccessLevel(self, accessLevel):
+        self.sendUpdate('setAccessLevel', [accessLevel])
+
+    def b_setAccessLevel(self, accessLevel):
+        self.setAccessLevel(accessLevel)
+        self.d_setAccessLevel(accessLevel)
+
     def getAccessLevel(self):
         return self.accessLevel
 

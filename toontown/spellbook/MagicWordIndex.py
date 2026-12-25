@@ -65,8 +65,8 @@ class MagicWord:
     # Default example with for commands with no arguments set.
     example = ""
 
-    # The minimum access level required to use this Magic Word. By default, USER.
-    accessLevel = 'USER'
+    # The minimum access level required to use this Magic Word. By default, ADMIN.
+    accessLevel = 'ADMIN'
 
     # A restriction on the Magic Word which sets what kind or set of Distributed Objects it can be used on. By default, AFFECT_EVERYONE.
     affectRange = [MagicWordConfig.AFFECT_SINGLE, MagicWordConfig.AFFECT_OTHER, MagicWordConfig.AFFECT_BOTH]
@@ -527,6 +527,7 @@ class Help(MagicWord):
     administrative = True
     desc = "Tells you to come here for more info... but you're already here!"
     execLocation = MagicWordConfig.EXEC_LOC_CLIENT
+    accessLevel = 'MODERATOR'
 
     def handleWord(self, invoker, avId, toon, *args):
         try:
@@ -562,6 +563,7 @@ class Teleport(MagicWord):
     desc = "Teleports the target to a specified location."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("hood", str, False, '')]
+    accessLevel = 'MODERATOR'
 
     def handleWord(self, invoker, avId, toon, *args):
         hood = args[0]
@@ -675,6 +677,7 @@ class SetGravity(MagicWord):
 class GetPos(MagicWord):
     desc = "Get the current position of your toon."
     execLocation = MagicWordConfig.EXEC_LOC_CLIENT
+    accessLevel = 'MODERATOR'
 
     def handleWord(self, invoker, avId, toon, *args):
         if not base.localAvatar:
@@ -702,6 +705,7 @@ class SetPos(MagicWord):
 class GetH(MagicWord):
     desc = "Returns the rotation value of your Toon."
     execLocation = MagicWordConfig.EXEC_LOC_CLIENT
+    accessLevel = 'MODERATOR'
 
     def handleWord(self, invoker, avId, toon, *args):
         if not base.localAvatar:
@@ -813,6 +817,7 @@ class Aspect2D(MagicWord):
 class InvasionStatus(MagicWord):
     desc = "Returns the number of cogs remaining in an invasion."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
+    accessLevel = 'MODERATOR'
 
     def handleWord(self, invoker, avId, toon, *args):
         invasionMgr = simbase.air.suitInvasionManager
@@ -1153,7 +1158,6 @@ class ToggleGhost(MagicWord):
     aliases = ["ghost"]
     desc = "Set toon to invisible."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
-    accessLevel = 'MODERATOR'
 
     def handleWord(self, invoker, avId, toon, *args):
         if invoker.ghostMode == 0:
@@ -1168,7 +1172,6 @@ class SetGM(MagicWord):
     desc = "Set the target's GM Icon."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("id", int, True), ("name", bool, False, False)]
-    accessLevel = 'MODERATOR'
 
     def handleWord(self, invoker, avId, toon, *args):
         gmId = args[0]
@@ -1418,7 +1421,6 @@ class SkipCFO(MagicWord):
     desc = "Skips to the indicated round of the CFO."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("round", str, False, "next")]
-    accessLevel = "MODERATOR"
 
     def handleWord(self, invoker, avId, toon, *args):
         battle = args[0]
@@ -1458,7 +1460,6 @@ class HitCFO(MagicWord):
     desc = "Hits the CFO."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("damage", int, False, 0)]
-    accessLevel = "MODERATOR"
 
     def handleWord(self, invoker, avId, toon, *args):
         dmg = args[0]
@@ -1490,7 +1491,6 @@ class SkipCJ(MagicWord):
     desc = "Skips to the indicated round of the CJ."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("round", str, False, "next")]
-    accessLevel = "MODERATOR"
 
     def handleWord(self, invoker, avId, toon, *args):
         battle = args[0]
@@ -1541,7 +1541,6 @@ class SkipCJ(MagicWord):
 class FillJury(MagicWord):
     desc = "Fills all of the chairs in the CJ's Jury Round."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
-    accessLevel = "MODERATOR"
 
     def handleWord(self, invoker, avId, toon, *args):
         boss = None
@@ -1565,7 +1564,6 @@ class SkipVP(MagicWord):
     desc = "Skips to the indicated round of the VP."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("round", str, False, "next")]
-    accessLevel = "MODERATOR"
 
     def handleWord(self, invoker, avId, toon, *args):
         battle = args[0]
@@ -1603,7 +1601,6 @@ class SkipVP(MagicWord):
 class StunVP(MagicWord):
     desc = "Stuns the VP in the final round of his battle."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
-    accessLevel = "MODERATOR"
 
     def handleWord(self, invoker, avId, toon, *args):
         from toontown.suit.DistributedSellbotBossAI import DistributedSellbotBossAI
@@ -1626,7 +1623,6 @@ class SkipCEO(MagicWord):
     desc = "Skips to the indicated round of the CEO."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("round", str, False, "next")]
-    accessLevel = "MODERATOR"
 
     def handleWord(self, invoker, avId, toon, *args):
         battle = args[0]
@@ -2328,6 +2324,7 @@ class EndFlying(MagicWord):
 class Ping(MagicWord):
     desc = "Pong!"
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
+    accessLevel = 'MODERATOR'
 
     def handleWord(self, invoker, avId, toon, *args):
         return "Pong!"
@@ -2357,6 +2354,7 @@ class GetZone(MagicWord):
     aliases = ["getzoneid"]
     desc = "Returns the target's zone ID."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
+    accessLevel = 'MODERATOR'
 
     def handleWord(self, invoker, avId, toon, *args):
         return "{}'s zone ID is {}.".format(toon.getName(), str(toon.zoneId))
@@ -2364,24 +2362,52 @@ class GetZone(MagicWord):
 
 class SetAccessLevel(MagicWord):
     administrative = True
-    aliases = ["accesslevel", "access", "setaccess"]
-    desc = "Sets the target's access level."
+    aliases = ["accesslevel", "access", "setaccess", "setrank"]
+    desc = "Sets the rank of the target's account: player, moderator or admin."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
-    arguments = [("rank", int, False, 100)]
+    arguments = [("rank", str, True)]
     affectRange = [MagicWordConfig.AFFECT_OTHER]
+    accessLevel = 'SERVER_HOSTER'
 
     def handleWord(self, invoker, avId, toon, *args):
-        rank = args[0]
+        rank = args[0].capitalize()
 
-        if not -100 <= rank <= 800:
-            return "Can't set {0}'s speed to {1}! Specify a value between -100 and 800.".format(toon.getName(), rank)
+        if rank == 'Owner':
+            return "Owners can only be made from the admin panel."
+        if rank not in OTPGlobals.RANKS:
+            return "Pick one of these ranks: player, moderator or admin."
 
-        if invoker.getAccessLevel() == rank:
-            return "You cannot set the target to your own Access Level!"
+        self.air.netMessenger.send('setAccountRank', [toon.DISLid, rank])
+        return "{0}'s account is now {1}.".format(toon.getName(), rank)
 
-        rank = OTPGlobals.AccessLevelInt2Name.get(rank)
-        toon.b_setAccessLevel(rank)
-        return "Set {0}'s Access Level to {1}.".format(toon.getName(), rank)
+
+class Kick(MagicWord):
+    administrative = True
+    desc = "Removes the target from the game. You can add a reason for them to read."
+    execLocation = MagicWordConfig.EXEC_LOC_SERVER
+    arguments = [("reason", str, False, '')]
+    affectRange = [MagicWordConfig.AFFECT_OTHER]
+    accessLevel = 'MODERATOR'
+
+    def handleWord(self, invoker, avId, toon, *args):
+        from toontown.ai import AdminActions
+        return AdminActions.kick(toon, args[0])
+
+
+class Message(MagicWord):
+    administrative = True
+    aliases = ["msg", "tell"]
+    desc = "Shows the target a message from the server."
+    execLocation = MagicWordConfig.EXEC_LOC_SERVER
+    arguments = [("text", str, True)]
+    accessLevel = 'MODERATOR'
+
+    def handleWord(self, invoker, avId, toon, *args):
+        from toontown.ai import AdminActions
+        try:
+            return AdminActions.message(toon, args[0])
+        except AdminActions.AdminError as error:
+            return str(error)
 
 
 class PrintChildren(MagicWord):

@@ -376,7 +376,7 @@ class Place(StateData.StateData, FriendsListManager.FriendsListManager):
             base.localAvatar.collisionsOff()
             base.localAvatar.b_setAnimState('CloseBook', 1, callback=self.startPartyNow, extraArgs=[firstStart, hostId])
 
-    def handleBookCloseTeleport(self, hoodId, zoneId):
+    def handleBookCloseTeleport(self, hoodId, zoneId, byAdmin=False):
         if localAvatar.hasActiveBoardingGroup():
             rejectText = TTLocalizer.BoardingCannotLeaveZone
             localAvatar.elevatorNotifier.showMe(rejectText)
@@ -387,7 +387,8 @@ class Place(StateData.StateData, FriendsListManager.FriendsListManager):
          'hoodId': hoodId,
          'zoneId': zoneId,
          'shardId': None,
-         'avId': -1})
+         'avId': -1,
+         'byAdmin': byAdmin})
         return
 
     def __handleBookCloseExit(self):
@@ -639,7 +640,7 @@ class Place(StateData.StateData, FriendsListManager.FriendsListManager):
             zoneId = request[1]
         else:
             zoneId = hoodId
-        self.handleBookCloseTeleport(hoodId, zoneId)
+        self.handleBookCloseTeleport(hoodId, zoneId, byAdmin=True)
 
     def enterDied(self, requestStatus, callback = None):
         if callback == None:

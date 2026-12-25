@@ -11,6 +11,7 @@ from otp.ai.TimeManagerAI import TimeManagerAI
 from otp.distributed.OtpDoGlobals import *
 from otp.friends.FriendManagerAI import FriendManagerAI
 from otp.otpbase import OTPGlobals
+from toontown.ai.AdminPanelAI import AdminPanelAI
 from toontown.ai.DistributedPolarPlaceEffectMgrAI import DistributedPolarPlaceEffectMgrAI
 from toontown.ai.DistributedResistanceEmoteMgrAI import DistributedResistanceEmoteMgrAI
 from toontown.ai.HolidayManagerAI import HolidayManagerAI
@@ -121,7 +122,7 @@ class ToontownAIRepository(ToontownInternalRepository):
         self.estateMgr = None
         self.magicWordManager = None
         self.deliveryManager = None
-        self.defaultAccessLevel = OTPGlobals.accessLevelValues.get('TTOFF_DEVELOPER')
+        self.defaultAccessLevel = OTPGlobals.AccessLevelName2Int.get('TTOFF_DEVELOPER')
 
     def getTrackClsends(self):
         return False
@@ -295,6 +296,9 @@ class ToontownAIRepository(ToontownInternalRepository):
         # Generate our delivery manager...
         self.deliveryManager = self.generateGlobalObject(OTP_DO_ID_TOONTOWN_DELIVERY_MANAGER,
                                                          'DistributedDeliveryManager')
+
+        # Connect to the admin panel, if it started this server...
+        self.adminPanel = AdminPanelAI(self)
 
     def createHood(self, hoodCtr, zoneId):
         # Bossbot HQ doesn't use DNA, so we skip over that.

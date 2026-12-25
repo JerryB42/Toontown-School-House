@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Toontown Afterhours</title>
+<link rel="icon" href="art/icon.svg">
+<style>
+:root {
+  --ink: #1a100b; --paper: #fdf2d0; --lip: #dcc895; --rule: #e2d2a2; --text: #22160e; --soft: #67502f; --navy: #2b4a86; --yellow: #ffd21a; --red: #cf2c20; --screen: #0f1e2e; --glow: #ffe46b; --pale: #c3d6ea;
+  --head: Bahnschrift, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body, #app { height: 100%; }
+body { font: 500 14px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: var(--text); background: #16235a; overflow: hidden; user-select: none; }
+h1, h2, h3 { font-family: var(--head); font-weight: 700; line-height: 1.12; }
+button, input { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; text-align: left; }
+button:disabled { cursor: default; pointer-events: none; }
+:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
+img { display: block; -webkit-user-drag: none; }
+svg.i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.soft { color: var(--soft); }
+.sky { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.deco { position: absolute; pointer-events: none; }
+.off .dims { filter: brightness(.5) saturate(.75); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 14px 3px; border: 3.5px solid var(--ink); border-radius: 12px 10px 13px 11px; background: linear-gradient(#fffbee, #f0e0b0); color: var(--text); box-shadow: inset 0 2px 0 #fff, inset 0 -5px 0 #cdb681; font: 700 16px/1 var(--head); white-space: nowrap; }
+.btn.go { background: linear-gradient(#6fe58a, #33ad54); box-shadow: inset 0 2px 0 #c9ffd4, inset 0 -5px 0 #1f7f3b; }
+.btn.bad { background: linear-gradient(#dd3d30, #bd2318); color: #fff; box-shadow: inset 0 2px 0 #ff9a8d, inset 0 -5px 0 #84150d; }
+.btn:hover, .nav:hover { filter: brightness(1.06); }
+.btn:active { translate: 0 2px; }
+.btn:disabled { opacity: .5; }
+.field { height: 42px; min-width: 0; width: 100%; padding: 0 11px; border-radius: 10px 12px 11px 9px; border: 3.5px solid var(--ink); background: #fffdf4; box-shadow: inset 0 4px 0 #e6dab4; user-select: text; font-weight: 600; }
+.field::placeholder { color: #75623f; }
+.field:focus { outline: 4px solid #4d86e0; }
+.face { --s: 40px; width: var(--s); height: var(--s); border-radius: 50%; background-color: #8fb4dc; background-repeat: no-repeat; box-shadow: 0 0 0 3px var(--ink); flex: none; }
+.winbar { position: absolute; top: 12px; right: 14px; z-index: 30; display: flex; }
+.winbar button { width: 38px; height: 28px; display: grid; place-items: center; border: 3px solid var(--ink); background: linear-gradient(#63b4f0, #2f7fc6); box-shadow: inset 0 2px 0 #b9e2ff; }
+.winbar button + button { margin-left: -3px; }
+.winbar button:first-child { border-radius: 9px 0 0 9px; }
+.winbar button:last-child { border-radius: 0 9px 9px 0; background: linear-gradient(#ef5a4b, #c0261b); box-shadow: inset 0 2px 0 #ffb0a6; }
+.winbar button:hover { filter: brightness(1.12); }
+.winbar svg { width: 11px; height: 11px; stroke: var(--ink); stroke-width: 2.4; fill: none; stroke-linecap: round; }
+
+/* launcher: the picture is the window */
+.launcher { position: relative; height: 100%; overflow: hidden; }
+.picture { position: absolute; left: 50%; top: 50%; width: 1180px; height: 740px; transform: translate(-50%, -50%) scale(var(--z, 1)); }
+.picture > .full { position: absolute; inset: 0; width: 1180px; height: 740px; }
+.picture .logo { left: 4px; top: 2px; width: 522px; }
+.owl { left: 520px; top: 300px; width: 372px; z-index: 3; }
+.racc { left: 0; top: 604px; width: 146px; rotate: 6deg; z-index: 4; }
+.rack { position: absolute; left: 88px; top: 338px; width: 464px; height: 348px; rotate: -1.2deg; z-index: 2; }
+.rack > img { position: absolute; inset: 0; pointer-events: none; }
+.card { position: absolute; width: 134px; height: 112px; padding: 0; display: flex; flex-direction: column; overflow: hidden; border: 3.5px solid var(--ink); border-radius: 13px 13px 0 0; corner-shape: bevel; background: linear-gradient(var(--rule) 2px, transparent 2px) 0 30px / 100% 19px, var(--paper); transition: translate .13s; }
+.card:hover { translate: 0 -5px; }
+.card.on { translate: 0 -13px; }
+.card header { flex: none; width: 100%; height: 26px; padding: 3px 12px 0; background: var(--navy); color: #fff4d0; border-bottom: 3px solid var(--ink); font: 700 15px/1.2 var(--head); }
+.card.on header { background: var(--yellow); color: var(--text); }
+.card .who { display: flex; align-items: center; gap: 7px; height: 57px; padding: 0 0 0 7px; font: 700 14px/1.15 var(--head); font-stretch: 75%; }
+.card .in { position: absolute; right: 6px; top: 1px; padding: 0 5px; border: 2.5px solid #bd2318; border-radius: 4px; background: var(--paper); color: #bd2318; font: 700 13px/1.25 var(--head); rotate: 7deg; }
+.card.new { align-items: center; padding-top: 14px; color: var(--navy); font: 700 15px/1.3 var(--head); text-align: center; }
+.card.new svg { width: 30px; height: 30px; margin: 0 auto; stroke-width: 3.4; display: block; }
+.readout { position: absolute; left: 812px; top: 256px; width: 256px; height: 108px; padding: 9px 13px; display: flex; flex-direction: column; color: var(--pale); font-weight: 600; font-size: 13.5px; line-height: 1.3; }
+.readout h1 { font-size: 25px; color: var(--glow); margin-bottom: 2px; }
+.readout .status { margin-top: auto; display: flex; align-items: center; gap: 7px; }
+.dot { width: 11px; height: 11px; border-radius: 50%; background: #5fe07f; flex: none; }
+.off .dot { background: #f0a04a; }
+.play { position: absolute; left: 902px; top: 406px; width: 200px; height: 208px; padding: 0; border-radius: 50%; }
+.play img { width: 100%; }
+.play:hover { filter: brightness(1.08); }
+.play:active { translate: 0 5px; }
+.play:disabled { filter: grayscale(.9) brightness(.8); }
+.newbox { position: absolute; left: 268px; top: 452px; width: 262px; z-index: 6; rotate: 2deg; padding: 15px 15px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; border: 3.5px solid var(--ink); border-radius: 4px 5px 22px 4px; background: linear-gradient(#ffe25a, #ffcf2e); box-shadow: inset 0 -8px 0 #e6a512; }
+.newbox h2, .newbox .field { grid-column: 1 / -1; }
+.newbox h2 { font-size: 20px; }
+
+/* admin panel: the control booth */
+.panel { position: relative; height: 100%; overflow: hidden; }
+.frame { position: absolute; inset: 40px 26px 26px; border-radius: 54px 48px 56px 50px; background: url(art/booth.svg) 50% 60% / cover; box-shadow: 0 0 0 5px var(--ink), 0 0 0 7px #fff0a0, 0 0 0 18px #f8b414, 0 0 0 23px var(--ink); }
+.side { position: absolute; left: 14px; top: 8px; bottom: 6px; width: 268px; display: flex; flex-direction: column; z-index: 4; pointer-events: none; }
+.side > * { pointer-events: auto; }
+.side .logo { width: 276px; margin-left: -2px; flex: none; position: relative; z-index: 2; }
+.cabinet { flex: none; margin: 6px 14px 0 26px; padding: 15px 15px 21px; display: grid; gap: 9px; border: 5px solid var(--ink); border-radius: 22px 18px 20px 24px; background: linear-gradient(115deg, #a9b8d0, #7484a2); box-shadow: inset 4px 4px 0 #cdd8ea, inset -7px -9px 0 #5f6f90; }
+.nav { display: flex; align-items: center; gap: 11px; height: 50px; padding: 0 12px 4px; border: 3.5px solid var(--ink); border-radius: 13px 11px 14px 12px; background: linear-gradient(#45598c, #2c3d6b); box-shadow: inset 0 2px 0 #8ba0d2, inset 0 -5px 0 #1c294c; color: #fff4d0; font: 700 18px/1 var(--head); }
+.nav.on { background: linear-gradient(#ffe25a, #ffc21a); box-shadow: inset 0 2px 0 #fff6bd, inset 0 -5px 0 #d98a0a; color: var(--text); }
+.nav .count { margin-left: auto; min-width: 26px; padding: 4px 6px 3px; border: 2.5px solid var(--ink); border-radius: 8px; background: #bd2318; color: #fff; font-size: 15px; text-align: center; }
+.cabinet .btn { height: 44px; margin-top: 5px; }
+.side .guard { flex: 1; min-height: 0; width: 262px; margin: -14px 0 0 14px; object-fit: contain; object-position: 0 100%; pointer-events: none; }
+.main { position: absolute; left: 288px; right: 42px; top: 56px; bottom: 14px; display: flex; flex-direction: column; gap: 11px; padding: 14px 20px 24px; border: 5px solid var(--ink); border-radius: 36px 30px 38px 32px; background: linear-gradient(115deg, #b3c0d6, #7a8aa8); box-shadow: inset 5px 5px 0 #d6dfee, inset -8px -11px 0 #5f6f90; z-index: 3; }
+.lamp { position: absolute; top: 34px; width: 44px; height: 30px; border: 4.5px solid var(--ink); border-radius: 18px 18px 0 0; background: linear-gradient(#8df5a4, #35b157); z-index: 2; }
+.lamp + .lamp { background: linear-gradient(#ffd98a, #f09a1c); }
+.off .lamp { background: #59647c; }
+.head { display: flex; align-items: center; gap: 9px; min-height: 52px; padding: 0 4px; }
+.head h1 { font-size: 34px; color: #fff; -webkit-text-stroke: 8px var(--ink); paint-order: stroke fill; }
+.head > div { margin-right: auto; display: flex; align-items: baseline; gap: 16px; font-weight: 700; font-size: 15px; }
+.body { flex: 1; min-height: 0; display: grid; gap: 14px; position: relative; }
+.screen { min-height: 0; min-width: 0; overflow: hidden; border: 5px solid var(--ink); border-radius: 24px 20px 25px 22px; background: linear-gradient(118deg, transparent 56%, #17304a 56% 68%, transparent 68%), var(--screen); box-shadow: inset 0 7px 0 #1f3a54; color: #eef5fc; }
+.sheet { min-height: 0; min-width: 0; position: relative; }
+.screen .soft, .screen small { color: var(--pale); }
+
+.server .body { grid-template-rows: auto 1fr; gap: 0; }
+.services { display: grid; grid-template-columns: repeat(3, 1fr); padding: 14px 6px 12px; }
+.service { display: flex; align-items: center; gap: 14px; padding: 4px 16px; }
+.service + .service { border-left: 3px solid #29465f; }
+.bulb { width: 38px; height: 38px; border-radius: 50%; border: 4px solid #050a10; background: radial-gradient(circle at 35% 30%, #e2ffe8 0 5px, transparent 6px), #45d86c; box-shadow: 0 0 0 3px #7f8fab; flex: none; }
+.off .bulb { background: radial-gradient(circle at 35% 30%, #a8b4c8 0 5px, transparent 6px), #4a566b; }
+.service b { display: block; font: 700 19px/1.2 var(--head); color: var(--glow); }
+.log { display: flex; flex-direction: column; margin-top: 12px; }
+.log header { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 8px 14px 9px; border: 5px solid var(--ink); border-radius: 15px; background: linear-gradient(#4a5878, #2e3a58); box-shadow: inset 0 2px 0 #7f90b5; }
+.pick { height: 36px; padding: 0 13px 3px; border: 3px solid var(--ink); border-radius: 10px; background: linear-gradient(#fffbee, #e6d5a2); box-shadow: inset 0 -4px 0 #bfa873; font: 700 15px/1 var(--head); }
+.pick.on { background: linear-gradient(#ffe25a, #ffc21a); box-shadow: inset 0 -4px 0 #d98a0a; }
+.log pre { flex: 1; min-height: 0; overflow: auto; margin: -9px 26px 0; padding: 20px 24px 8px; border: 4px solid var(--ink); border-top: 0; border-radius: 0 0 6px 26px; font: 600 13.5px/27px "Cascadia Mono", Consolas, monospace; user-select: text; background: linear-gradient(#c9b98c, transparent 14px), linear-gradient(90deg, transparent 106px, #e9b3a4 106px 108px, transparent 108px), linear-gradient(transparent 25px, var(--rule) 25px) 0 20px / 100% 27px local, var(--paper); }
+.log pre i { font-style: normal; color: #7b4a1c; }
+.server .racc { left: auto; top: auto; right: -14px; bottom: -8px; width: 196px; rotate: -7deg; }
+
+.players .body { grid-template-columns: 1fr 304px; }
+.roster { display: flex; flex-direction: column; }
+.list { overflow: auto; flex: 1; min-height: 0; padding: 0 8px 8px; }
+.row, .cols { display: grid; grid-template-columns: 42px minmax(0, 1.12fr) 74px 80px minmax(0, 1fr); align-items: center; gap: 11px; width: 100%; padding: 0 9px; }
+.cols { padding: 15px 20px 7px 20px; font: 700 15px/1 var(--head); color: var(--glow); }
+.cols span:first-child { grid-column: 1 / 3; }
+.row { height: 68px; border-radius: 14px; border: 3px solid transparent; }
+.row + .row { margin-top: 3px; }
+.row:hover { background: #1f3a54; }
+.row.on { background: linear-gradient(#ffe25a, #ffcb2c); border-color: #050a10; color: var(--text); }
+.row.on .soft, .row.on small { color: #4c3812; }
+.row b { font: 700 16px/1.25 var(--head); display: block; }
+.row small { display: block; font-size: 13px; }
+.meter { height: 12px; border-radius: 6px; border: 2.5px solid #050a10; background: #dfe8f2; margin-top: 3px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: #3fbf62; }
+.laff { font-weight: 700; font-variant-numeric: tabular-nums; }
+.low + .meter i { background: var(--red); }
+.person { display: flex; flex-direction: column; margin: -34px -14px -12px 0; border: 4.5px solid var(--ink); border-radius: 22px 20px 24px 21px; background: var(--paper); box-shadow: inset 0 -8px 0 var(--lip), inset 0 0 0 4px #fffaea; padding: 0 0 8px; z-index: 3; }
+.clip { position: absolute; left: 50%; top: -15px; width: 92px; height: 30px; margin-left: -46px; border: 4px solid var(--ink); border-radius: 11px 10px 7px 7px; background: linear-gradient(#e4ebf5, #8b9ab5); z-index: 4; }
+.clip::after { content: ""; position: absolute; left: 50%; top: 5px; width: 34px; height: 9px; margin-left: -17px; border-radius: 5px; background: var(--ink); }
+.stage { flex: 1 1 200px; min-height: 100px; position: relative; overflow: hidden; margin: 24px 14px 0; border: 4px solid var(--ink); border-radius: 15px; background: radial-gradient(circle at 50% 56%, #7ea6e6 0 118px, #4569b0 119px); }
+.stage img { position: absolute; left: 50%; top: max(10px, calc(100% - 306px)); height: 292px; transform: translateX(-50%); }
+.info { padding: 11px 15px 11px; display: grid; gap: 8px; }
+.info h2 { font-size: 24px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.join { display: grid; grid-template-columns: 1fr 112px; gap: 8px; }
+.places { position: absolute; left: 12px; right: 12px; bottom: 74px; background: #fffaea; border: 4px solid var(--ink); border-radius: 15px; box-shadow: inset 0 -6px 0 var(--lip); padding: 6px 6px 11px; z-index: 5; }
+.places button { display: block; width: 100%; padding: 7px 12px; border-radius: 8px; font-weight: 700; }
+.places button:hover { background: #ffe07a; }
+.empty { grid-column: 1 / -1; display: grid; place-content: center; justify-items: center; gap: 5px; text-align: center; font-size: 15px; }
+.empty img { height: min(230px, 32vh); margin-bottom: 14px; }
+.empty h2 { font-size: 32px; color: var(--glow); }
+.empty .btn { margin-top: 14px; }
+
+.accounts .body { grid-template-columns: 286px 1fr; }
+.side-list { display: flex; flex-direction: column; }
+.side-list .list { padding-top: 14px; }
+.accounts .row { grid-template-columns: 42px minmax(0, 1fr) auto; padding: 0 9px; gap: 12px; }
+.add { display: grid; grid-template-columns: 1fr auto; gap: 7px; padding: 12px; border-top: 4px solid #050a10; background: #1f3a54; color: var(--text); }
+.file { margin: -30px -14px -12px 0; padding: 26px 15px 17px; display: flex; border: 5px solid var(--ink); border-radius: 22px 19px 24px 20px; background: linear-gradient(100deg, #c07844, #96532d); box-shadow: inset 3px 4px 0 #e3a26c, inset -6px -8px 0 #743c20; z-index: 3; }
+.file .clip { width: 150px; margin-left: -75px; height: 36px; }
+.account { flex: 1; min-width: 0; min-height: 0; padding: 20px 20px 16px; display: flex; flex-direction: column; gap: 17px; overflow: auto; border: 4px solid var(--ink); border-radius: 4px 5px 4px 30px; background: var(--paper); }
+.top { display: flex; align-items: center; gap: 9px; }
+.top > div { margin-right: auto; display: flex; align-items: center; gap: 15px; }
+.top h2 { font-size: 34px; }
+.stamp { padding: 2px 9px 0; border: 3px solid currentColor; border-radius: 5px; font: 700 16px/1.4 var(--head); rotate: -4deg; color: #1f7540; white-space: nowrap; }
+.stamp.no { color: #b3231a; }
+.account h3 { font-size: 19px; margin-bottom: 8px; }
+.toons { display: grid; grid-template-columns: repeat(auto-fill, minmax(164px, 1fr)); gap: 9px; }
+.toon { display: flex; align-items: center; gap: 11px; padding: 9px 8px 13px 10px; border: 3.5px solid var(--ink); border-radius: 13px 11px 14px 12px; background: #fffaea; box-shadow: inset 0 -5px 0 var(--lip); min-width: 0; }
+.toon b { display: block; font: 700 15.5px/1.15 var(--head); }
+.ranks { display: grid; gap: 7px; }
+.ranks button { display: grid; grid-template-columns: 24px 96px 1fr; align-items: center; gap: 11px; padding: 8px 13px 11px; border: 3.5px solid var(--ink); border-radius: 12px 11px 13px 12px; background: #fffaea; box-shadow: inset 0 -4px 0 var(--lip); }
+.ranks b { font: 700 17px/1.2 var(--head); }
+.ranks u { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--ink); background: #fffdf4; }
+.ranks .on { background: linear-gradient(#ffe25a, #ffcb2c); box-shadow: inset 0 -4px 0 #d98a0a; }
+.ranks .on .soft { color: #4c3812; }
+.ranks .on u { background: radial-gradient(circle, var(--red) 6px, #fffdf4 6.5px); }
+.toast { position: absolute; left: 50%; bottom: 24px; transform: translate(-50%, 120px); background: linear-gradient(#ffe25a, #ffc21a); padding: 10px 20px 14px; border: 4px solid var(--ink); border-radius: 15px; box-shadow: inset 0 2px 0 #fff6bd, inset 0 -5px 0 #d98a0a; font: 700 17px/1.2 var(--head); z-index: 40; transition: transform .2s; pointer-events: none; white-space: nowrap; }
+.toast.up { transform: translate(-50%, 0); }
+@media (max-width: 1200px) { .players .body { grid-template-columns: 1fr 280px; } .players .row, .cols { grid-template-columns: 42px minmax(0, 1.12fr) 74px minmax(0, 1fr); } .players .row > .soft, .cols span:nth-child(2) { display: none; } .join { grid-template-columns: 1fr 106px; } .btn { padding: 0 10px 3px; } .players .row .cut { white-space: normal; line-height: 1.15; } .accounts .body { grid-template-columns: 236px 1fr; } .accounts .row { gap: 9px; } .toons { grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); gap: 7px; } .toon { gap: 5px; padding-left: 5px; padding-right: 3px; } .toon .face { scale: .86; margin: 0 -4px; } .toon b { font-size: 14px; font-stretch: 80%; } .ranks button { grid-template-columns: 24px 84px 1fr; font-size: 13px; } }
+@media (max-height: 780px) { .account { gap: 10px; padding: 14px 16px 10px; } .ranks { gap: 5px; } .ranks button { padding: 4px 12px 7px; } .toon { padding: 6px 7px 10px 9px; } .top h2 { font-size: 28px; } .cabinet { padding: 11px 12px 17px; gap: 7px; } .nav { height: 45px; } .server .racc { width: 160px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// Mockup only: made-up accounts and toons, nothing here talks to the real servers.
+const ICONS = {
+  play: '<path d="M7 4.5v15l12-7.500z"/>',
+  server: '<rect x="3.500" y="4" width="17" height="7" rx="2"/><rect x="3.500" y="13" width="17" height="7" rx="2"/><path d="M7.500 7.500h.01M7.500 16.500h.01"/>',
+  players: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.800 2.800-6 6.500-6s6.500 2.200 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500c2.200.8 3.500 2.700 3.500 5.500"/>',
+  accounts: '<rect x="3" y="5" width="18" height="14" rx="2.500"/><circle cx="8.500" cy="11" r="2"/><path d="M5.500 16c.5-1.600 1.600-2.300 3-2.300s2.500.7 3 2.300M14.500 10h3.500M14.500 14h3.500"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  restart: '<path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400L19.500 9M19.500 4v5h-5"/>',
+  save: '<path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M4.500 19.500h15"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+};
+const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+const PLACES = ['Toontown Central', "Donald's Dock", 'Daisy Gardens', "Minnie's Melodyland", 'The Brrrgh', "Donald's Dreamland", 'Goofy Speedway', 'Acorn Acres', 'MiniGolf'];
+const RANKS = { Player: 'Plays the game. No commands.', Moderator: 'Can kick, message, teleport and look up players.', Admin: 'Can use every command except changing ranks.', Owner: 'Can do everything, including changing ranks.' };
+// Where the head sits in each cutout: picture shape, across, down, head height
+const HEADS = { t_dog_book: [0.370, 0.47, 0.15, 0.32], t_cat_jump: [0.501, 0.585, 0.13, 0.29], t_duck_wave: [0.755, 0.49, 0.25, 0.4], t_rabbit_run: [0.809, 0.555, 0.27, 0.33], t_monkey_dance: [0.624, 0.53, 0.2, 0.38], t_pig_shrug: [0.664, 0.485, 0.12, 0.28], t_bear_neutral: [0.441, 0.44, 0.14, 0.3], t_cat_think: [0.421, 0.456, 0.14, 0.3] };
+const TOONS = {
+  rocky: { name: 'Rocky Thunderwhip', art: 't_dog_book', street: 'Toontown Central', laff: [92, 100], beans: 640 },
+  violet: { name: 'Violet Sparkleberry', art: 't_cat_jump', street: "Minnie's Melodyland", laff: [61, 61], beans: 210 },
+  quack: { name: 'Sir Quackers', art: 't_duck_wave', street: 'Barnacle Boulevard', laff: [18, 74], beans: 95, battle: true },
+  bounce: { name: 'Bouncey Zippenhop', art: 't_rabbit_run', street: 'The Brrrgh', laff: [45, 52], beans: 388 },
+  banana: { name: 'Banjo Bananagrin', art: 't_monkey_dance', street: 'Elm Street', laff: [30, 34], beans: 40 },
+  penny: { name: 'Penny Snoutface', art: 't_pig_shrug', street: 'Pajama Place', laff: [15, 15], beans: 12 },
+  bear: { name: 'Gruff Rumblebun', art: 't_bear_neutral', street: 'Toontown Central', laff: [22, 25], beans: 5 },
+  lime: { name: 'Limey Whiskerton', art: 't_cat_think', street: 'Toontown Central', laff: [28, 28], beans: 77 },
+};
+const ACCOUNTS = [
+  { name: 'sunny', rank: 'Owner', toons: ['rocky', 'lime', 'bear'], online: 'rocky' },
+  { name: 'pixel', rank: 'Admin', toons: ['violet'], online: 'violet' },
+  { name: 'quackers', rank: 'Player', toons: ['quack', 'penny'], online: 'quack' },
+  { name: 'banjo', rank: 'Moderator', toons: ['banana'], online: 'banana' },
+  { name: 'hopscotch', rank: 'Player', toons: ['bounce'], online: 'bounce' },
+];
+const LOG = `<i>3:01:02 AM</i>  Creating zone... Toontown Central
+<i>3:01:03 AM</i>  Creating zone... Donald's Dock
+<i>3:01:04 AM</i>  Assigning initial Cog buildings and Field Offices...
+<i>3:01:04 AM</i>  Making district available...
+<i>3:01:04 AM</i>  District is now ready. Have fun in Toontown Online!
+<i>3:03:47 AM</i>  Rocky Thunderwhip joined
+<i>3:04:10 AM</i>  Violet Sparkleberry joined`;
+const state = { page: 'launcher', on: true, chosen: new Set(['sunny', 'pixel']), adding: false, player: 'quackers', account: 'sunny', places: false, log: 'Toon Valley' };
+const app = document.getElementById('app');
+const art = n => `art/${n}.webp`;
+const face = (t, s = 40) => { const [shape, x, y, size] = HEADS[t.art], h = s / size; return `<div class="face" style="--s:${s}px;background-image:url(${art(t.art)});background-size:auto ${h}px;background-position:${s / 2 - x * h * shape}px ${s / 2 - y * h}px"></div>`; };
+const winbar = `<div class="winbar"><button aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg></button><button aria-label="Maximize"><svg viewBox="0 0 10 10"><path d="M.5.5h9v9h-9z"/></svg></button><button aria-label="Close"><svg viewBox="0 0 10 10"><path d="m0 0 10 10M10 0 0 10"/></svg></button></div>`;
+
+// All drawings are our own; the toon pictures come from the game files
+const pic = (n, c, alt = '') => `<img class="${c}" src="art/${n}.svg" alt="${alt}">`;
+
+function launcher() {
+  const picked = ACCOUNTS.filter(a => state.chosen.has(a.name)).map(a => TOONS[a.toons[0]]);
+  const names = picked.map(t => t.name.split(' ')[0]);
+  const slot = i => `left:${22 + (i % 3) * 143}px;top:${i < 3 ? 34 : 194}px`;
+  const cards = ACCOUNTS.map((a, i) => { const t = TOONS[a.toons[0]], on = state.chosen.has(a.name); return `<button class="card ${on ? 'on' : ''}" style="${slot(i)}" data-choose="${a.name}" aria-pressed="${on}"><header class="cut">${a.name}</header>${on ? '<span class="in">IN</span>' : ''}<div class="who">${face(t, 42)}<span>${t.name.replace(' ', '<br>')}</span></div></button>`; }).join('');
+  const title = !picked.length ? 'Who\'s on shift?' : picked.length === 1 ? picked[0].name : picked.length === 2 ? names.join(' and ') : picked.length + ' toons';
+  const sub = !picked.length ? 'Pull a time card to clock in.' : picked.length === 1 ? `${picked[0].laff[1]} laff, ${picked[0].street}` : `Opens ${picked.length} games`;
+  return `<div class="launcher ${state.on ? '' : 'off'}">${pic('outside', 'sky')}<div class="picture">${pic('room', 'full dims')}${pic(state.on ? 'machine' : 'machine-off', 'full')}
+    ${pic('logo', 'logo deco', 'Toontown Afterhours')}
+    <div class="readout"><div class="hero"><h1>${title}</h1><p>${sub}</p></div><div class="status"><i class="dot"></i>${state.on ? 'Toon Valley is open' : 'Servers are off. Play starts them.'}</div></div>
+    <button class="play" data-play aria-label="Play" ${picked.length ? '' : 'disabled'}>${pic('play', '')}</button>
+    <div class="rack">${pic('rack', '')}${cards}<button class="card new" style="${slot(5)}" data-new><span>${icon('plus')}New account</span></button>${pic('rack-front', '')}</div>
+    ${pic(state.on ? 'owl' : 'owl-asleep', 'owl deco')}${pic('raccoon', 'racc deco')}
+    ${state.adding ? `<div class="newbox"><h2>New account</h2><input class="field" id="newname" placeholder="Pick a name" aria-label="New account name" maxlength="20"><button class="btn" data-cancel>Cancel</button><button class="btn go" data-add>Add</button></div>` : ''}${winbar.replace(/<button aria-label="Maximize">.*?<\/button>/, '')}</div></div>`;
+}
+const head = (title, sub, actions = '') => `<div class="head"><div><h1>${title}</h1><p>${sub}</p></div>${actions}</div>`;
+const PAGES = {
+  server: () => head('Server', state.on ? '5 toons on the night shift' : 'Everything is stopped',
+      `<button class="btn" data-say="Backed up every toon.">${icon('save')}Back up toons</button><button class="btn" data-say="Restarting. 5 toons will be disconnected." ${state.on ? '' : 'disabled'}>${icon('restart')}Restart</button><button class="btn ${state.on ? 'bad' : 'go'}" data-power>${icon(state.on ? 'stop' : 'play')}${state.on ? 'Stop servers' : 'Start servers'}</button>`)
+    + `<div class="body"><div class="screen services">${[['Astron', 'Passes messages'], ['UberDOG', 'Looks after accounts'], ['Toon Valley', 'Runs the town']].map(([n, d]) => `<div class="service"><i class="bulb"></i><div><b>${n}</b><span>${state.on ? 'Running' : 'Stopped'}</span><br><span class="soft">${d}</span></div></div>`).join('')}</div>
+      <div class="sheet log"><header>${['Toon Valley', 'UberDOG', 'Astron', 'Admin actions'].map(n => `<button class="pick ${state.log === n ? 'on' : ''}" data-log="${n}">${n}</button>`).join('')}</header><pre>${state.on ? LOG : '<i>The servers are off.</i>'}</pre></div></div>`,
+  players: () => {
+    if (!state.on) return head('Players', 'Nobody is online') + `<div class="body"><div class="screen empty">${pic('raccoon', '')}<h2>Nobody's playing</h2><p class="soft">The servers are off. Start them and players show up here.</p><button class="btn go" data-power>${icon('play')}Start servers</button></div></div>`;
+    const live = ACCOUNTS.filter(a => a.online), a = live.find(x => x.name === state.player), t = TOONS[a.online];
+    return head('Players', `${live.length} online`) + `<div class="body"><div class="screen roster"><div class="cols"><span>Toon</span><span>Rank</span><span>Laff</span><span>Where</span></div><div class="list">${live.map(x => { const o = TOONS[x.online], part = o.laff[0] / o.laff[1];
+      return `<button class="row ${x === a ? 'on' : ''}" data-player="${x.name}">${face(o, 42)}<div><b class="cut">${o.name}</b><small class="cut">${x.name}</small></div><span class="soft">${x.rank}</span><div><span class="laff ${part < .35 ? 'low' : ''}">${o.laff[0]} / ${o.laff[1]}</span><div class="meter"><i style="width:${part * 100}%"></i></div></div><div><span class="cut" style="display:block">${o.street}</span>${o.battle ? '<small>In a battle</small>' : ''}</div></button>`; }).join('')}</div></div>
+      <div class="sheet person"><i class="clip"></i><div class="stage"><img src="${art(t.art)}" alt=""></div><div class="info"><div><h2>${t.name}</h2><p class="soft">${t.laff[0]} of ${t.laff[1]} laff, ${t.beans} jellybeans</p></div>
+      <div class="pair"><button class="btn" data-say="${t.name} now has full laff.">Heal</button><button class="btn" data-say="Filled ${t.name}'s gag pouch.">Fill gags</button></div>
+      <div class="join"><input class="field" value="100" aria-label="How many jellybeans"><button class="btn" data-say="Gave ${t.name} 100 jellybeans.">Give beans</button></div>
+      <div class="join"><input class="field" placeholder="Write a message" aria-label="Message"><button class="btn" data-say="Message sent.">Send</button></div>
+      <div class="pair"><button class="btn" data-places aria-expanded="${state.places}">Teleport</button><button class="btn bad" data-say="${t.name} was kicked.">Kick</button></div></div>
+      ${state.places ? `<div class="places">${PLACES.map(n => `<button data-say="${t.battle ? t.name + ' is in a battle. Try again when it ends.' : 'Sending ' + t.name + ' to ' + n + '.'}">${n}</button>`).join('')}</div>` : ''}</div></div>`;
+  },
+  accounts: () => {
+    const a = ACCOUNTS.find(x => x.name === state.account);
+    return head('Accounts', `${ACCOUNTS.length} accounts`) + `<div class="body"><div class="screen side-list"><div class="list">${ACCOUNTS.map(x => `<button class="row ${x === a ? 'on' : ''}" data-account="${x.name}">${face(TOONS[x.toons[0]], 42)}<div><b class="cut">${x.name}</b><small>${x.toons.length} toon${x.toons.length > 1 ? 's' : ''}</small></div><span class="soft">${x.rank}</span></button>`).join('')}</div><div class="add"><input class="field" placeholder="New account" aria-label="New account name"><button class="btn go" data-say="Made the account.">Add</button></div></div>
+      <div class="sheet file"><i class="clip"></i><div class="account"><div class="top"><div><h2>${a.name}</h2><span class="stamp ${state.on && a.online ? '' : 'no'}">${state.on && a.online ? 'PLAYING NOW' : 'OFFLINE'}</span></div><button class="btn" data-say="${a.name} was kicked.">Kick</button><button class="btn bad" data-say="${a.name} is banned.">Ban</button></div>
+      <div><h3>Toons</h3><div class="toons">${a.toons.map(k => `<div class="toon">${face(TOONS[k], 46)}<div><b>${TOONS[k].name.replace(' ', '<br>')}</b><span class="soft">${TOONS[k].laff[1]} laff</span></div></div>`).join('')}</div></div>
+      <div><h3>Rank</h3><div class="ranks">${Object.entries(RANKS).map(([r, d]) => `<button class="${a.rank === r ? 'on' : ''}" data-rank="${r}" aria-pressed="${a.rank === r}"><u></u><b>${r}</b><span class="soft">${d}</span></button>`).join('')}</div></div></div></div></div>`;
+  },
+};
+function panel() {
+  const p = state.page;
+  return `<div class="panel ${p} ${state.on ? '' : 'off'}">${pic('outside', 'sky')}<div class="frame dims"></div>${winbar}
+    <i class="lamp" style="left:340px"></i><i class="lamp" style="left:394px"></i>
+    <nav class="side">${pic('logo', 'logo', 'Toontown Afterhours')}<div class="cabinet">${[['server', 'Server'], ['players', 'Players'], ['accounts', 'Accounts']].map(([k, n]) => `<button class="nav ${k === p ? 'on' : ''}" data-go="${k}">${icon(k)}${n}${k === 'players' && state.on ? '<span class="count">5</span>' : ''}</button>`).join('')}<button class="btn go" data-go="launcher">${icon('play')}Open launcher</button></div>${pic(state.on ? 'owl' : 'owl-asleep', 'guard')}</nav>
+    <main class="main">${PAGES[p]()}</main>${p === 'server' ? pic('raccoon', 'racc deco') : ''}</div>`;
+}
+const fit = () => document.documentElement.style.setProperty('--z', Math.min(innerWidth / 1180, innerHeight / 740));
+addEventListener('resize', fit); fit();
+let toastTimer;
+function say(text) {
+  document.querySelector('.toast')?.remove();
+  const t = Object.assign(document.createElement('div'), { className: 'toast', textContent: text }); t.setAttribute('role', 'status');
+  document.body.append(t); requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('up')));
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('up'), 2600);
+}
+function draw() { app.innerHTML = state.page === 'launcher' ? launcher() : panel(); if (state.adding) document.getElementById('newname')?.focus(); }
+app.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.choose) state.chosen.has(d.choose) ? state.chosen.delete(d.choose) : state.chosen.add(d.choose);
+  else if ('new' in d) state.adding = true;
+  else if ('cancel' in d) state.adding = false;
+  else if ('add' in d) { state.adding = false; say('In the real launcher, this makes the account.'); }
+  else if ('play' in d) say('Opening ' + state.chosen.size + (state.chosen.size > 1 ? ' games...' : ' game...'));
+  else if (d.go) { state.page = d.go; state.places = false; location.hash = d.go; }
+  else if ('power' in d) state.on = !state.on;
+  else if (d.log) state.log = d.log;
+  else if (d.player) { state.player = d.player; state.places = false; }
+  else if (d.account) state.account = d.account;
+  else if (d.rank) { const a = ACCOUNTS.find(x => x.name === state.account); a.rank = d.rank; say(`${a.name} is now ${/^[AO]/.test(d.rank) ? 'an' : 'a'} ${d.rank}.`); }
+  else if ('places' in d) state.places = !state.places;
+  else if (d.say) { state.places = false; say(d.say); }
+  else return;
+  draw();
+});
+function fromHash() { const [p, x] = location.hash.slice(1).split('-'); if (PAGES[p] || p === 'launcher') state.page = p; if (x === 'off') state.on = false; if (x === 'places') state.places = true; if (x === 'banjo') state.player = x; draw(); }
+addEventListener('hashchange', fromHash); fromHash();
+</script>
+</body>
+</html>

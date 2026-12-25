@@ -22,3 +22,5 @@ data
 venv
 venv-broken-*/
 toon-backups/
+launcher-accounts.*
+toon-pictures/

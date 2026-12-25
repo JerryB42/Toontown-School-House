@@ -11,11 +11,15 @@ class NPCForceAcknowledge:
         self.dialog = None
         return
 
-    def enter(self):
+    def enter(self, skip=False):
         doneStatus = {}
         questHistory = base.localAvatar.getQuestHistory()
         imgScale = 0.5
-        if questHistory != [] and questHistory != [1000] and questHistory != [101, 110]:
+        if skip:
+            # An admin is sending this toon somewhere, so its first ToonTask does not hold it here.
+            doneStatus['mode'] = 'complete'
+            messenger.send(self.doneEvent, [doneStatus])
+        elif questHistory != [] and questHistory != [1000] and questHistory != [101, 110]:
             doneStatus['mode'] = 'complete'
             messenger.send(self.doneEvent, [doneStatus])
         elif len(base.localAvatar.quests) > 1 or len(base.localAvatar.quests) == 0:

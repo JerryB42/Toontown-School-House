@@ -1,6 +1,6 @@
 """Starts, watches and stops the Toontown servers.
 
-Nothing in here knows about the menu, so other tools can use ServerManager too.
+Nothing in here knows about the panel, so other tools can use ServerManager too.
 """
 import ctypes
 import os
@@ -17,7 +17,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PYTHON = Path('venv', 'Scripts', 'ppython.exe')
 LOG_DIR = Path('logs', 'servers')
-GAME_LOG_DIR = Path('logs', 'games')
 BACKUP_DIR = 'toon-backups'
 SAVE_FOLDERS = (Path('astron', 'databases'), Path('backups'))
 
@@ -26,7 +25,6 @@ MAX_CRASHES = 3
 CRASH_WINDOW = 300
 RETRY_DELAY = 2
 PORTS = (7199, 7198)
-ACCOUNT_NAME = re.compile(r'[a-z0-9_-]{1,20}')
 
 AIR_ARGS = ['--max-channels', '999999', '--stateserver', '4002',
             '--astron-ip', '127.0.0.1:7199', '--eventlogger-ip', '127.0.0.1:7197']
@@ -91,8 +89,9 @@ class Server:
 
 
 class ServerManager:
-    def __init__(self, root=ROOT):
+    def __init__(self, root=ROOT, environment=None):
         self.root = Path(root)
+        self._environment = dict(os.environ, PYTHONUNBUFFERED='1', PYTHONIOENCODING='utf-8', **(environment or {}))
         python = str(self.root / PYTHON)
         self.servers = [
             Server('astron', 'Astron',
@@ -106,7 +105,6 @@ class ServerManager:
                    + ['--district-name', 'Toon Valley'],
                    self.root, r'District is now ready', 180),
         ]
-        self.games = {}
         self._job = KillOnCloseJob()
         self._commands = queue.Queue()
         self._wanted = False
@@ -146,40 +144,6 @@ class ServerManager:
                 return log.read().decode('utf-8', 'replace').splitlines()[-count:]
         except OSError:
             return []
-
-    def openGames(self):
-        return sorted(name for name, process in self.games.items() if process.poll() is None)
-
-    def closedBadly(self):
-        """Names of games that ended with an error since the last call."""
-        ended = {name: process.returncode for name, process in self.games.items() if process.poll() is not None}
-        for name in ended:
-            del self.games[name]
-        return sorted(name for name, code in ended.items() if code)
-
-    def freeAccountName(self, alsoTaken=()):
-        taken = set(self.openGames()) | set(alsoTaken)
-        name, number = 'dev', 1
-        while name in taken:
-            number += 1
-            name = 'dev%d' % number
-        return name
-
-    def checkAccountName(self, name):
-        name = name.strip().lower()
-        if not ACCOUNT_NAME.fullmatch(name):
-            raise ServerError('Use 1 to 20 letters, numbers, dashes or underscores.')
-        if name in self.openGames():
-            raise ServerError('"%s" is already playing. Pick another account name.' % name)
-        return name
-
-    def startGame(self, account):
-        account = self.checkAccountName(account)
-        environment = dict(os.environ, TTOFF_LOGIN_TOKEN=account, TTOFF_GAME_SERVER='127.0.0.1')
-        self.games[account] = self._popen(
-            [str(self.root / PYTHON), '-m', 'toontown.launcher.TTOffQuickStartLauncher'],
-            self.root, self.root / GAME_LOG_DIR / (account + '.log'), environment)
-        return account
 
     def backUpToons(self):
         """Zip everything the servers save. Safe while they are running."""
@@ -255,14 +219,13 @@ class ServerManager:
     def _launch(self, server):
         if server is self.servers[0] and any(portInUse(port) for port in PORTS):
             self._giveUp(server, 'Another Toontown server is already running on this PC.\n'
-                                 '  Close its windows first, then start the servers again.')
+                                 'Close its windows first, then start the servers again.')
             return
         log = self.logPath(server.key)
         try:
             if log.exists():
                 log.replace(log.with_name(server.key + '.previous.log'))
-            server.process = self._popen(server.command, server.folder, log,
-                                         dict(os.environ, PYTHONUNBUFFERED='1', PYTHONIOENCODING='utf-8'))
+            server.process = openProgram(server.command, server.folder, log, self._environment)
             self._job.add(server.process)
         except OSError as error:
             self._giveUp(server, '%s could not start: %s' % (server.label, error))
@@ -281,9 +244,9 @@ class ServerManager:
         while now - server.crashes[0] > CRASH_WINDOW:
             server.crashes.popleft()
         detail = self._errorLine(server)
-        message = '%s %s.' % (server.label, reason) + ('\n  ' + detail if detail else '')
+        message = '%s %s.' % (server.label, reason) + ('\n' + detail if detail else '')
         if len(server.crashes) >= MAX_CRASHES:
-            self._giveUp(server, '%s\n  It failed %d times in 5 minutes, so I stopped trying. See logs\\servers\\%s.log'
+            self._giveUp(server, '%s\nIt failed %d times in 5 minutes, so I stopped trying. See logs\\servers\\%s.log'
                          % (message, len(server.crashes), server.key))
             return
         server.error = message
@@ -312,12 +275,6 @@ class ServerManager:
                 server.process.wait(5)
             server.process = None
 
-    def _popen(self, command, folder, log, environment):
-        log.parent.mkdir(parents=True, exist_ok=True)
-        with open(log, 'wb') as output:
-            return subprocess.Popen(command, cwd=folder, env=environment, stdin=subprocess.DEVNULL, stdout=output,
-                                    stderr=subprocess.STDOUT, creationflags=subprocess.CREATE_NO_WINDOW)
-
     def _logHas(self, server):
         try:
             return bool(server.ready.search(self.logPath(server.key).read_text('utf-8', 'replace')))
@@ -338,6 +295,13 @@ class ServerManager:
                     info = path.stat()
                     found[path] = (info.st_mtime_ns, info.st_size)
         return found
+
+
+def openProgram(command, folder, log, environment, **options):
+    log.parent.mkdir(parents=True, exist_ok=True)
+    with open(log, 'wb') as output:
+        return subprocess.Popen(command, cwd=folder, env=environment, stdin=subprocess.DEVNULL, stdout=output,
+                                stderr=subprocess.STDOUT, creationflags=subprocess.CREATE_NO_WINDOW, **options)
 
 
 def portInUse(port):
