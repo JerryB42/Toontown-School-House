@@ -20,3 +20,5 @@ data
 # PyCharm IDE
 .idea
 venv
+venv-broken-*/
+toon-backups/

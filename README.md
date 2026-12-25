@@ -9,10 +9,13 @@ This project is currently inactive, but feel free to submit pull requests and jo
 
 You are free to use this project for any purpose that is not prohibited by the project's licensing. See the "License" section in this README for more details.
 
-# Panda3D
-This source code requires a customized version of Panda3D to run. Here are links to the 32 and 64 bit Windows executables. Please contact the teachers on our Discord server for instructions on the Linux Panda3D setup.
+# Playing on Windows
+Double-click `Start Toontown.bat` in this folder. It installs anything that is missing, starts the servers, and gives you a small menu to play, stop or restart the servers, view logs and back up toons.
 
-[Panda3D SDK for Windows (64-bit)](https://drive.google.com/file/d/1i-7C_uAfzZSaArzFh80NMD3Dg5FD2Tdt/view?usp=sharing)
+The servers only accept players on the same PC, because accounts have no passwords. This is set by the `7198` line in `astron/config/astrond.yml`.
+
+# Panda3D
+This source code runs on Python 3.11 to 3.15 (64-bit) with [OpenToontown's version of Panda3D](https://github.com/open-toontown/panda3d). `Start Toontown.bat` installs it for you. To install it yourself, run `python -m pip install -r requirements.txt`.
 
 # Using MySQL for Parties and/or Code Redemption
 This source code contains both Code Redemption and Parties based off the Toontown Online source code leak (Anesidora). They both have two different styles of databases that can be used for both. These databases are the following:

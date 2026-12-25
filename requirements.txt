@@ -1,1 +1,4 @@
-PyMySQL
+--extra-index-url https://opentoontown.littletooncat.com/simple
+panda3d==1.11.0.dev2+opentoontown
+PyMySQL==1.2.4
+pytz==2026.6
