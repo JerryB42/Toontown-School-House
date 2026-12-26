@@ -11,7 +11,8 @@ from .games import Games, Signal
 from .link import PanelLink
 from .servers import FAILED, RESTARTING, ROOT, RUNNING, STARTING, STOPPED, ServerError, ServerManager
 from .toons import Toons
-from .window import BROWN, GOLD, INKY, PALE, RED, SOFT, TYPEWRITER, WHITE, Window, openWindow
+from .pages import Pages
+from .window import BROWN, GOLD, INKY, RED, SOFT, TYPEWRITER, WHITE, Window, openWindow
 
 RANKS = {
     'Player': 'Plays the game. No commands.',
@@ -30,6 +31,9 @@ OPEN = 'ToontownPanel'
 LOG_LINES, LOG_SIZE, LOG_WIDTH = 17, 14, 632
 PLAYER_ROWS, ACCOUNT_ROWS = 7, 7
 TOON_CARDS = 6
+PAGES = 'Server', 'Players', 'Accounts', 'Names', 'Commands', 'World'
+NAV_TOP, NAV_STEP = 277, 46
+CHOICES_SHOWN = 13  # In a list that pops up.
 
 
 def friendlyTime(text):
@@ -44,7 +48,7 @@ def count(number, thing):
     return '%d %s%s' % (number, thing, '' if number == 1 else 's')
 
 
-class Panel(Window):
+class Panel(Pages, Window):
     def __init__(self):
         super().__init__(OPEN, 'Toontown Admin Panel', 1280, 820, (718, 480))
         if not self.isFirst:
@@ -72,8 +76,10 @@ class Panel(Window):
         self.logBack = 0  # How many lines the reader has scrolled up.
         self.chosen = []
         self.account = None
-        self.picking = False  # The list of places to teleport to is open.
+        self.picking = None  # The list of choices that is open, see pick().
         self.firstPlayer = self.firstAccount = 0
+
+        self.startPages()
 
         self.protocol('WM_DELETE_WINDOW', self.leave)
         self.protocol('WM_SAVE_YOURSELF', lambda: self.manager.quit(4))  # Windows is shutting down.
@@ -98,7 +104,8 @@ class Panel(Window):
                     self.link.request('district', 'places', self.gotPlaces)
             elif self.players:
                 self.gotPlayers([], None)
-        if self.link.isConnected('uberdog') and self.every('accounts', 3 if self.page == 'Accounts' else 15):
+        self.askPages()
+        if self.link.isConnected('uberdog') and self.every('accounts', 3 if self.page in ('Accounts', 'Names') else 8):
             self.link.request('uberdog', 'accounts', self.gotAccounts)
         self.toons.tick()
         self.refresh()
@@ -158,8 +165,8 @@ class Panel(Window):
         self.players = {str(player['toonId']): player
                         for player in sorted(result, key=lambda player: player['name'].lower())}
         self.chosen = [key for key in self.chosen if key in self.players]
-        if not self.chosen:
-            self.picking = False
+        if not self.chosen and self.picking and self.picking['name'] == 'place':
+            self.picking = None
 
     def gotAccounts(self, result, error):
         if error:
@@ -196,14 +203,16 @@ class Panel(Window):
         self.covered = bool(self.dialog) or self.picking
         page = 'Empty' if self.page == 'Players' and not self.players else self.page
         self.picture('panel-' + page.lower())
-        for row, name in enumerate(('Server', 'Players', 'Accounts')):
+        for row, name in enumerate(PAGES):
             content = []
-            if name == 'Players' and self.players:
-                content = [('picture', 'count', 212, 363, None),
-                           self.words(str(len(self.players)), 230, 378, 16, WHITE, '#5c0d08', 'center')]
+            number = len(self.players) if name == 'Players' else len(self.wishes()) if name == 'Names' else 0
+            if number:
+                y = NAV_TOP + row * NAV_STEP + 9
+                content = [('picture', 'count', 214, y, None),
+                           self.words(str(number), 232, y + 15, 16, WHITE, '#5c0d08', 'center')]
             on = name == self.page
             card = 'nav-%d%s' % (row, '-on' if on else '')
-            self.spot('page ' + name, card, lambda name=name: self.open(name), content, trim=8)
+            self.spot('page ' + name, card, lambda name=name: self.open(name), content, trim=9)
         self.spot('launcher', 'opener', self.openLauncher, trim=8)
         self.spot('minimise', 'panel-min', self.minimise)
         self.spot('close', 'panel-close', self.leave)
@@ -214,10 +223,12 @@ class Panel(Window):
         self.knob('restart', 1192, 470, self.restart, 'Restart', enabled=not stopped, size=18)
         self.knob('backup', 1192, 600, self.backUp, 'Back up', size=18)
         getattr(self, 'paint' + page)(stopped)
+        if self.picking:
+            self.paintPicking()
 
     def open(self, page):
         self.page = page
-        self.picking = False
+        self.picking = None
         self.asked.clear()
 
     def note(self, text):
@@ -322,13 +333,34 @@ class Panel(Window):
         self.entry('message', 824, 680, 174, 'Message', self.sendMessage)
         self.button('Send', 1006, 680, 80, self.sendMessage, enabled=ready)
         self.button('Teleport...', 824, 724, 262, self.openPlaces, 'btn-blue', enabled=ready, key='Teleport')
-        if self.picking:
-            self.zone('close places', 0, 0, *self.size, self.closePlaces)
-            self.picture('places', 811, 300)
-            for row, place in enumerate(self.places):
-                y = 322 + row * 32
-                self.zone('place ' + place, 823, y, 264, 31, lambda place=place: self.teleport(place), light='#ffd95a',
-                          content=[self.words(place, 837, y + 15, 17, BROWN, fit=236)], press=0)
+
+    # ---- lists that pop up to choose from
+
+    def pick(self, name, options, command, x, y):
+        """Opens a list at x, y. options is a list of (value, label), and command(value) runs for the one picked."""
+        self.picking = {'name': name, 'options': options, 'command': command, 'x': x, 'y': y, 'first': 0}
+
+    def picked(self, value):
+        command, self.picking = self.picking['command'], None
+        command(value)
+
+    def closePicking(self):
+        self.picking = None
+
+    def scrollPicking(self, steps):
+        most = max(len(self.picking['options']) - CHOICES_SHOWN, 0)
+        self.picking['first'] = min(max(self.picking['first'] + int(steps), 0), most)
+
+    def paintPicking(self):
+        name, options, x, y, first = (self.picking[key] for key in ('name', 'options', 'x', 'y', 'first'))
+        self.zone('close picking', 0, 0, *self.size, self.closePicking)
+        self.picture('places', x, y)
+        for row, (value, label) in enumerate(options[first:first + CHOICES_SHOWN]):
+            top = y + 22 + row * 32
+            self.zone('%s %s' % (name, value), x + 12, top, 264, 31, lambda value=value: self.picked(value), light='#ffd95a',
+                      content=[self.words(label, x + 26, top + 15, 17, BROWN, fit=236)], press=0)
+        self.scrollbar(x + 276, y + 24, 412, first, CHOICES_SHOWN, len(options))
+        self.wheel(0, 0, *self.size, self.scrollPicking)
 
     def paintEmpty(self, stopped):
         self.note('Nobody is online')
@@ -432,7 +464,7 @@ class Panel(Window):
 
     def escape(self):
         if self.picking and not self.dialog:
-            self.closePlaces()
+            self.closePicking()
             self.refresh()
         super().escape()
 
@@ -511,13 +543,9 @@ class Panel(Window):
 
     def openPlaces(self):
         if self.places:
-            self.picking = True
-
-    def closePlaces(self):
-        self.picking = False
+            self.pick('place', [(place, place) for place in self.places], self.teleport, 811, 300)
 
     def teleport(self, place):
-        self.picking = False
         self.onPlayers('teleport', 'Teleport', place=place)
 
     def sendMessage(self):

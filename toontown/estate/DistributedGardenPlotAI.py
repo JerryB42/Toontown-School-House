@@ -60,7 +60,12 @@ class DistributedGardenPlotAI(DistributedLawnDecorAI):
         return av
 
     def plantFlower(self, species, variety, usingFlowerAll=False):
-        av = self.__initialSanityCheck(GardenGlobals.FLOWER_TYPE if not usingFlowerAll else None, usingFlowerAll)
+        if usingFlowerAll:
+            # Nobody has to send this one: the admin panel can run it too.
+            av = self.air.doId2do.get(self.ownerDoId)
+        else:
+            av = self.__initialSanityCheck(GardenGlobals.FLOWER_TYPE)
+
         if not av:
             return
 

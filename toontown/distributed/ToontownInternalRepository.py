@@ -58,6 +58,8 @@ class ToontownInternalRepository(AstronInternalRepository):
         self.netMessenger.register(1, 'avatarOffline')
         self.netMessenger.register(2, 'setAccountRank')
         self.netMessenger.register(3, 'accountRankChanged')
+        self.netMessenger.register(4, 'nameJudged')
+        self.netMessenger.register(5, 'nameUsed')
 
     def getAvatarIdFromSender(self):
         return self.getMsgSender() & 0xFFFFFFFF

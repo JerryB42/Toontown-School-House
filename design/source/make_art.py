@@ -51,6 +51,9 @@ def paper(d, x, y, w, head, c, inn=''):
 
 ICONS = dict(I)
 ICONS.update({
+    'names': lambda c: fill(poly([(-28, -14), (12, -14), (30, 2), (12, 18), (-28, 18)], 5), c) + fill(el(13, 2, 4.5), '#fff6d6'),
+    'commands': lambda c: line('M-24 -18L-4 0L-24 18', c, 11) + line('M2 20H26', c, 11),
+    'world': lambda c: line(el(0, 0, 25), c, 8) + line(el(0, 0, 10, 25), c, 6) + line('M-24 0H24', c, 6),
     'back': lambda c: fill(poly([(14, -24), (-26, 0), (14, 24)], 8), c),
     'plus': lambda c: line('M0 -22V22M-22 0H22', c, 14),
     'check': lambda c: line('M-20 0L-5 16L22 -16', c, 14),
@@ -114,19 +117,20 @@ part('stamp-shift', 100, 44, stamp('On shift', 50, 22, 80))
 
 ring = lambda x, y, r: line(el(x, y, r, r * .93), '#9a5f24', 6, 'filter="url(#b1)"', .28) + line(el(x + 1, y, r - 2, r * .9), '#7a4414', 1.6, 'stroke-dasharray="60 9 90 14"', .45)
 SIGN = 'M392 176C372 176 366 152 374 126C380 104 402 98 440 97C470 96 480 86 488 62C498 32 520 18 548 18C578 18 600 34 608 62C616 88 628 97 660 98C700 99 718 104 724 126C732 154 726 178 704 176C600 160 496 160 392 176Z'
-NAV = (('Server', 'server'), ('Players', 'players'), ('Accounts', 'accounts'))
+NAV = (('Server', 'server'), ('Players', 'players'), ('Accounts', 'accounts'), ('Names', 'names'), ('Commands', 'commands'), ('World', 'world'))
+NAV_TOP, NAV_STEP = 277, 46
 
 
 def tray(x, y, w, h, s): return dig(wonk(x, y, w, h, 34, s, 3), '#4a2716', 1, inn=grain(x - 10, y + 10, w + 20, h, 24, '#2a1208', .5) + fill(el(x + w * .45, y + 90, w * .36, 130), '#ffb84a', .5, 'filter="url(#lamp)"'))
 
 
 def navCard(k, on):
-    name, icon = NAV[k]; y = 277 + k * 65; hd = RED if on else BLUE; w = 252 if on else 246
-    d = poly([(64, y), (w, y + (k - 1)), (w - 1, y + 56), (65, y + 57)], 10)
-    return (line(d, '#ffd95a', 14, 'filter="url(#b5)"', .9) if on else '') + puff(d, '#ffdf5a' if on else CREAM, .5, inn=fill(f'M50 {y-6}H270V{y+12}H50Z', hd) + ''.join(fill(el(q, y + 7, 2), CREAM) for q in range(128, 244, 11))) + knob(93, y + 32, 17, hd, I[icon]) + t(name, 122, y + 42, 24, BROWN)
+    name, icon = NAV[k]; y = NAV_TOP + k * NAV_STEP; hd = RED if on else BLUE; w = 252 if on else 246
+    d = poly([(64, y), (w, y + (k % 3 - 1)), (w - 1, y + 41), (65, y + 42)], 9)
+    return (line(d, '#ffd95a', 12, 'filter="url(#b5)"', .9) if on else '') + puff(d, '#ffdf5a' if on else CREAM, .5, inn=fill(f'M50 {y-6}H270V{y+8}H50Z', hd) + ''.join(fill(el(q, y + 4.5, 1.6), CREAM) for q in range(128, 244, 11))) + knob(90, y + 24, 13.5, hd, ICONS[icon]) + t(name, 114, y + 33, 22, BROWN)
 
 
-OPENER = puff(poly([(66, 487), (270, 484), (272, 534), (68, 537)], 22), NIGHT, .62) + moon(94, 510, 15) + fill(poly([(89, 501), (103, 510), (89, 519)], 3), '#22307f') + label('Open launcher', 120, 517, 20, '#ffe98a', INKY)
+OPENER = puff(poly([(66, 569), (258, 566), (260, 614), (68, 617)], 20), NIGHT, .62) + moon(93, 592, 14) + fill(poly([(88, 583), (102, 592), (88, 601)], 3), '#22307f') + label('Open launcher', 116, 599, 19, '#ffe98a', INKY)
 
 
 def panel(page, title, inn):
@@ -137,9 +141,9 @@ def panel(page, title, inn):
     o += puff('M556 36A23 23 0 1 0 573 70A20 20 0 0 1 556 36Z', '#fff0b0', .42, False) + ''.join(star(x, y, k) for x, y, k in ((582, 50, .8), (522, 44, .55), (592, 80, .5), (420, 122, .6), (686, 124, .6), (408, 148, .4)))
     o += sign(title, 549, 148, 48 if len(title) < 7 else 40, '#ffd42a', '#c43a22', rot=-1)
     o += knob(1062, 176, 14, AMBER, I['min'], '#fffbe0') + knob(1098, 180, 14, RED, I['x'])
-    o += puff(poly([(42, 252, 34), (150, 238, 60), (268, 250, 34), (272, 470, 20), (292, 476, 22), (290, 546, 30), (40, 552, 40)]), WOOD, 1.15, inn=grain(36, 252, 264, 304))
-    o += dig(wonk(58, 270, 196, 202, 18, 2, 2), '#35180a', .7, inn=fill(el(156, 300, 100, 50), '#ffb84a', .4, 'filter="url(#b8)"')) + ''.join(navCard(k, False) for k in range(3)) + OPENER
-    part('panel-' + page, 1280, 820, o + inc('logo', 22, 14, 322) + cut('guard3', 40, 528, 250, 288), window='panel')
+    o += puff(poly([(42, 252, 34), (150, 238, 60), (268, 250, 34), (272, 480, 20), (276, 626, 34), (40, 632, 40)]), WOOD, 1.15, inn=grain(36, 252, 264, 384))
+    o += dig(wonk(58, 269, 196, 288, 18, 2, 2), '#35180a', .7, inn=fill(el(156, 300, 100, 50), '#ffb84a', .4, 'filter="url(#b8)"')) + ''.join(navCard(k, False) for k in range(len(NAV))) + OPENER
+    part('panel-' + page, 1280, 820, o + inc('logo', 22, 14, 322) + cut('guard3', 62, 600, 188, 216), window='panel')
 
 
 # the night log
@@ -175,17 +179,43 @@ panel('empty', 'Players', dig(wonk(330, 204, 776, 572, 34, 9, 3), DEEP, 1, inn=f
 accounts = tray(330, 204, 272, 572, 9) + paper(wonk(614, 208, 490, 566, 24, 22, 3), 614, 208, 490, 24, BLUE, ''.join(fill(el(x, 220, 3), CREAM) for x in range(640, 1092, 17)))
 panel('accounts', 'Accounts', accounts)
 
-for k in range(3):
+# names: the ones waiting
+panel('names', 'Names', tray(330, 204, 776, 572, 9))
+
+# commands: the list, the card with its boxes, and the command line along the bottom
+strip = dig(wonk(330, 718, 776, 60, 24, 14, 2), '#1b1440', .9)
+panel('commands', 'Commands', tray(330, 204, 300, 502, 9) + paper(wonk(642, 208, 462, 498, 24, 23, 3), 642, 208, 462, 24, BLUE, ''.join(fill(el(x, 220, 3), CREAM) for x in range(666, 1092, 17))) + strip)
+
+# world: invasion, fireworks and message on one card, holidays or buildings on the other
+def worldCard(x, w, seed, c): return paper(wonk(x, 208, w, 566, 24, seed, 3), x, 208, w, 24, c, ''.join(fill(el(q, 220, 3), CREAM) for q in range(x + 24, x + w - 12, 17)))
+
+
+rule = lambda y: line(f'M352 {y}H684', '#cdb27a', 2, 'stroke-dasharray="9 7"')
+panel('world', 'World', worldCard(330, 376, 24, '#24795a') + rule(452) + rule(638) + worldCard(718, 386, 25, RED))
+
+for k in range(len(NAV)):
     for on in (False, True):
-        y = 277 + k * 65
-        states('nav-%d%s' % (k, '-on' if on else ''), 212, 76, navCard(k, on), window='panel', x=52, y=y - 8)
-states('opener', 224, 68, OPENER, window='panel', x=60, y=478)
+        y = NAV_TOP + k * NAV_STEP
+        states('nav-%d%s' % (k, '-on' if on else ''), 212, 60, navCard(k, on), window='panel', x=52, y=y - 9)
+states('opener', 212, 68, OPENER, window='panel', x=56, y=558)
 part('count', 36, 32, puff(box(2, 2, 32, 26, 13), RED, .35, False))
 for name, w, h in (('row-players', 440, 64), ('row-accounts', 248, 64)):
     for on in (False, True):
         c = RED if on else BLUE
         d = box(0, 0, w, h, 11)
         states(name + ('-on' if on else ''), w, h, (line(d, '#ffd95a', 12, 'filter="url(#b5)"', .9) if on else '') + puff(d, '#ffe27a' if on else CREAM, .45, inn=fill(f'M-9 -9H{w+9}V9H-9Z', c)), 12)
+for name, w, h in (('row-word', 276, 36), ('row-building', 342, 40)):
+    for on in (False, True):
+        d = box(0, 0, w, h, 9)
+        states(name + ('-on' if on else ''), w, h, (line(d, '#ffd95a', 10, 'filter="url(#b5)"', .9) if on else '') + puff(d, '#ffe27a' if on else CREAM, .4, inn=fill(f'M-9 -9H7V{h+9}H-9Z', RED if on else BLUE)), 10)
+part('row-names', 752, 64, puff(box(0, 0, 752, 64, 11), CREAM, .45, inn=fill('M-9 -9H761V9H-9Z', BLUE)), 12)
+states('suggest', 96, 32, fill(box(0, 0, 96, 32, 4), lg('#fffaf0', '#f1dfb0')) + line(box(0, 0, 96, 32, 4), '#a07a3a', 1.6), 4)
+for on in (False, True):
+    states('switch' + ('-on' if on else ''), 58, 28, dig(box(0, 0, 58, 28, 14), '#3fae4c' if on else '#8f8468', .35) + knob(43 if on else 15, 14, 11, '#fff3cf', lambda c: ''), 6)
+    states('tick' + ('-on' if on else ''), 26, 26, dig(box(0, 0, 26, 26, 7), '#fffaf0', .3) + (f'<g transform="translate(13 13) scale(.42)">{ICONS["check"](GREEN)}</g>' if on else ''), 6)
+for n in range(21):
+    i = uid(); d = box(0, 0, 332, 18, 9)
+    part('bar-%d' % n, 332, 18, line(d, '#4a2608', 3) + f'<clipPath id="{i}"><path d="{d}"/></clipPath><g clip-path="url(#{i})">' + fill(d, '#c9ab72') + fill(box(0, 0, max(332 * n / 20, .1), 18, 2), lg('#ff9a7a', '#d8392c', '#8f1d15')) + '</g>', 4)
 states('toon', 152, 62, puff(box(0, 0, 152, 62, 10), '#fff8e0', .35), 8)
 for on in (False, True):
     s = puff(box(0, 0, 456, 44, 13), '#ffd95a' if on else '#efdcae', .42) + fill(el(24, 22, 11), dark('#efdcae', .55)) + fill(el(24, 22, 8.5), '#fff8e0') + (fill(el(24, 22, 5.5), RED) if on else '')
@@ -204,6 +234,7 @@ for name, icon, c in (('stop', 'stop', RED), ('start', 'play', GREEN), ('restart
 states('knob-folder', 68, 68, knob(34, 34, 12, AMBER, ICONS['folder'], '#7a2d00'))
 for name, c in (('btn', '#e9cf92'), ('btn-go', GREEN), ('btn-bad', RED), ('btn-blue', '#3450b8')):
     states(name, 96, 40, puff(box(0, 0, 96, 40, 15), c, .55), 12, off=True)
+states('pick', 96, 40, puff(box(0, 0, 96, 40, 11), '#f3dfae', .5) + line('M72 17L79 24L86 17', '#7a4414', 4.5), 12, off=True)
 part('field', 96, 40, line(box(0, 0, 96, 40, 11), '#fff6d6', 6) + fill(box(0, 0, 96, 40, 11), '#fffaf0') + line(box(0, 0, 96, 40, 11), '#8a5a24', 2.6), 8)
 part('toast', 96, 46, puff(box(0, 0, 96, 46, 18), '#ffc93c', .6), 14)
 part('toast-bad', 96, 46, puff(box(0, 0, 96, 46, 18), RED, .6), 14)

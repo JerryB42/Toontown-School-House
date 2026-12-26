@@ -208,6 +208,7 @@ class DistributedGagTree(DistributedPlantBase.DistributedPlantBase):
         if self.model:
             newModelName = self.getModelName()
             if True:
+                self.finishMovies()
                 self.model.removeNode()
                 self.loadModel()
                 self.adjustWaterIndicator()
@@ -412,6 +413,8 @@ class DistributedGagTree(DistributedPlantBase.DistributedPlantBase):
     def setFruiting(self, fruiting):
         self.fruiting = fruiting
         if self.model:
+            # A running animation still holds on to the model that goes away here.
+            self.finishMovies()
             self.model.removeNode()
             self.loadModel()
             self.adjustWaterIndicator()

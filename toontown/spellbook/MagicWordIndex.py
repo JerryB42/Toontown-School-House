@@ -40,6 +40,12 @@ import datetime
 
 magicWordIndex = collections.OrderedDict()
 
+def getGarden(toon):
+    """The garden of a Toon who is at an estate, or None."""
+    estate = toon.air.estateMgr._lookupEstate(toon)
+    house = estate and estate.getAvHouse(toon.doId)
+    return house.gardenManager.gardens.get(toon.doId) if house and house.gardenManager else None
+
 def getMagicWord(name):
     magicWord = globals().get(name)
     if not magicWord:
@@ -78,6 +84,9 @@ class MagicWord:
     # If the parameter is not required, you must provide a default argument: (type, False, default).
     arguments = None
 
+    # Whether the word does something to a Toon. A word that does not can be run without picking one.
+    needsToon = True
+
     def __init__(self, air=None, cr=None, invokerId=None, targets=None, args=None):
         self.air = air
         self.cr = cr
@@ -85,9 +94,8 @@ class MagicWord:
         self.targets = targets
         self.args = args
         if self.__class__.__name__ != "MagicWord": # If not the base class,
-            self.aliases = self.aliases if self.aliases is not None else [] # if we use [] by default, it might get overwritten
-            self.aliases.insert(0, self.__class__.__name__)  # add the class name to the alias list,
-            self.aliases = [x.lower() for x in self.aliases]  # make all the aliases lowercase,
+            # The class name works too. This makes a new list, so running a word does not add to its class.
+            self.aliases = [x.lower() for x in [self.__class__.__name__] + (self.aliases or [])]
             self.arguments = self.arguments if self.arguments is not None else []
 
             if len(self.arguments) > 0:
@@ -97,7 +105,8 @@ class MagicWord:
                         argInfo += "(DF:{0})".format(arg[MagicWordConfig.ARGUMENT_DEFAULT])
                     self.example += "[{0}{1}] ".format(arg[MagicWordConfig.ARGUMENT_NAME], argInfo)
 
-            self.__register() # and register the magic word.
+            if not air and not cr:
+                self.__register() # and register the magic word, unless it is about to be run.
 
     def __register(self):
 
@@ -112,11 +121,16 @@ class MagicWord:
                 'execLocation': self.execLocation,
                 'access': self.accessLevel,
                 'affectRange': self.affectRange,
+                'needsToon': self.needsToon,
                 'args': self.arguments
             }
 
     def executeWord(self):
         executedWord = None
+        if self.execLocation == MagicWordConfig.EXEC_LOC_CLIENT:
+            self.args = json.loads(self.args)
+        if not self.targets and not self.needsToon:
+            return self.handleWord(None, 0, None, *self.args)
         for avId in self.targets:
             invoker = None
             toon = None
@@ -131,9 +145,6 @@ class MagicWord:
                     return "{} is not a valid target!".format(toon.getName())
                 else:
                     return "{} is not a valid target!".format(avId)
-
-            if self.execLocation == MagicWordConfig.EXEC_LOC_CLIENT:
-                self.args = json.loads(self.args)
 
             executedWord = self.handleWord(invoker, avId, toon, *self.args)
         if executedWord:
@@ -194,7 +205,7 @@ class SetMaxHP(MagicWord):
 
 class ToggleOobe(MagicWord):
     aliases = ["oobe"]
-    desc = "Toggles the out of body experience mode, which lets you move the camera freely."
+    desc = "Lets the player move the camera freely."
     execLocation = MagicWordConfig.EXEC_LOC_CLIENT
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -204,7 +215,7 @@ class ToggleOobe(MagicWord):
 
 class ToggleRun(MagicWord):
     aliases = ["run"]
-    desc = "Toggles run mode, which gives you a faster running speed."
+    desc = "Turns running faster on or off."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -214,7 +225,7 @@ class ToggleRun(MagicWord):
 
 class SetSpeed(MagicWord):
     aliases = ["speed"]
-    desc = "Sets your running speed."
+    desc = "Changes how fast the Toon runs. 20 is normal."
     execLocation = MagicWordConfig.EXEC_LOC_CLIENT
     arguments = [("speed", float, False, OTPGlobals.ToonForwardSpeed)]
 
@@ -222,7 +233,7 @@ class SetSpeed(MagicWord):
         speed = args[0]
 
         if not 1.0 <= speed <= 1000.0:
-            return "Can't set speed to {}! Specify a value between 1 and 1000.".format(toon.getName())
+            return "Can't set speed to {}! Specify a value between 1 and 1000.".format(speed)
 
         if speed == OTPGlobals.ToonForwardSpeed:
             base.localAvatar.currentSpeed = OTPGlobals.ToonForwardSpeed
@@ -241,7 +252,7 @@ class SetSpeed(MagicWord):
 
 class MaxToon(MagicWord):
     aliases = ["max", "idkfa"]
-    desc = "Maxes out the target's stats. You can provide a gag track to exclude from the target's unlocked tracks."
+    desc = "Maxes out everything the target has. One gag track can be left out."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("missingTrack", str, False, '')]
 
@@ -289,8 +300,8 @@ class MaxToon(MagicWord):
             CogDisguiseGlobals.PartsPerSuitBitmasks[2],
             CogDisguiseGlobals.PartsPerSuitBitmasks[3],
         ])
-        toon.b_setCogLevels([ToontownGlobals.MaxCogSuitLevel] * 4 + [0])
-        toon.b_setCogTypes([7] * 4 + [0])
+        toon.b_setCogLevels([ToontownGlobals.MaxCogSuitLevel] * 4)
+        toon.b_setCogTypes([7] * 4)
 
         toon.b_setCogCount(list(CogPageGlobals.COG_QUOTAS[1]) * 4)
         cogStatus = [CogPageGlobals.COG_COMPLETE2] * SuitDNA.suitsPerDept
@@ -298,8 +309,7 @@ class MaxToon(MagicWord):
         toon.b_setCogRadar([1] * 4)
         toon.b_setBuildingRadar([1] * 4)
 
-        for id in toon.getQuests():
-            toon.removeQuest(id)
+        toon.b_setQuests([])
         toon.b_setQuestCarryLimit(ToontownGlobals.MaxQuestCarryLimit)
         toon.b_setRewardHistory(Quests.LOOPING_FINAL_TIER, toon.getRewardHistory()[1])
 
@@ -341,31 +351,33 @@ class MaxToon(MagicWord):
 
 class StartHoliday(MagicWord):
     aliases = ["startH"]
-    desc = "Starts a specified holiday ID."
+    desc = "Starts a holiday."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("id", int, True)]
+    needsToon = False
 
     def handleWord(self, invoker, avId, toon, *args):
+        from toontown.ai.HolidayManagerAI import HOLIDAYS
         id = args[0]
-        try:
-            self.air.holidayManager.startHoliday(id)
-            return "Started holiday %d" % (id)
-        except:
-            return "Could not start holiday ID: %d" % (id)
+        if id not in HOLIDAYS:
+            return "Pick one of these holidays: %s." % ', '.join('%d (%s)' % (key, holiday[0]) for key, holiday in HOLIDAYS.items())
+        self.air.holidayManager.choose(id, True)
+        return "Started %s." % HOLIDAYS[id][0]
 
 class EndHoliday(MagicWord):
     aliases = ["endH"]
-    desc = "Ends a specified holiday ID."
+    desc = "Ends a holiday."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("id", int, True)]
+    needsToon = False
 
     def handleWord(self, invoker, avId, toon, *args):
+        from toontown.ai.HolidayManagerAI import HOLIDAYS
         id = args[0]
-        try:
-            self.air.holidayManager.endHoliday(id)
-            return "Ended holiday %d" % (id)
-        except:
-            return "Could not start holiday ID: %d" % (id)
+        if id not in HOLIDAYS:
+            return "Pick one of these holidays: %s." % ', '.join('%d (%s)' % (key, holiday[0]) for key, holiday in HOLIDAYS.items())
+        self.air.holidayManager.choose(id, False)
+        return "Ended %s." % HOLIDAYS[id][0]
 
 
 class UnlockEmotes(MagicWord):
@@ -423,7 +435,7 @@ class SetMaxBeans(MagicWord):
 ########################################################################################################################
 class SetEmblems(MagicWord):
     aliases = ["emblems"]
-    desc = "Gives the target a specified amount of silver and gold emblems, respectively."
+    desc = "Sets how many silver and gold emblems the target has."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("silver", int, True), ("gold", int, True)]
 
@@ -450,7 +462,7 @@ class ToggleUnlimitedGags(MagicWord):
     def handleWord(self, invoker, avId, toon, *args):
         inventory = toon.inventory
         inventory.NPCMaxOutInv(targetTrack=-1)
-        invoker.b_setInventory(inventory.makeNetString())
+        toon.b_setInventory(inventory.makeNetString())
         toon.b_setUnlimitedGags(not toon.getUnlimitedGags())
         return "{} {} has unlimited gags!".format(toon.getName(), "now" if toon.getUnlimitedGags() else "no longer")
 
@@ -465,13 +477,13 @@ class ToggleInstaKill(MagicWord):
 
 
 class SkipMovie(MagicWord):
-    desc = "Skips the current round of animations in a Cog battle."
+    desc = "Skips the animations of this round in a Cog battle."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
 
     def handleWord(self, invoker, avId, toon, *args):
         battleId = toon.getBattleId()
         if not battleId:
-            return "You cannot skip a movie if you are not currently in battle!"
+            return "{} is not in a battle!".format(toon.getName())
         battle = self.air.doId2do.get(battleId)
         if not battle:
             return "{} is not a valid battle!".format(battleId)
@@ -495,7 +507,7 @@ class ToggleGod(MagicWord):
 
 class ToggleCollisionsOff(MagicWord):
     aliases = ['collisionsoff', 'noclip']
-    desc = "Disables collisions for the target."
+    desc = "Lets the Toon walk through walls."
     execLocation = MagicWordConfig.EXEC_LOC_CLIENT
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -504,7 +516,7 @@ class ToggleCollisionsOff(MagicWord):
 
 class ToggleCollisionsOn(MagicWord):
     aliases = ['collisionson', 'clip', 'yesclip']
-    desc = "Enables collisions for the target."
+    desc = "Makes walls solid again."
     execLocation = MagicWordConfig.EXEC_LOC_CLIENT
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -513,7 +525,7 @@ class ToggleCollisionsOn(MagicWord):
 
 class GlobalTP(MagicWord):
     aliases = ["alltp"]
-    desc = "Allows you to teleport anywhere."
+    desc = "Lets the target teleport to every place."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -546,7 +558,7 @@ class Help(MagicWord):
 
 class ToggleSleeping(MagicWord):
     aliases = ["sleep", "sleeping"]
-    desc = "Enables or disables sleeping for your current session. This does not affect other Toons."
+    desc = "Turns falling asleep on or off until the game closes."
     execLocation = MagicWordConfig.EXEC_LOC_CLIENT
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -560,7 +572,7 @@ class ToggleSleeping(MagicWord):
 
 class Teleport(MagicWord):
     aliases = ["tp"]
-    desc = "Teleports the target to a specified location."
+    desc = "Teleports the target to another place."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("hood", str, False, '')]
     accessLevel = 'MODERATOR'
@@ -585,7 +597,7 @@ class Teleport(MagicWord):
 
 class SetTrackAccess(MagicWord):
     aliases = ["trackaccess"]
-    desc = "Set the tracks a toon has."
+    desc = "Picks which gag tracks the target has."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("wantTrack", int, True)]*7
 
@@ -599,7 +611,7 @@ class SetTrackAccess(MagicWord):
 
 class SetTracks(MagicWord):
     aliases = ["tracks"]
-    desc = "Grants all the gag tracks, with the option of leaving one out."
+    desc = "Gives the target every gag track. One can be left out."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("leftOutTrack", str, False, '')]
 
@@ -621,7 +633,7 @@ class SetTracks(MagicWord):
 
 
 class Catalog(MagicWord):
-    desc = "Gives the toon a new catalog."
+    desc = "Sends the target a new catalog."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -631,7 +643,7 @@ class Catalog(MagicWord):
 class GetAccId(MagicWord):
     administrative = True
     aliases = ["accId", "accountId"]
-    desc = "Get the accountId from the target player."
+    desc = "Shows the number of the target's account."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     accessLevel = "MODERATOR"
 
@@ -643,7 +655,7 @@ class GetAccId(MagicWord):
 class GetAvId(MagicWord):
     administrative = True
     aliases = ["avId", "avatarId"]
-    desc = "Get the avId from the target player."
+    desc = "Shows the target's number."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     accessLevel = "MODERATOR"
 
@@ -653,7 +665,7 @@ class GetAvId(MagicWord):
 
 class SetGravity(MagicWord):
     aliases = ["gravity"]
-    desc = "Set your gravity value."
+    desc = "Changes how strong gravity is."
     execLocation = MagicWordConfig.EXEC_LOC_CLIENT
     arguments = [("gravity", float, False, ToontownGlobals.GravityValue * 2.0), ("override", bool, False, False)]
 
@@ -675,7 +687,7 @@ class SetGravity(MagicWord):
 
 
 class GetPos(MagicWord):
-    desc = "Get the current position of your toon."
+    desc = "Shows where the Toon stands."
     execLocation = MagicWordConfig.EXEC_LOC_CLIENT
     accessLevel = 'MODERATOR'
 
@@ -686,7 +698,7 @@ class GetPos(MagicWord):
 
 
 class SetPos(MagicWord):
-    desc = "Set the current position of your Toon."
+    desc = "Puts the Toon somewhere else in the same place."
     execLocation = MagicWordConfig.EXEC_LOC_CLIENT
     arguments = [("x", float, True), ("y", float, True), ("z", float, True)]
 
@@ -703,7 +715,7 @@ class SetPos(MagicWord):
 
 
 class GetH(MagicWord):
-    desc = "Returns the rotation value of your Toon."
+    desc = "Shows which way the Toon faces, in degrees."
     execLocation = MagicWordConfig.EXEC_LOC_CLIENT
     accessLevel = 'MODERATOR'
 
@@ -714,7 +726,7 @@ class GetH(MagicWord):
 
 
 class SetH(MagicWord):
-    desc = "Set the rotation value of your Toon."
+    desc = "Turns the Toon to face another way, in degrees."
     execLocation = MagicWordConfig.EXEC_LOC_CLIENT
     arguments = [("h", int, True), ("part", str, False, '')]
 
@@ -729,37 +741,39 @@ class SetH(MagicWord):
         if part in ('head', 'torso', 'legs'):
             for lod in toon.getLODNames():
                 base.localAvatar.getPart(part, lod).setH(toonH)
+            return
 
         base.localAvatar.setH(toonH)
 
 
 class TrueFriend(MagicWord):
     aliases = ["tf"]
-    desc = "Automatically add a Toon as a true friend."
+    desc = "Makes the target true friends with another Toon who is online. GetAvId shows a Toon's number."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("avIdShort", int, True)]
 
     def handleWord(self, invoker, avId, toon, *args):
         avIdShort = args[0]
-        avIdFull = 400000000 - (300000000 - avIdShort)
+        avIdFull = avIdShort if avIdShort >= 100000000 else 100000000 + avIdShort
         av = simbase.air.doId2do.get(avIdFull)
         if not av:
             return "avId not found/online!"
-        if int(str(avIdFull)[:2]) >= 40: # AI
-            return "%s is an NPC!" % av.getName()
-        if invoker == av:
-            return "Cannot true friend yourself!"
+        if not self.validateTarget(av) or not av.isPlayerControlled():
+            return "That is not a player's Toon!"
+        if toon == av:
+            return "A Toon cannot be their own friend!"
 
-        invoker.extendFriendsList(av.getDoId(), 1)
-        av.extendFriendsList(invoker.getDoId(), 1)
+        toon.extendFriendsList(av.getDoId(), 1)
+        av.extendFriendsList(toon.getDoId(), 1)
 
-        invoker.d_setFriendsList(invoker.getFriendsList())
+        toon.d_setFriendsList(toon.getFriendsList())
         av.d_setFriendsList(av.getFriendsList())
+        return "%s and %s are now true friends." % (toon.getName(), av.getName())
 
 
 class ToggleOobeCull(MagicWord):
     aliases = ["oobecull"]
-    desc = "Toggle 'out of body experience' view, with culling debugging."
+    desc = "Like ToggleOobe, but also shows what the game leaves out while drawing."
     execLocation = MagicWordConfig.EXEC_LOC_CLIENT
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -768,7 +782,7 @@ class ToggleOobeCull(MagicWord):
 
 class ToggleWire(MagicWord):
     aliases = ["wire", "wireframe"]
-    desc = "Toggle wireframe view."
+    desc = "Shows everything as lines."
     execLocation = MagicWordConfig.EXEC_LOC_CLIENT
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -777,7 +791,7 @@ class ToggleWire(MagicWord):
 
 class ToggleTextures(MagicWord):
     aliases = ["textures"]
-    desc = "Toggle textures."
+    desc = "Shows or hides the pictures on everything."
     execLocation = MagicWordConfig.EXEC_LOC_CLIENT
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -786,7 +800,7 @@ class ToggleTextures(MagicWord):
 
 class ToggleFPS(MagicWord):
     aliases = ["fps", "showfps"]
-    desc = "Toggle frame rate meter."
+    desc = "Shows or hides the frames per second."
     execLocation = MagicWordConfig.EXEC_LOC_CLIENT
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -794,7 +808,7 @@ class ToggleFPS(MagicWord):
 
 
 class GetAccess(MagicWord):
-    desc = "Get the access level of a target."
+    desc = "Shows the target's rank."
     execLocation = MagicWordConfig.EXEC_LOC_CLIENT
     accessLevel = "MODERATOR"
 
@@ -804,7 +818,7 @@ class GetAccess(MagicWord):
 
 class Aspect2D(MagicWord):
     aliases = ["a2d"]
-    desc = "Toggles Aspect2d."
+    desc = "Hides or shows everything flat on the screen, like the laff meter and the buttons."
     execLocation = MagicWordConfig.EXEC_LOC_CLIENT
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -815,9 +829,10 @@ class Aspect2D(MagicWord):
 
 
 class InvasionStatus(MagicWord):
-    desc = "Returns the number of cogs remaining in an invasion."
+    desc = "Shows how many Cogs are left in the invasion."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     accessLevel = 'MODERATOR'
+    needsToon = False
 
     def handleWord(self, invoker, avId, toon, *args):
         invasionMgr = simbase.air.suitInvasionManager
@@ -825,13 +840,12 @@ class InvasionStatus(MagicWord):
         if not invasionMgr.getInvading():
             return "There is no invasion in progress!"
 
-        invadingCog = invasionMgr.getInvadingCog()
-        simbase.air.newsManager.sendUpdateToAvatarId(invoker.getDoId(), 'setInvasionStatus', [
-            ToontownGlobals.SuitInvasionUpdate, invadingCog[0], invasionMgr.numSuits, invadingCog[1]])
+        name = SuitBattleGlobals.SuitAttributes[invasionMgr.invadingCog[0]]['name']
+        return "{} invasion: {} of {} Cogs left.".format(name, max(invasionMgr.numSuits - invasionMgr.suits, 0), invasionMgr.numSuits)
 
 
 class RevealMap(MagicWord):
-    desc = "Reveals map in the Sellbot Field Office maze game."
+    desc = "Shows the whole map in the maze game of a Sellbot Field Office."
     execLocation = MagicWordConfig.EXEC_LOC_CLIENT
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -851,7 +865,7 @@ class RevealMap(MagicWord):
         return "You are not in a Maze Game!"
 
 class EndMaze(MagicWord):
-    desc = "Ends the maze game in a Sellbot Field Office."
+    desc = "Finishes the maze game in a Sellbot Field Office."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -859,7 +873,7 @@ class EndMaze(MagicWord):
         from toontown.cogdominium.DistCogdoMazeGameAI import DistCogdoMazeGameAI
         for do in list(simbase.air.doId2do.values()):
             if isinstance(do, DistCogdoMazeGameAI):
-                if invoker.doId in do.getToonIds():
+                if toon.doId in do.getToonIds():
                     mazeGame = do
                     break
 
@@ -867,11 +881,11 @@ class EndMaze(MagicWord):
             mazeGame.openDoor()
             return "Completed Maze Game"
 
-        return "You are not in a Maze Game!"
+        return "{} is not in the maze game of a Sellbot Field Office!".format(toon.getName())
 
 class SpawnBuilding(MagicWord):
     aliases = ["building", "spawnbldg", "bldg"]
-    desc = "Spawns a Cog Building with the given suit index."
+    desc = "Sends a Cog to take over the building closest to the target."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("suitName", str, True)]
 
@@ -881,15 +895,15 @@ class SpawnBuilding(MagicWord):
         try:
             suitIndex = SuitDNA.suitHeadTypes.index(suitName)
         except:
-            return "Invalid Cog specified.".format(suitName)
-        returnCode = invoker.doBuildingTakeover(suitIndex)
+            return "Invalid Cog specified."
+        returnCode = toon.doBuildingTakeover(suitIndex)
         if returnCode[0] == 'success':
             return "Successfully spawned building with Cog '{0}'!".format(suitName)
-        return "Couldn't spawn building with Cog '{0}'.".format(suitName)
+        return "There is no free building close enough. Go next to one on a street."
 
 class SpawnFO(MagicWord):
     aliases = ["fo", "spawncogdo", "cogdo"]
-    desc = "Spawns a Field Office with the given type and difficulty."
+    desc = "Puts a Field Office in the building closest to the target."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("type", str, True), ("difficulty", int, False, 0)]
 
@@ -905,18 +919,18 @@ class SpawnFO(MagicWord):
             return "Difficulty out of bounds!"
 
         try:
-            building = invoker.findClosestDoor()
+            building = toon.findClosestDoor()
         except KeyError:
             return "You\'re not on a street!"
         if building is None:
-            return "Unable to spawn a %s Field Office with a difficulty of %d." % (CogDisguiseGlobals.dept2deptIndex(track), difficulty)
+            return "There is no free building close enough. Go next to one on a street."
 
         building.cogdoTakeOver(track, difficulty, 2)
-        return "Successfully spawned a %s Field Office with a difficulty of %d!" % (CogDisguiseGlobals.dept2deptIndex(track), difficulty)
+        return "Successfully spawned a %s Field Office with a difficulty of %d!" % (SuitDNA.suitDeptFullnames[track], difficulty)
 
 class SetCEIndex(MagicWord):
     aliases = ["setce", "ce", "cheesyeffect"]
-    desc = "Set Cheesy Effect of the target."
+    desc = "Set Cheesy Effect of the target. The duration is in minutes; 0 lasts until it is changed."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("index", int, True), ("zoneId", int, False, 0), ("duration", int, False, 0)]
 
@@ -928,15 +942,19 @@ class SetCEIndex(MagicWord):
 
         if not 0 <= index <= 17:
             return "Invalid value %s specified for Cheesy Effect." % index
-        if index == 17 and (not hasattr(self.air, 'holidayManager') or not self.air.holidayManager.isHolidayRunning(ToontownGlobals.APRIL_FOOLS)):
+        if index == 17 and (not hasattr(self.air, 'holidayManager') or not self.air.holidayManager.isHolidayRunning(ToontownGlobals.APRIL_FOOLS_COSTUMES)):
             return "Invalid value %s specified for Cheesy Effect." % index
         if zoneId != 0 and not 100 < zoneId < ToontownGlobals.DynamicZonesBegin:
             return "Invalid zoneId specified."
-        toon.b_setCheesyEffect(index, zoneId, time.time() + duration)
+        if index == ToontownGlobals.CESnowMan and not (self.air.holidayManager.isHolidayRunning(ToontownGlobals.WINTER_CAROLING) or
+                                                       self.air.holidayManager.isHolidayRunning(ToontownGlobals.WACKY_WINTER_CAROLING)):
+            return "The snowman only works while Winter Caroling is on."
+        # The game keeps the end of a cheesy effect in minutes.
+        toon.b_setCheesyEffect(index, zoneId, int(time.time() / 60) + (duration or 10 * 365 * 24 * 60))
 
 class SetFishingRod(MagicWord):
     aliases = ["rod", "setrod"]
-    desc = "Set target's fishing rod value."
+    desc = "Changes the target's fishing rod."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("rodVal", int, True)]
 
@@ -949,7 +967,7 @@ class SetFishingRod(MagicWord):
 
 class SetFishingBucket(MagicWord):
     aliases = ["fishbucket", "bucket", "maxtank"]
-    desc = "Set target's max fish tank value."
+    desc = "Sets how many fish the target can carry."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("tankVal", int, True)]
 
@@ -963,12 +981,14 @@ class SetFishingBucket(MagicWord):
 
 class SetPlayRate(MagicWord):
     aliases = ["playrate"]
-    desc = "Set target's play rate."
+    desc = "Changes how fast the target's animations play. 1 is normal."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("playRate", float, False, 1.0)]
 
     def handleWord(self, invoker, avId, toon, *args):
         rate = args[0]
+        if not 0.1 <= rate <= 10:
+            return "The play rate must be between 0.1 and 10!"
         toon.d_setAnimPlayRate(rate)
         if rate == 1:
             return "Set playrate to normal!"
@@ -994,7 +1014,7 @@ class SetName(MagicWord):
 
 class SetHat(MagicWord):
     aliases = ["hat"]
-    desc = "Set hat of target toon."
+    desc = "Changes the target's hat."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("id", int, True), ("textureId", int, False, 0)]
 
@@ -1012,7 +1032,7 @@ class SetHat(MagicWord):
 
 class SetGlasses(MagicWord):
     aliases = ["glasses"]
-    desc = "Set glasses of target toon."
+    desc = "Changes the target's glasses."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("id", int, True), ("textureId", int, False, 0)]
 
@@ -1028,7 +1048,7 @@ class SetGlasses(MagicWord):
 
 class SetBackpack(MagicWord):
     aliases = ["backpack"]
-    desc = "Set backpack of target toon."
+    desc = "Changes the target's backpack."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("id", int, True), ("textureId", int, False, 0)]
 
@@ -1045,7 +1065,7 @@ class SetBackpack(MagicWord):
 
 class SetShoes(MagicWord):
     aliases = ["shoes"]
-    desc = "Set shoes of target toon."
+    desc = "Changes the target's shoes."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("id", int, True), ("textureId", int, False, 0)]
 
@@ -1062,7 +1082,7 @@ class SetShoes(MagicWord):
 
 class ClearAccessories(MagicWord):
     aliases = ["removeallaccessories", "removeaccessories"]
-    desc = "Clear's all the accessories of the target."
+    desc = "Takes away the target's hat, glasses, backpack and shoes."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -1075,7 +1095,7 @@ class ClearAccessories(MagicWord):
 
 class SetInventory(MagicWord):
     aliases = ["inventory"]
-    desc = "Modify gag inventory. Can reset (clear) inventory or restock."
+    desc = "Fills up or empties the target's gags."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("command", str, True), ("level", int, False, 5), ("track", int, False, -1)]
 
@@ -1086,10 +1106,10 @@ class SetInventory(MagicWord):
 
         inventory = toon.inventory
         if type in ('reset', 'clear'):
-            maxLevelIndex = level or 5
+            maxLevelIndex = level
             if not 0 <= maxLevelIndex < len(ToontownBattleGlobals.Levels[0]):
                 return "Invalid max level index: {0}".format(maxLevelIndex)
-            targetTrack = -1 or track
+            targetTrack = track
             if not -1 <= targetTrack < len(ToontownBattleGlobals.Tracks):
                 return "Invalid target track index: {0}".format(targetTrack)
             for track in range(0, len(ToontownBattleGlobals.Tracks)):
@@ -1101,10 +1121,10 @@ class SetInventory(MagicWord):
             else:
                 return "Inventory cleared for target track index: {0}".format(targetTrack)
         elif type == "restock":
-            maxLevelIndex = level or 5
+            maxLevelIndex = level
             if not 0 <= maxLevelIndex < len(ToontownBattleGlobals.Levels[0]):
                 return "Invalid max level index: {0}".format(maxLevelIndex)
-            targetTrack = -1 or track
+            targetTrack = track
             if not -1 <= targetTrack < len(ToontownBattleGlobals.Tracks):
                 return "Invalid target track index: {0}".format(targetTrack)
             if (targetTrack != -1) and (not toon.hasTrackAccess(targetTrack)):
@@ -1122,7 +1142,7 @@ class SetInventory(MagicWord):
                 return "Invalid first argument."
             if not toon.hasTrackAccess(targetTrack):
                 return "The target Toon doesn't have target track index: {0}".format(targetTrack)
-            maxLevelIndex = level or 6
+            maxLevelIndex = level
             if not 0 <= maxLevelIndex < len(ToontownBattleGlobals.Levels[0]):
                 return "Invalid max level index: {0}".format(maxLevelIndex)
             for _ in range(track):
@@ -1131,45 +1151,48 @@ class SetInventory(MagicWord):
             return "Restored {0} Gags to: {1}, {2}".format(track, targetTrack, maxLevelIndex)
 
 class ToggleGM(MagicWord):
-    desc = "Toggle the target's GM icon."
+    desc = "Shows or hides the icon above the target's name."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
 
     def handleWord(self, invoker, avId, toon, *args):
-        access = invoker.getAccessLevel()
-        if invoker.isGM():
-            invoker.b_setGM(0)
-            return "You have disabled your GM icon."
+        access = toon.getAccessLevel()
+        if toon.isGM():
+            toon.b_setGM(0)
+            return "{}'s GM icon is off.".format(toon.getName())
         else:
             if access >= 800:
-                invoker.b_setGM(4)
+                toon.b_setGM(4)
             elif access >= 700:
-                invoker.b_setGM(4)
+                toon.b_setGM(4)
             elif access >=600:
-                invoker.b_setGM(4)
+                toon.b_setGM(4)
             elif access >= 500:
-                invoker.b_setGM(3)
+                toon.b_setGM(3)
             elif access >= 400:
-                invoker.b_setGM(2)
+                toon.b_setGM(2)
             elif access >= 200:
-                invoker.b_setGM(1)
-            return "You have enabled your GM icon."
+                toon.b_setGM(1)
+            else:
+                return "Only a Moderator or higher can have a GM icon."
+            return "{}'s GM icon is on.".format(toon.getName())
 
 class ToggleGhost(MagicWord):
     aliases = ["ghost"]
-    desc = "Set toon to invisible."
+    desc = "Makes the target invisible to others, or visible again."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
 
     def handleWord(self, invoker, avId, toon, *args):
-        if invoker.ghostMode == 0:
-            invoker.b_setGhostMode(2)
-            return "Going ghost!"
+        if toon.ghostMode == 0:
+            toon.b_setGhostMode(2)
+            return "{} is now a ghost!".format(toon.getName())
         else:
-            invoker.b_setGhostMode(0)
+            toon.b_setGhostMode(0)
+            return "{} is no longer a ghost.".format(toon.getName())
 
 
 class SetGM(MagicWord):
     aliases = ["gmicon", "gm"]
-    desc = "Set the target's GM Icon."
+    desc = "Changes the icon above the target's name."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("id", int, True), ("name", bool, False, False)]
 
@@ -1192,22 +1215,17 @@ class SetGM(MagicWord):
 
         if toon.isGM() and gmId != 0:
             toon.b_setGM(0)
-        elif toon.isGM and gmId == 0:
+        elif toon.isGM() and gmId == 0:
             toon.b_setGM(0)
 
         toon.b_setGM(gmId)
-
-        if __debug__:
-            pass
-        else:
-            toon.d_requestVerifyGM()
 
         return "You have set %s to GM type %s" % (toon.getName(), gmId)
 
 
 class SetTickets(MagicWord):
     aliases = ["tickets"]
-    desc = "Set the target's racing ticket's value."
+    desc = "Sets how many racing tickets the target has."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("val", int, True)]
 
@@ -1220,19 +1238,13 @@ class SetTickets(MagicWord):
 
 
 class GrowFlowers(MagicWord):
-    desc = "Grow a target's flowers."
+    desc = "Makes the target's flowers fully grown."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
 
     def handleWord(self, invoker, avId, toon, *args):
-        estate = toon.air.estateMgr._lookupEstate(toon)
-
-        if not estate:
-            return "Estate not found!"
-
-        house = estate.getAvHouse(avId)
-        garden = house.gardenManager.gardens.get(toon.doId)
+        garden = getGarden(toon)
         if not garden:
-            return "Garden not found!"
+            return "Garden not found! {} must be at an estate and have a garden.".format(toon.getName())
 
         now = int(time.time())
         i = 0
@@ -1251,15 +1263,9 @@ class PickAllFlowers(MagicWord):
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
 
     def handleWord(self, invoker, avId, toon, *args):
-        estate = toon.air.estateMgr._lookupEstate(toon)
-
-        if not estate:
-            return "Estate not found!"
-
-        house = estate.getAvHouse(avId)
-        garden = house.gardenManager.gardens.get(toon.doId)
+        garden = getGarden(toon)
         if not garden:
-            return "Garden not found!"
+            return "Garden not found! {} must be at an estate and have a garden.".format(toon.getName())
 
         i = 0
         for flower in garden.flowers.copy():
@@ -1271,7 +1277,7 @@ class PickAllFlowers(MagicWord):
 
 
 class GrowTrees(MagicWord):
-    desc = "Grows the target's trees."
+    desc = "Makes one of the target's gag trees fully grown."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("track", str, True), ("index", int, True), ("amount", int, False, 21)]
 
@@ -1279,16 +1285,9 @@ class GrowTrees(MagicWord):
         track = args[0]
         index = args[1]
         grown = args[2]
-
-        estate = toon.air.estateMgr._lookupEstate(toon)
-
-        if not estate:
-            return "Estate not found!"
-
-        house = estate.getAvHouse(avId)
-        garden = house.gardenManager.gardens.get(toon.doId)
+        garden = getGarden(toon)
         if not garden:
-            return "Garden not found!"
+            return "Garden not found! {} must be at an estate and have a garden.".format(toon.getName())
 
         try:
             trackIndex = ('toonup', 'trap', 'lure', 'sound', 'throw',
@@ -1319,15 +1318,9 @@ class PickTrees(MagicWord):
     def handleWord(self, invoker, avId, toon, *args):
         track = args[0]
         index = args[1]
-        estate = toon.air.estateMgr._lookupEstate(toon)
-
-        if not estate:
-            return "Estate not found!"
-
-        house = estate.getAvHouse(avId)
-        garden = house.gardenManager.gardens.get(toon.doId)
+        garden = getGarden(toon)
         if not garden:
-            return "Garden not found!"
+            return "Garden not found! {} must be at an estate and have a garden.".format(toon.getName())
 
         try:
             trackIndex = ('toonup', 'trap', 'lure', 'sound', 'throw',
@@ -1352,23 +1345,16 @@ class PickTrees(MagicWord):
 
 
 class FlowerAll(MagicWord):
-    desc = "Flowers the target's flowers."
+    desc = "Plants flowers in all of the target's flower beds."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("species", int, False, 49), ("variety", int, False, 0)]
 
     def handleWord(self, invoker, avId, toon, *args):
         species = args[0]
         variety = args[1]
-
-
-        estate = toon.air.estateMgr._lookupEstate(toon)
-        if not estate:
-            return "Estate not found!"
-
-        house = estate.getAvHouse(avId)
-        garden = house.gardenManager.gardens.get(toon.doId)
+        garden = getGarden(toon)
         if not garden:
-            return "Garden not found!"
+            return "Garden not found! {} must be at an estate and have a garden.".format(toon.getName())
 
         from toontown.estate.DistributedGardenPlotAI import DistributedGardenPlotAI
         i = 0
@@ -1386,7 +1372,7 @@ class FlowerAll(MagicWord):
 
 
 class RestockFlowerSpecials(MagicWord):
-    desc = "Give special flowers."
+    desc = "Gives the target gardening specials."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -1396,17 +1382,17 @@ class RestockFlowerSpecials(MagicWord):
 
 
 class MaxDoodle(MagicWord):
-    desc = "Maxes the target's doodle."
+    desc = "Teaches the target's doodle every trick perfectly."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
 
     def handleWord(self, invoker, avId, toon, *args):
-        petId = invoker.getPetId()
+        petId = toon.getPetId()
         pet = simbase.air.doId2do.get(petId)
         if not pet:
-            return "You must be at your estate and own a doodle to use this magic word!"
+            return "{} must be at their estate and own a doodle!".format(toon.getName())
 
         pet.b_setTrickAptitudes([1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
-        return "Maxed your doodle!"
+        return "Maxed {}'s doodle!".format(toon.getName())
 
 
 class LeaveRace(MagicWord):
@@ -1418,7 +1404,7 @@ class LeaveRace(MagicWord):
 
 
 class SkipCFO(MagicWord):
-    desc = "Skips to the indicated round of the CFO."
+    desc = "Skips to a round of the C.F.O. fight."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("round", str, False, "next")]
 
@@ -1429,11 +1415,11 @@ class SkipCFO(MagicWord):
         boss = None
         for do in list(simbase.air.doId2do.values()):
             if isinstance(do, DistributedCashbotBossAI):
-                if invoker.doId in do.involvedToons:
+                if toon.doId in do.involvedToons:
                     boss = do
                     break
         if not boss:
-            return "You aren't in a CFO!"
+            return "{} is not fighting the C.F.O.!".format(toon.getName())
 
         battle = battle.lower()
 
@@ -1454,10 +1440,11 @@ class SkipCFO(MagicWord):
                 boss.exitIntroduction()
                 boss.b_setState('Victory')
                 return "Skipping final round..."
+        return "That only works while a round is being played."
 
 
 class HitCFO(MagicWord):
-    desc = "Hits the CFO."
+    desc = "Damages the C.F.O. in the last round."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("damage", int, False, 0)]
 
@@ -1467,18 +1454,20 @@ class HitCFO(MagicWord):
         boss = None
         for do in list(simbase.air.doId2do.values()):
             if isinstance(do, DistributedCashbotBossAI):
-                if invoker.doId in do.involvedToons:
+                if toon.doId in do.involvedToons:
                     boss = do
                     break
         if not boss:
-            return "You aren't in a CFO!"
+            return "{} is not fighting the C.F.O.!".format(toon.getName())
 
-        boss.magicWordHit(dmg, invoker.doId)
+        boss.magicWordHit(dmg, toon.doId)
+        return "Hit the C.F.O. for {}.".format(dmg)
 
 
 class DisableGoons(MagicWord):
-    desc = "Stuns all of the goons in an area."
+    desc = "Stuns every goon in the game."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
+    needsToon = False
 
     def handleWord(self, invoker, avId, toon, *args):
         from toontown.suit.DistributedGoonAI import DistributedGoonAI
@@ -1488,7 +1477,7 @@ class DisableGoons(MagicWord):
 
 
 class SkipCJ(MagicWord):
-    desc = "Skips to the indicated round of the CJ."
+    desc = "Skips to a round of the Chief Justice fight."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("round", str, False, "next")]
 
@@ -1498,11 +1487,11 @@ class SkipCJ(MagicWord):
         boss = None
         for do in list(simbase.air.doId2do.values()):
             if isinstance(do, DistributedLawbotBossAI):
-                if invoker.doId in do.involvedToons:
+                if toon.doId in do.involvedToons:
                     boss = do
                     break
         if not boss:
-            return "You aren't in a CJ!"
+            return "{} is not fighting the Chief Justice!".format(toon.getName())
 
         battle = battle.lower()
 
@@ -1536,10 +1525,11 @@ class SkipCJ(MagicWord):
                 boss.enterNearVictory()
                 boss.b_setState('Victory')
                 return "Skipping final round..."
+        return "That only works while a round is being played."
 
 
 class FillJury(MagicWord):
-    desc = "Fills all of the chairs in the CJ's Jury Round."
+    desc = "Fills every jury chair in the Chief Justice fight."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -1547,13 +1537,13 @@ class FillJury(MagicWord):
         from toontown.suit.DistributedLawbotBossAI import DistributedLawbotBossAI
         for do in list(simbase.air.doId2do.values()):
             if isinstance(do, DistributedLawbotBossAI):
-                if invoker.doId in do.involvedToons:
+                if toon.doId in do.involvedToons:
                     boss = do
                     break
         if not boss:
-            return "You aren't in a CJ!"
+            return "{} is not fighting the Chief Justice!".format(toon.getName())
         if not boss.state == 'BattleTwo':
-            return "You aren't in the cannon round."
+            return "{} is not in the cannon round!".format(toon.getName())
         for i in range(len(boss.chairs)):
             boss.chairs[i].b_setToonJurorIndex(0)
             boss.chairs[i].requestToonJuror()
@@ -1561,7 +1551,7 @@ class FillJury(MagicWord):
 
 
 class SkipVP(MagicWord):
-    desc = "Skips to the indicated round of the VP."
+    desc = "Skips to a round of the V.P. fight."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("round", str, False, "next")]
 
@@ -1571,11 +1561,11 @@ class SkipVP(MagicWord):
         boss = None
         for do in list(simbase.air.doId2do.values()):
             if isinstance(do, DistributedSellbotBossAI):
-                if invoker.doId in do.involvedToons:
+                if toon.doId in do.involvedToons:
                     boss = do
                     break
         if not boss:
-            return "You aren't in a VP!"
+            return "{} is not fighting the V.P.!".format(toon.getName())
 
         battle = battle.lower()
 
@@ -1596,10 +1586,11 @@ class SkipVP(MagicWord):
                 boss.exitIntroduction()
                 boss.b_setState('Victory')
                 return "Skipping final round..."
+        return "That only works while a round is being played."
 
 
 class StunVP(MagicWord):
-    desc = "Stuns the VP in the final round of his battle."
+    desc = "Stuns the V.P. in the last round."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -1607,20 +1598,20 @@ class StunVP(MagicWord):
         boss = None
         for do in list(simbase.air.doId2do.values()):
             if isinstance(do, DistributedSellbotBossAI):
-                if invoker.doId in do.involvedToons:
+                if toon.doId in do.involvedToons:
                     boss = do
                     break
         if not boss:
-            return "You aren't in a VP!"
+            return "{} is not fighting the V.P.!".format(toon.getName())
         currState = boss.getCurrentOrNextState()
         if currState != 'BattleThree':
-            return "You aren't in the final round of a VP!"
+            return "{} is not in the last round of the V.P. fight!".format(toon.getName())
         boss.b_setAttackCode(ToontownGlobals.BossCogDizzyNow)
         boss.b_setBossDamage(boss.getBossDamage(), 0, 0)
 
 
 class SkipCEO(MagicWord):
-    desc = "Skips to the indicated round of the CEO."
+    desc = "Skips to a round of the C.E.O. fight."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("round", str, False, "next")]
 
@@ -1630,11 +1621,11 @@ class SkipCEO(MagicWord):
         boss = None
         for do in list(simbase.air.doId2do.values()):
             if isinstance(do, DistributedBossbotBossAI):
-                if invoker.doId in do.involvedToons:
+                if toon.doId in do.involvedToons:
                     boss = do
                     break
         if not boss:
-            return "You aren't in a CEO!"
+            return "{} is not fighting the C.E.O.!".format(toon.getName())
 
         battle = battle.lower()
 
@@ -1679,10 +1670,11 @@ class SkipCEO(MagicWord):
                 boss.exitIntroduction()
                 boss.b_setState('Victory')
                 return "Skipping final round..."
+        return "That only works while a round is being played."
 
 
 class FeedDiners(MagicWord):
-    desc = "Feed the diners in the CEO battle."
+    desc = "Feeds every diner in the C.E.O. fight."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -1690,14 +1682,14 @@ class FeedDiners(MagicWord):
         from toontown.suit.DistributedBossbotBossAI import DistributedBossbotBossAI
         for do in list(simbase.air.doId2do.values()):
             if isinstance(do, DistributedBossbotBossAI):
-                if invoker.doId in do.involvedToons:
+                if toon.doId in do.involvedToons:
                     boss = do
                     break
         if not boss:
-            return "You aren't in a CEO!"
+            return "{} is not fighting the C.E.O.!".format(toon.getName())
 
         if boss.state != 'BattleTwo':
-            return "You aren't in the waiter round!"
+            return "{} is not in the waiter round!".format(toon.getName())
 
         for table in boss.tables:
             for chairIndex in list(table.dinerInfo.keys()):
@@ -1719,7 +1711,7 @@ class AbortGame(MagicWord):
 
 class SpawnCog(MagicWord):
     aliases = ["cog"]
-    desc = "Spawns a cog with the defined level"
+    desc = "Spawns a Cog on the target's street. Special suits: 1 is a Skelecog, 2 is a Version 2.0 Cog."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("suit", str, True), ("level", int, False, 1), ("specialSuit", int, False, 0)]
 
@@ -1727,7 +1719,7 @@ class SpawnCog(MagicWord):
         name = args[0]
         level = args[1]
         specialSuit = args[2]
-        zoneId = invoker.getLocation()[1]
+        zoneId = toon.getLocation()[1]
         if name not in SuitDNA.suitHeadTypes:
             return "Suit %s is not a valid suit!" % name
         if level not in ToontownGlobals.SuitLevels:
@@ -1735,16 +1727,20 @@ class SpawnCog(MagicWord):
 
         sp = simbase.air.suitPlanners.get(zoneId - (zoneId % 100))
         if not sp:
-            return "Unable to spawn %s in current zone." % name
+            return "{} is not on a street with Cogs.".format(toon.getName())
         pointmap = sp.streetPointList
-        sp.createNewSuit([], pointmap, suitName=name, suitLevel=level)
-        return "Spawned %s in current zone." % name
+        if not 0 <= specialSuit <= 2:
+            return "The special suit must be 0, 1 or 2."
+        if not sp.createNewSuit([], list(pointmap), suitName=name, suitLevel=level, skelecog=specialSuit == 1, revives=specialSuit == 2):
+            return "There is no room for another Cog on this street right now."
+        return "Spawned a %s." % SuitBattleGlobals.SuitAttributes[name]['name']
 
 
 class SpawnInvasion(MagicWord):
     aliases = ["invasion"]
-    desc = "Spawn an invasion on the current AI if one doesn't exist."
+    desc = "Starts or stops a Cog invasion."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
+    needsToon = False
     arguments = [("command", str, True), ("suit", str, False, "f"), ("amount", int, False, 1000), ("skelecog", bool, False, False)]
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -1753,29 +1749,30 @@ class SpawnInvasion(MagicWord):
         num = args[2]
         skeleton = args[3]
 
-        if not 10 <= num <= 25000:
-            return "Can't the invasion amount to {}! Specify a value between 10 and 25,000.".format(num)
-
         invMgr = simbase.air.suitInvasionManager
         if cmd == 'start':
             if invMgr.getInvading():
                 return "There is already an invasion on the current AI!"
+            if not 10 <= num <= 25000:
+                return "Can't set the invasion amount to {}! Specify a value between 10 and 25,000.".format(num)
             if not name in SuitDNA.suitHeadTypes:
                 return "This cog does not exist!"
             invMgr.startInvasion(name, num, skeleton)
+            return "Started an invasion of {} {} Cogs.".format(num, SuitBattleGlobals.SuitAttributes[name]['name'])
         elif cmd == 'stop':
             if not invMgr.getInvading():
                 return "There is no invasion on the current AI!"
             #elif invMgr.undergoingMegaInvasion:
             #    return "The current invasion is a mega invasion, you must stop the holiday to stop the invasion."
             invMgr.stopInvasion()
+            return "Stopped the invasion."
         else:
             return "You didn't enter a valid command! Commands are ~invasion start or stop."
 
 
 class SetTrophyScore(MagicWord):
     aliases = ["trophyscore"]
-    desc = "Set the trophy score of target."
+    desc = "Sets the target's score for saving buildings, until the servers restart."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("val", int, True)]
 
@@ -1784,7 +1781,14 @@ class SetTrophyScore(MagicWord):
 
         if not 0 <= amt <= 255:
             return "The amount must be between 0 and 255!"
-        simbase.air.trophyMgr.addTrophy(toon.doId, toon.name, amt, True)
+        trophyMgr = simbase.air.trophyMgr
+        avIds, names, scores = trophyMgr.getLeaderInfo()
+        score = scores[avIds.index(toon.doId)] if toon.doId in avIds else 0
+        if amt < score:
+            trophyMgr.removeTrophy(toon.doId, score - amt)
+        elif amt > score:
+            trophyMgr.addTrophy(toon.doId, toon.getName(), amt - score)
+        return "Set {}'s trophy score to {}.".format(toon.getName(), amt)
 
 
 class GivePies(MagicWord):
@@ -1813,7 +1817,7 @@ class GivePies(MagicWord):
 
 class SetQP(MagicWord):
     aliases = ["qp", "questprogress"]
-    desc = "Get and set the targets quest progress."
+    desc = "Sets the progress of one of the target's ToonTasks."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("id", int, False, 0), ("progress", int, False, 0)]
 
@@ -1831,7 +1835,7 @@ class SetQP(MagicWord):
 
 class SetUnites(MagicWord):
     aliases = ["unites", "restockunites"]
-    desc = "Restocks the target's unites. The default amount is 999."
+    desc = "Sets how many unites the target has."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("amount", int, False, 999)]
 
@@ -1845,34 +1849,34 @@ class SetUnites(MagicWord):
 
 class UnlockTricks(MagicWord):
     aliases = ["tricks"]
-    desc = "Unlock all the target's pet trick phrases."
+    desc = "Unlocks all the pet phrases of the target."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
 
     def handleWord(self, invoker, avId, toon, *args):
-        invoker.b_setPetTrickPhrases(list(range(7)))
+        toon.b_setPetTrickPhrases(list(range(7)))
         return "Unlocked pet tricks!"
 
 
 class RestockSummons(MagicWord):
-    desc = "Restock all of the target's CJ summons."
+    desc = "Gives the target every Cog summon."
     aliases = ["summons"]
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
 
     def handleWord(self, invoker, avId, toon, *args):
         # Make sure we have every cog in our Cog Page.
         cogCount = []
-        for deptIndex in range(5):
-            for cogIndex in range(9):
-                cogCount.append(CogPageGlobals.COG_QUOTAS[1][cogIndex] if cogIndex != 8 else 0)
-        invoker.b_setCogCount(cogCount)
-        invoker.b_setCogStatus(([CogPageGlobals.COG_COMPLETE2] * 8 + [0]) * 5)
-        invoker.restockAllCogSummons()
+        for deptIndex in range(4):
+            for cogIndex in range(8):
+                cogCount.append(CogPageGlobals.COG_QUOTAS[1][cogIndex])
+        toon.b_setCogCount(cogCount)
+        toon.b_setCogStatus([CogPageGlobals.COG_COMPLETE2] * 8 * 4)
+        toon.restockAllCogSummons()
         return "Restocked all cog summons successfully!"
 
 
 class SetPinkSlips(MagicWord):
     aliases = ["pinkslips", "setfires", "fires"]
-    desc = "Sets the target's pink slips. The default amount is 255."
+    desc = "Sets how many pink slips the target has."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("amount", int, False, 255)]
 
@@ -1888,7 +1892,7 @@ class SetPinkSlips(MagicWord):
 
 
 class QuestTier(MagicWord):
-    desc = "Sets the target's quest tier to specified value."
+    desc = "Sets how far the target is in the ToonTasks."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("tier", int, True)]
 
@@ -1905,15 +1909,15 @@ class QuestTier(MagicWord):
 
 class SetExp(MagicWord):
     aliases = ["exp"]
-    desc = "Sets the target's experience for the specified gag track. The default amount is 0."
+    desc = "Sets the target's experience for a gag track."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("track", str, True), ("amount", int, False, 0)]
 
     def handleWord(self, invoker, avId, toon, *args):
-        track = args[0]
+        track = args[0].lower().replace('-', '')
         amt = args[1]
 
-        tracks = ['toon-up', 'trap', 'lure', 'sound', 'throw', 'squirt', 'drop']
+        tracks = ['toonup', 'trap', 'lure', 'sound', 'throw', 'squirt', 'drop']
         maxed = ['max', 'maxxed']
 
         if track not in tracks + maxed and track != 'all':
@@ -1923,8 +1927,8 @@ class SetExp(MagicWord):
             return "Can't set {0}'s experience level to {1}! Specify a value between 0 and 10,500.".format(toon.getName(), amt)
 
         if track in maxed:
-            for track in tracks:
-                toon.experience.setExp(track, 10000)
+            for trackIndex in range(len(tracks)):
+                toon.experience.setExp(trackIndex, 10000)
             toon.b_setExperience(toon.experience.makeNetString())
             return "Maxed all of {}'s gag tracks.".format(toon.getName())
         elif track == 'all':
@@ -1934,14 +1938,14 @@ class SetExp(MagicWord):
             toon.b_setExperience(toon.experience.makeNetString())
             return "Set all gag tracks' exp to {} successfully.".format(amt)
         else:
-            trackIndex = TTLocalizer.BattleGlobalTracks.index(track)
+            trackIndex = tracks.index(track)
             toon.experience.setExp(trackIndex, amt)
             toon.b_setExperience(toon.experience.makeNetString())
             return "Set %s exp to %d successfully." % (track, amt)
 
 
 class TrackBonus(MagicWord):
-    desc = "Modify the invoker's track bonus level. "
+    desc = "Gives the target's gags of one track the bonus of a fully grown gag tree."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("track", int, True)]
 
@@ -1950,7 +1954,7 @@ class TrackBonus(MagicWord):
 
         trackLength = ToontownBattleGlobals.UBER_GAG_LEVEL_INDEX
         numTracks = ToontownBattleGlobals.NUM_GAG_TRACKS
-        gagAccess = invoker.getTrackAccess()
+        gagAccess = toon.getTrackAccess()
 
         trackBonusLevel = [-1] * numTracks
         if track == 8:
@@ -1964,15 +1968,15 @@ class TrackBonus(MagicWord):
         else:
             return "Invalid track!"
 
-        invoker.b_setTrackBonusLevel(trackBonusLevel)
+        toon.b_setTrackBonusLevel(trackBonusLevel)
         return "Track bonus set!"
 
 
 class SetCogSuit(MagicWord):
     aliases = ["cogsuit"]
-    desc = "Set disguise type and level."
+    desc = "Sets the Cog disguise and level of the target."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
-    arguments = [("corp", str, True), ("type", str, True), ("level", int, True)]
+    arguments = [("corp", str, True), ("type", str, True), ("level", int, False, 0)]
 
     def handleWord(self, invoker, avId, toon, *args):
         corp = args[0]
@@ -2055,7 +2059,7 @@ class SetCogSuit(MagicWord):
 
 
 class Merits(MagicWord):
-    desc = "Set the target's merits to the value specified."
+    desc = "Sets how many merits the target has for one kind of Cog."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("corp", str, True), ("amount", int, True)]
 
@@ -2089,7 +2093,7 @@ class Pouch(MagicWord):
 
 class SetNametagStyle(MagicWord):
     aliases = ["setnametag", "nametag", "nametagstyle"]
-    desc = "Set the style of the target's nametag to the specified ID."
+    desc = "Changes the lettering of the target's name."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("style", str, True)]
 
@@ -2114,7 +2118,7 @@ class SetNametagStyle(MagicWord):
 
 class SetNametagType(MagicWord):
     aliases = ["nametagtype", "lacker"]
-    desc = "Set the style of the target's nametag to the specified ID."
+    desc = "Changes the color of the target's name."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("type", int, False, 0)]
 
@@ -2124,7 +2128,7 @@ class SetNametagType(MagicWord):
         nametagTypeList = [(0, NametagGroup.CCNormal), (1, NametagGroup.CCNonPlayer), (3, NametagGroup.CCSuit)]
         for nametag in nametagTypeList:
             if type == nametag[0]:
-                toon.b_setNametagType(nametag[0])
+                toon.d_setNametagType(nametag[1])
                 return "Changed %s's nametag type successfully." % toon.getName()
 
         return "Invalid nametag type specified!"
@@ -2158,7 +2162,7 @@ class Phrase(MagicWord):
 
 class SetSos(MagicWord):
     aliases = ["sos"]
-    desc = "Sets the target's SOS cards. The default is 1 Flippy card."
+    desc = "Gives the target SOS cards."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("amount", int, False, 1), ("name", str, False, 'Flippy')]
 
@@ -2169,17 +2173,15 @@ class SetSos(MagicWord):
         if not 0 <= amt <= 100:
             return "The amount must be between 0 and 100!"
 
-        for npcId, npcName in list(TTLocalizer.NPCToonNames.items()):
+        for npcId in NPCToons.npcFriends:
+            npcName = TTLocalizer.NPCToonNames[npcId]
             if name.lower() == npcName.lower():
-                if npcId not in NPCToons.npcFriends:
-                    continue
                 break
-        
         else:
             return "The {0} SOS card was not found!".format(name)
 
-        if (amt == 0) and (npcId in invoker.NPCFriendsDict):
-            del toon.NPCFriendsDict[npcId]
+        if amt == 0:
+            toon.NPCFriendsDict.pop(npcId, None)
         else:
             toon.NPCFriendsDict[npcId] = amt
         toon.d_setNPCFriendsDict(toon.NPCFriendsDict)
@@ -2187,56 +2189,56 @@ class SetSos(MagicWord):
 
 
 class FreeBldg(MagicWord):
-    desc = "Closest cog building gets freed."
+    desc = "Frees the Cog building closest to the target."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
 
     def handleWord(self, invoker, avId, toon, *args):
 
-        returnCode = invoker.doBuildingFree()
+        returnCode = toon.doBuildingFree()
         if returnCode[0] == 'success':
             return "Successfully took back building!"
         elif returnCode[0] == 'busy':
             return "Toons are currently taking back the building!"
-        return "Couldn't free building."
+        return "There is no Cog building close enough. Go next to one on a street."
 
 
 class MaxGarden(MagicWord):
-    desc = "Maxes your garden."
+    desc = "Maxes the target's garden and gardening tools."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
 
     def handleWord(self, invoker, avId, toon, *args):
-        invoker.b_setGardenStarted(True)
+        toon.b_setGardenStarted(True)
         allFlowers = TTLocalizer.FlowerFunnyNames
         flowerLists = [[], []]
         for speciesName in list(allFlowers.keys()):
             for funnyName in range(len(allFlowers[speciesName])):
                 flowerLists[0].append(speciesName)
                 flowerLists[1].append(funnyName)
-        invoker.b_setFlowerCollection(*flowerLists)
-        invoker.b_setShovel(3)
-        invoker.b_setWateringCan(3)
-        invoker.b_setShovelSkill(639)
-        invoker.b_setWateringCanSkill(999)
-        invoker.b_setGardenTrophies(list(GardenGlobals.TrophyDict.keys()))
+        toon.b_setFlowerCollection(*flowerLists)
+        toon.b_setShovel(3)
+        toon.b_setWateringCan(3)
+        toon.b_setShovelSkill(639)
+        toon.b_setWateringCanSkill(999)
+        toon.b_setGardenTrophies(list(GardenGlobals.TrophyDict.keys()))
 
 
 class InstaDelivery(MagicWord):
     aliases = ["fastdel"]
-    desc = "Instant delivery of an item."
+    desc = "Turns instant catalog deliveries on or off for the target."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
 
     def handleWord(self, invoker, avId, toon, *args):
-        invoker.instantDelivery = not invoker.instantDelivery
-        if invoker.instantDelivery:
+        toon.instantDelivery = not toon.instantDelivery
+        if toon.instantDelivery:
             for item in (toon.onOrder + toon.onGiftOrder):
                 item.deliveryDate = int(time.time() / 60)  # Deliver all the packages that they already ordered or have been gifted, too.
             toon.b_setDeliverySchedule(toon.onOrder + toon.onGiftOrder)
-        return "Instant Delivery has been turned {0}.".format('on' if invoker.instantDelivery else 'off')
+        return "Instant Delivery has been turned {0}.".format('on' if toon.instantDelivery else 'off')
 
 
 class SetMuzzle(MagicWord):
     aliases = ["muzzle"]
-    desc = "Modify the targets muzzle."
+    desc = "Changes the target's mouth."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("id", int, False, 0)]
 
@@ -2245,14 +2247,14 @@ class SetMuzzle(MagicWord):
         if not 0 <= muzzle <= 5:
             return "Invalid muzzle. (0-5)"
 
-        toon.b_setMuzzle(muzzle)
+        toon.d_setMuzzle(muzzle)
         if muzzle == 0:
             return "Returned muzzle to normal!"
 
 
 class SetEyes(MagicWord):
     aliases = ["eyes"]
-    desc = "Modify the targets eyes."
+    desc = "Changes the target's eyes."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("id", int, False, 0)]
 
@@ -2261,14 +2263,14 @@ class SetEyes(MagicWord):
         if not 0 <= type <= 3:
             return "The type must be between 0 and 3!"
 
-        toon.b_setEyes(type)
+        toon.d_setEyes(type)
         if type == 0:
             return "Returned eyes to normal!"
 
 
 class SetTaskCarryLimit(MagicWord):
     aliases = ["taskcarrylimit", "settaskcarry", "taskcarry", "setcarry"]
-    desc = "Set the amount of tasks a toon can carry."
+    desc = "Sets how many ToonTasks the target can have at once."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     arguments = [("limit", int, False, 1)]
 
@@ -2286,7 +2288,7 @@ class SetTaskCarryLimit(MagicWord):
 
 class SetAlwaysHitCogs(MagicWord):
     aliases = ["alwayshitcogs", "hitcogs"]
-    desc = "Enable/Disable always hitting cogs."
+    desc = "Turns never missing a Cog on or off."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -2302,7 +2304,7 @@ class SetAlwaysHitCogs(MagicWord):
 
 
 class EndFlying(MagicWord):
-    desc = "Ends the flying game in a Lawbot Field Office."
+    desc = "Finishes the flying game in a Lawbot Field Office."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -2310,7 +2312,7 @@ class EndFlying(MagicWord):
         flyingGame = None
         for do in list(simbase.air.doId2do.values()):
             if isinstance(do, DistCogdoFlyingGameAI):
-                if invoker.doId in do.getToonIds():
+                if toon.doId in do.getToonIds():
                     flyingGame = do
                     break
 
@@ -2318,12 +2320,13 @@ class EndFlying(MagicWord):
             flyingGame._handleGameFinished()
             return "Completed the flying game."
 
-        return "You are not in a flying game!"
+        return "{} is not in the flying game of a Lawbot Field Office!".format(toon.getName())
 
 
 class Ping(MagicWord):
     desc = "Pong!"
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
+    needsToon = False
     accessLevel = 'MODERATOR'
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -2332,7 +2335,7 @@ class Ping(MagicWord):
 
 class GardenGame(MagicWord):
     aliases = ["gardendrop"]
-    desc = "Start the garden drop mini-game."
+    desc = "Starts the garden drop game."
     execLocation = MagicWordConfig.EXEC_LOC_CLIENT
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -2342,17 +2345,32 @@ class GardenGame(MagicWord):
 
 class WinGame(MagicWord):
     aliases = ["winminigame"]
-    desc = "Win the trolley game you are in."
-    execLocation = MagicWordConfig.EXEC_LOC_CLIENT
+    desc = "Wins the trolley game the target is playing."
+    execLocation = MagicWordConfig.EXEC_LOC_SERVER
 
     def handleWord(self, invoker, avId, toon, *args):
-        messenger.send("minigameVictory")
-        return "Trolley game won."
+        from toontown.minigame.DistributedMinigameAI import DistributedMinigameAI
+        from toontown.minigame.DistributedTravelGameAI import DistributedTravelGameAI
+        for game in list(simbase.air.doId2do.values()):
+            if isinstance(game, DistributedMinigameAI) and toon.doId in game.avIdList:
+                break
+        else:
+            return "{} is not in a trolley game!".format(toon.getName())
+
+        if isinstance(game, DistributedTravelGameAI):
+            return "Trolley Tracks can't be won this way!"
+
+        if game.frameworkFSM.getCurrentState().getName() != 'frameworkGame':
+            return "The game has to be running. Try again in a moment!"
+
+        game.gameOver()
+        game.scoreDict[toon.doId] = max(game.scoreDict[toon.doId], 25)
+        return "{} won the trolley game!".format(toon.getName())
 
 
 class GetZone(MagicWord):
     aliases = ["getzoneid"]
-    desc = "Returns the target's zone ID."
+    desc = "Shows the number of the zone the target is in."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
     accessLevel = 'MODERATOR'
 
@@ -2412,7 +2430,7 @@ class Message(MagicWord):
 
 class PrintChildren(MagicWord):
     aliases = ["children"]
-    desc = "Prints all of render's children to the client log."
+    desc = "Writes what is in the scene to the game log."
     execLocation = MagicWordConfig.EXEC_LOC_CLIENT
     arguments = [("type", int, False, 0), ("mode", int, False, 0)]
 
@@ -2457,7 +2475,7 @@ class PrintChildren(MagicWord):
 class CreateParty(MagicWord):
     administrative = True
     aliases = ["createaparty"]
-    desc = "Creates a new party"
+    desc = "Plans a party for the target that they can start right away."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
 
     def handleWord(self, invoker, avId, toon, *args):
@@ -2468,10 +2486,9 @@ class CreateParty(MagicWord):
 
         from toontown.parties.PartyEditorGrid import PartyEditorGrid
 
-        # Make the avatar rich.
-        invoker.b_setMaxBankMoney(5000)
-        invoker.b_setMoney(invoker.maxMoney)
-        invoker.b_setBankMoney(invoker.maxBankMoney)
+        # Make sure the avatar can pay for it.
+        toon.b_setMoney(toon.maxMoney)
+        toon.b_setBankMoney(toon.maxBankMoney)
 
         gridEditor = PartyEditorGrid(None)
 
@@ -2648,7 +2665,7 @@ class CreateParty(MagicWord):
         isPrivate = False
         
         self.air.partyManager.addPartyRequest(
-            invoker.doId,
+            toon.doId,
             startTime.strftime("%Y-%m-%d %H:%M:%S"),
             endTime.strftime("%Y-%m-%d %H:%M:%S"),
             isPrivate,
@@ -2656,14 +2673,17 @@ class CreateParty(MagicWord):
             activities,
             decorations,
             invitees,
+            senderId=toon.doId,
         )
         # force an immediate check of which parties can start
         self.air.partyManager.forceCheckStart()
+        return "Planning a party for {}. It starts when a party hat is free.".format(toon.getName())
 
 class CheckPartyStart(MagicWord):
     administrative = True
-    desc = "Force an immediate check for what parts can start"
+    desc = "Checks right away which planned parties can start."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
+    needsToon = False
 
     def handleWord(self, invoker, avId, toon, *args):
         # force an immediate check of which parties can start
@@ -2671,8 +2691,9 @@ class CheckPartyStart(MagicWord):
 
 class CanBuyParties(MagicWord):
     administrative = True
-    desc = "Toggle if Parties can be bought or not"
+    desc = "Turns buying parties on or off for everyone."
     execLocation = MagicWordConfig.EXEC_LOC_SERVER
+    needsToon = False
 
     def handleWord(self, invoker, avId, toon, *args):
         newValue = self.air.partyManager.toggleCanBuyParties()

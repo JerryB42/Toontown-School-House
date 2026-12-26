@@ -32,7 +32,8 @@ class AdminLink:
         """
         actions is a dict of name -> function. Each function is called with a
         reply function and the request's arguments, and calls reply(result) once
-        it has the answer, which may be later.
+        it has the answer, which may be later. A problem found that late is sent
+        with reply(AdminError(...)), since there is nobody left to catch it.
         """
         self.name = name
         self.actions = actions
@@ -96,11 +97,17 @@ class AdminLink:
             if self.socket is connection:
                 self.send(dict(content, id=request['id']))
 
+        def reply(result=None):
+            if isinstance(result, AdminError):
+                answer(error=str(result))
+            else:
+                answer(result=result)
+
         try:
             action = self.actions.get(request['action'])
             if action is None:
                 raise AdminError('This server does not know how to do that.')
-            action(lambda result=None: answer(result=result), **request['args'])
+            action(reply, **request['args'])
         except AdminError as error:
             answer(error=str(error))
         except Exception:

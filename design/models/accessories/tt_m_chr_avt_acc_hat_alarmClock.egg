@@ -1,0 +1,491 @@
+<CoordinateSystem> { Z-up }
+<Texture> tex {
+  "tt_t_chr_avt_acc_hat_alarmClock.jpg"
+  <Scalar> format { rgb }
+  <Scalar> wrapu { clamp }
+  <Scalar> wrapv { clamp }
+  <Scalar> minfilter { linear_mipmap_linear }
+  <Scalar> magfilter { linear }
+}
+<Group> tt_m_chr_avt_acc_hat_alarmClock {
+  <VertexPool> v {
+    <Vertex> 0 { 1.01099 -1.50041 3.00865 <UV> { 0.625 0.36719 } }
+    <Vertex> 1 { 0.55334 -1.36014 3.39047 <UV> { 0.57528 0.34659 } }
+    <Vertex> 2 { 0.36378 -0.84938 3.66991 <UV> { 0.55469 0.29688 } }
+    <Vertex> 3 { 0.55334 -0.26732 3.68329 <UV> { 0.57528 0.24716 } }
+    <Vertex> 4 { 1.01099 0.04507 3.42276 <UV> { 0.625 0.22656 } }
+    <Vertex> 5 { 1.46864 -0.0952 3.04095 <UV> { 0.67472 0.24716 } }
+    <Vertex> 6 { 1.6582 -0.60597 2.7615 <UV> { 0.69531 0.29688 } }
+    <Vertex> 7 { 1.46864 -1.18802 2.74813 <UV> { 0.67472 0.34659 } }
+    <Vertex> 8 { -0.55334 -1.36014 3.39047 <UV> { 0.57528 0.34659 } }
+    <Vertex> 9 { -1.01099 -1.50041 3.00865 <UV> { 0.625 0.36719 } }
+    <Vertex> 10 { -1.46864 -1.18802 2.74813 <UV> { 0.67472 0.34659 } }
+    <Vertex> 11 { -1.6582 -0.60597 2.7615 <UV> { 0.69531 0.29688 } }
+    <Vertex> 12 { -1.46864 -0.0952 3.04095 <UV> { 0.67472 0.24716 } }
+    <Vertex> 13 { -1.01099 0.04507 3.42276 <UV> { 0.625 0.22656 } }
+    <Vertex> 14 { -0.55334 -0.26732 3.68329 <UV> { 0.57528 0.24716 } }
+    <Vertex> 15 { -0.36378 -0.84938 3.66991 <UV> { 0.55469 0.29688 } }
+    <Vertex> 16 { 1.01099 -1.50041 3.00865 <UV> { 0.54688 0.40625 } }
+    <Vertex> 17 { 1.46864 -1.18802 2.74813 <UV> { 0.65625 0.40625 } }
+    <Vertex> 18 { 1.66528 -1.19489 3.23821 <UV> { 0.65625 0.51238 } }
+    <Vertex> 19 { 1.30488 -1.4409 3.44338 <UV> { 0.54688 0.51238 } }
+    <Vertex> 20 { 1.6582 -0.60597 2.7615 <UV> { 0.76562 0.40625 } }
+    <Vertex> 21 { 1.81456 -0.73652 3.24875 <UV> { 0.76562 0.51238 } }
+    <Vertex> 22 { 1.46864 -0.0952 3.04095 <UV> { 0.875 0.40625 } }
+    <Vertex> 23 { 1.66528 -0.3343 3.46881 <UV> { 0.875 0.51238 } }
+    <Vertex> 24 { 1.01099 0.04507 3.42276 <UV> { 0.98438 0.40625 } }
+    <Vertex> 25 { 1.30488 -0.22383 3.76949 <UV> { 0.98438 0.51238 } }
+    <Vertex> 26 { 0.55334 -0.26732 3.68329 <UV> { 0.875 0.40625 } }
+    <Vertex> 27 { 0.94448 -0.46984 3.97466 <UV> { 0.875 0.51238 } }
+    <Vertex> 28 { 0.36378 -0.84938 3.66991 <UV> { 0.76562 0.40625 } }
+    <Vertex> 29 { 0.7952 -0.92821 3.96412 <UV> { 0.76562 0.51238 } }
+    <Vertex> 30 { 0.55334 -1.36014 3.39047 <UV> { 0.65625 0.40625 } }
+    <Vertex> 31 { 0.94448 -1.33044 3.74406 <UV> { 0.65625 0.51238 } }
+    <Vertex> 32 { 1.50473 -0.90356 3.87213 <UV> { 0.60156 0.65625 } }
+    <Vertex> 33 { 1.50473 -0.90356 3.87213 <UV> { 0.71094 0.65625 } }
+    <Vertex> 34 { 1.50473 -0.90356 3.87213 <UV> { 0.82031 0.65625 } }
+    <Vertex> 35 { 1.50473 -0.90356 3.87213 <UV> { 0.92969 0.65625 } }
+    <Vertex> 36 { -1.30488 -1.4409 3.44338 <UV> { 0.54688 0.51238 } }
+    <Vertex> 37 { -1.66528 -1.19489 3.23821 <UV> { 0.65625 0.51238 } }
+    <Vertex> 38 { -1.46864 -1.18802 2.74813 <UV> { 0.65625 0.40625 } }
+    <Vertex> 39 { -1.01099 -1.50041 3.00865 <UV> { 0.54688 0.40625 } }
+    <Vertex> 40 { -1.81456 -0.73652 3.24875 <UV> { 0.76562 0.51238 } }
+    <Vertex> 41 { -1.6582 -0.60597 2.7615 <UV> { 0.76562 0.40625 } }
+    <Vertex> 42 { -1.66528 -0.3343 3.46881 <UV> { 0.875 0.51238 } }
+    <Vertex> 43 { -1.46864 -0.0952 3.04095 <UV> { 0.875 0.40625 } }
+    <Vertex> 44 { -1.30488 -0.22383 3.76949 <UV> { 0.98438 0.51238 } }
+    <Vertex> 45 { -1.01099 0.04507 3.42276 <UV> { 0.98438 0.40625 } }
+    <Vertex> 46 { -0.94448 -0.46984 3.97466 <UV> { 0.875 0.51238 } }
+    <Vertex> 47 { -0.55334 -0.26732 3.68329 <UV> { 0.875 0.40625 } }
+    <Vertex> 48 { -0.7952 -0.92821 3.96412 <UV> { 0.76562 0.51238 } }
+    <Vertex> 49 { -0.36378 -0.84938 3.66991 <UV> { 0.76562 0.40625 } }
+    <Vertex> 50 { -0.94448 -1.33044 3.74406 <UV> { 0.65625 0.51238 } }
+    <Vertex> 51 { -0.55334 -1.36014 3.39047 <UV> { 0.65625 0.40625 } }
+    <Vertex> 52 { -1.50473 -0.90356 3.87213 <UV> { 0.60156 0.65625 } }
+    <Vertex> 53 { -1.50473 -0.90356 3.87213 <UV> { 0.71094 0.65625 } }
+    <Vertex> 54 { -1.50473 -0.90356 3.87213 <UV> { 0.82031 0.65625 } }
+    <Vertex> 55 { -1.50473 -0.90356 3.87213 <UV> { 0.92969 0.65625 } }
+    <Vertex> 56 { 0 0.16572 3.04977 <UV> { 0.76562 0.99219 } }
+    <Vertex> 57 { 0.58779 0.21515 2.8653 <UV> { 0.67378 0.96235 } }
+    <Vertex> 58 { 0.95106 0.34456 2.38233 <UV> { 0.61702 0.88422 } }
+    <Vertex> 59 { 0.95106 0.50452 1.78536 <UV> { 0.61702 0.78765 } }
+    <Vertex> 60 { 0.58779 0.63393 1.3024 <UV> { 0.67378 0.70953 } }
+    <Vertex> 61 { -0 0.68336 1.11792 <UV> { 0.76562 0.67969 } }
+    <Vertex> 62 { -0.58779 0.63393 1.3024 <UV> { 0.85747 0.70953 } }
+    <Vertex> 63 { -0.95106 0.50452 1.78536 <UV> { 0.91423 0.78765 } }
+    <Vertex> 64 { -0.95106 0.34456 2.38233 <UV> { 0.91423 0.88422 } }
+    <Vertex> 65 { -0.58779 0.21515 2.8653 <UV> { 0.85747 0.96235 } }
+    <Vertex> 66 { 0 -1.28701 3.17815 <UV> { 0.01562 0.15625 } }
+    <Vertex> 67 { -0.88168 -1.21287 2.90144 <UV> { 0.1125 0.15625 } }
+    <Vertex> 68 { -0.84053 -1.43969 2.78203 <UV> { 0.1125 0.19382 } }
+    <Vertex> 69 { 0 -1.51037 3.04583 <UV> { 0.01562 0.19382 } }
+    <Vertex> 70 { -1.42658 -1.01875 2.177 <UV> { 0.20937 0.15625 } }
+    <Vertex> 71 { -1.36001 -1.25463 2.0914 <UV> { 0.20937 0.19382 } }
+    <Vertex> 72 { -1.42658 -0.77881 1.28153 <UV> { 0.30625 0.15625 } }
+    <Vertex> 73 { -1.36001 -1.02589 1.23772 <UV> { 0.30625 0.19382 } }
+    <Vertex> 74 { -0.88168 -0.5847 0.55709 <UV> { 0.40312 0.15625 } }
+    <Vertex> 75 { -0.84053 -0.84084 0.54709 <UV> { 0.40312 0.19382 } }
+    <Vertex> 76 { -0 -0.51055 0.28038 <UV> { 0.5 0.15625 } }
+    <Vertex> 77 { -0 -0.77015 0.28329 <UV> { 0.5 0.19382 } }
+    <Vertex> 78 { 0.88168 -0.5847 0.55709 <UV> { 0.40312 0.15625 } }
+    <Vertex> 79 { 0.84053 -0.84084 0.54709 <UV> { 0.40312 0.19382 } }
+    <Vertex> 80 { 1.42658 -0.77881 1.28153 <UV> { 0.30625 0.15625 } }
+    <Vertex> 81 { 1.36001 -1.02589 1.23772 <UV> { 0.30625 0.19382 } }
+    <Vertex> 82 { 1.42658 -1.01875 2.177 <UV> { 0.20937 0.15625 } }
+    <Vertex> 83 { 1.36001 -1.25463 2.0914 <UV> { 0.20937 0.19382 } }
+    <Vertex> 84 { 0.88168 -1.21287 2.90144 <UV> { 0.1125 0.15625 } }
+    <Vertex> 85 { 0.84053 -1.43969 2.78203 <UV> { 0.1125 0.19382 } }
+    <Vertex> 86 { -0.70534 -1.23698 2.64371 <UV> { 0.1125 0.23438 } }
+    <Vertex> 87 { 0 -1.2963 2.86508 <UV> { 0.01562 0.23438 } }
+    <Vertex> 88 { -1.14127 -1.08169 2.06416 <UV> { 0.20937 0.23438 } }
+    <Vertex> 89 { -1.14127 -0.88974 1.34779 <UV> { 0.30625 0.23438 } }
+    <Vertex> 90 { -0.70534 -0.73445 0.76823 <UV> { 0.40312 0.23438 } }
+    <Vertex> 91 { -0 -0.67513 0.54686 <UV> { 0.5 0.23438 } }
+    <Vertex> 92 { 0.70534 -0.73445 0.76823 <UV> { 0.40312 0.23438 } }
+    <Vertex> 93 { 1.14127 -0.88974 1.34779 <UV> { 0.30625 0.23438 } }
+    <Vertex> 94 { 1.14127 -1.08169 2.06416 <UV> { 0.20937 0.23438 } }
+    <Vertex> 95 { 0.70534 -1.23698 2.64371 <UV> { 0.1125 0.23438 } }
+    <Vertex> 96 { 0 0.16572 3.04977 <UV> { 0.01562 0.26562 } }
+    <Vertex> 97 { -0.58779 0.21515 2.8653 <UV> { 0.1125 0.26562 } }
+    <Vertex> 98 { -0.88168 -0.21796 3.16802 <UV> { 0.1125 0.33498 } }
+    <Vertex> 99 { 0 -0.29211 3.44474 <UV> { 0.01562 0.33498 } }
+    <Vertex> 100 { -0.95106 0.34456 2.38233 <UV> { 0.20937 0.26562 } }
+    <Vertex> 101 { -1.42658 -0.02385 2.44358 <UV> { 0.20937 0.33498 } }
+    <Vertex> 102 { -0.95106 0.50452 1.78536 <UV> { 0.30625 0.26562 } }
+    <Vertex> 103 { -1.42658 0.21609 1.54812 <UV> { 0.30625 0.33498 } }
+    <Vertex> 104 { -0.58779 0.63393 1.3024 <UV> { 0.40312 0.26562 } }
+    <Vertex> 105 { -0.88168 0.4102 0.82367 <UV> { 0.40312 0.33498 } }
+    <Vertex> 106 { -0 0.68336 1.11792 <UV> { 0.5 0.26562 } }
+    <Vertex> 107 { -0 0.48435 0.54696 <UV> { 0.5 0.33498 } }
+    <Vertex> 108 { 0.58779 0.63393 1.3024 <UV> { 0.40312 0.26562 } }
+    <Vertex> 109 { 0.88168 0.4102 0.82367 <UV> { 0.40312 0.33498 } }
+    <Vertex> 110 { 0.95106 0.50452 1.78536 <UV> { 0.30625 0.26562 } }
+    <Vertex> 111 { 1.42658 0.21609 1.54812 <UV> { 0.30625 0.33498 } }
+    <Vertex> 112 { 0.95106 0.34456 2.38233 <UV> { 0.20937 0.26562 } }
+    <Vertex> 113 { 1.42658 -0.02385 2.44358 <UV> { 0.20937 0.33498 } }
+    <Vertex> 114 { 0.58779 0.21515 2.8653 <UV> { 0.1125 0.26562 } }
+    <Vertex> 115 { 0.88168 -0.21796 3.16802 <UV> { 0.1125 0.33498 } }
+    <Vertex> 116 { -0.88168 -1.21287 2.90144 <UV> { 0.1125 0.45312 } }
+    <Vertex> 117 { 0 -1.28701 3.17815 <UV> { 0.01562 0.45312 } }
+    <Vertex> 118 { -1.42658 -1.01875 2.177 <UV> { 0.20937 0.45312 } }
+    <Vertex> 119 { -1.42658 -0.77881 1.28153 <UV> { 0.30625 0.45312 } }
+    <Vertex> 120 { -0.88168 -0.5847 0.55709 <UV> { 0.40312 0.45312 } }
+    <Vertex> 121 { -0 -0.51055 0.28038 <UV> { 0.5 0.45312 } }
+    <Vertex> 122 { 0.88168 -0.5847 0.55709 <UV> { 0.40312 0.45312 } }
+    <Vertex> 123 { 1.42658 -0.77881 1.28153 <UV> { 0.30625 0.45312 } }
+    <Vertex> 124 { 1.42658 -1.01875 2.177 <UV> { 0.20937 0.45312 } }
+    <Vertex> 125 { 0.88168 -1.21287 2.90144 <UV> { 0.1125 0.45312 } }
+    <Vertex> 126 { 0.70534 -1.23698 2.64371 <UV> { 0.40476 0.94444 } }
+    <Vertex> 127 { 0 -1.2963 2.86508 <UV> { 0.25781 0.99219 } }
+    <Vertex> 128 { -0.70534 -1.23698 2.64371 <UV> { 0.11087 0.94444 } }
+    <Vertex> 129 { -1.14127 -1.08169 2.06416 <UV> { 0.02005 0.81944 } }
+    <Vertex> 130 { -1.14127 -0.88974 1.34779 <UV> { 0.02005 0.66493 } }
+    <Vertex> 131 { -0.70534 -0.73445 0.76823 <UV> { 0.11087 0.53993 } }
+    <Vertex> 132 { -0 -0.67513 0.54686 <UV> { 0.25781 0.49219 } }
+    <Vertex> 133 { 0.70534 -0.73445 0.76823 <UV> { 0.40476 0.53993 } }
+    <Vertex> 134 { 1.14127 -0.88974 1.34779 <UV> { 0.49558 0.66493 } }
+    <Vertex> 135 { 1.14127 -1.08169 2.06416 <UV> { 0.49558 0.81944 } }
+    <Vertex> 136 { 0.72718 -0.22817 0.69471 <UV> { 0.54688 0.01562 } }
+    <Vertex> 137 { 0.58976 -0.09266 0.64282 <UV> { 0.5875 0.01562 } }
+    <Vertex> 138 { 0.61535 -0.04993 0.25653 <UV> { 0.5875 0.09946 } }
+    <Vertex> 139 { 0.90634 -0.33691 0.36642 <UV> { 0.54688 0.09946 } }
+    <Vertex> 140 { 0.64225 0.08251 0.72345 <UV> { 0.62813 0.01562 } }
+    <Vertex> 141 { 0.72649 0.32101 0.42727 <UV> { 0.62813 0.09946 } }
+    <Vertex> 142 { 0.8121 0.05526 0.82517 <UV> { 0.66875 0.01562 } }
+    <Vertex> 143 { 1.08618 0.26329 0.64268 <UV> { 0.66875 0.09946 } }
+    <Vertex> 144 { 0.86459 -0.13676 0.80741 <UV> { 0.70938 0.01562 } }
+    <Vertex> 145 { 1.19733 -0.14332 0.60507 <UV> { 0.70938 0.09946 } }
+    <Vertex> 146 { 0.72718 -0.22817 0.69471 <UV> { 0.75 0.01562 } }
+    <Vertex> 147 { 0.90634 -0.33691 0.36642 <UV> { 0.75 0.09946 } }
+    <Vertex> 148 { 1.07496 0.08122 0.19689 <UV> { 0.56719 0.20312 } }
+    <Vertex> 149 { 1.07496 0.08122 0.19689 <UV> { 0.60781 0.20312 } }
+    <Vertex> 150 { 1.07496 0.08122 0.19689 <UV> { 0.64844 0.20312 } }
+    <Vertex> 151 { 1.07496 0.08122 0.19689 <UV> { 0.68906 0.20312 } }
+    <Vertex> 152 { 1.07496 0.08122 0.19689 <UV> { 0.72969 0.20312 } }
+    <Vertex> 153 { -0.90634 -0.33691 0.36642 <UV> { 0.54688 0.09946 } }
+    <Vertex> 154 { -0.61535 -0.04993 0.25653 <UV> { 0.5875 0.09946 } }
+    <Vertex> 155 { -0.58976 -0.09266 0.64282 <UV> { 0.5875 0.01562 } }
+    <Vertex> 156 { -0.72718 -0.22817 0.69471 <UV> { 0.54688 0.01562 } }
+    <Vertex> 157 { -0.72649 0.32101 0.42727 <UV> { 0.62813 0.09946 } }
+    <Vertex> 158 { -0.64225 0.08251 0.72345 <UV> { 0.62813 0.01562 } }
+    <Vertex> 159 { -1.08618 0.26329 0.64268 <UV> { 0.66875 0.09946 } }
+    <Vertex> 160 { -0.8121 0.05526 0.82517 <UV> { 0.66875 0.01562 } }
+    <Vertex> 161 { -1.19733 -0.14332 0.60507 <UV> { 0.70938 0.09946 } }
+    <Vertex> 162 { -0.86459 -0.13676 0.80741 <UV> { 0.70938 0.01562 } }
+    <Vertex> 163 { -0.90634 -0.33691 0.36642 <UV> { 0.75 0.09946 } }
+    <Vertex> 164 { -0.72718 -0.22817 0.69471 <UV> { 0.75 0.01562 } }
+    <Vertex> 165 { -1.07496 0.08122 0.19689 <UV> { 0.56719 0.20312 } }
+    <Vertex> 166 { -1.07496 0.08122 0.19689 <UV> { 0.60781 0.20312 } }
+    <Vertex> 167 { -1.07496 0.08122 0.19689 <UV> { 0.64844 0.20312 } }
+    <Vertex> 168 { -1.07496 0.08122 0.19689 <UV> { 0.68906 0.20312 } }
+    <Vertex> 169 { -1.07496 0.08122 0.19689 <UV> { 0.72969 0.20312 } }
+    <Vertex> 170 { -0.32 -1.06375 4.46995 <UV> { 0.78125 0.23438 } }
+    <Vertex> 171 { -0.32 -1.2635 4.22329 <UV> { 0.82187 0.23438 } }
+    <Vertex> 172 { 0.32 -1.2635 4.22329 <UV> { 0.82187 0.34375 } }
+    <Vertex> 173 { 0.32 -1.06375 4.46995 <UV> { 0.78125 0.34375 } }
+    <Vertex> 174 { -0.32 -1.09062 3.95709 <UV> { 0.8625 0.23438 } }
+    <Vertex> 175 { 0.32 -1.09062 3.95709 <UV> { 0.8625 0.34375 } }
+    <Vertex> 176 { -0.32 -0.78404 4.03924 <UV> { 0.90312 0.23438 } }
+    <Vertex> 177 { 0.32 -0.78404 4.03924 <UV> { 0.90312 0.34375 } }
+    <Vertex> 178 { -0.32 -0.76742 4.35621 <UV> { 0.94375 0.23438 } }
+    <Vertex> 179 { 0.32 -0.76742 4.35621 <UV> { 0.94375 0.34375 } }
+    <Vertex> 180 { -0.32 -1.06375 4.46995 <UV> { 0.98438 0.23438 } }
+    <Vertex> 181 { 0.32 -1.06375 4.46995 <UV> { 0.98438 0.34375 } }
+    <Vertex> 182 { -0.32 -1.06375 4.46995 <UV> { 0.88281 0.32812 } }
+    <Vertex> 183 { -0.32 -0.76742 4.35621 <UV> { 0.84566 0.30113 } }
+    <Vertex> 184 { -0.32 -0.78404 4.03924 <UV> { 0.85985 0.25746 } }
+    <Vertex> 185 { -0.32 -1.09062 3.95709 <UV> { 0.90577 0.25746 } }
+    <Vertex> 186 { -0.32 -1.2635 4.22329 <UV> { 0.91996 0.30113 } }
+    <Vertex> 187 { 0.32 -0.76742 4.35621 <UV> { 0.91996 0.30113 } }
+    <Vertex> 188 { 0.32 -1.06375 4.46995 <UV> { 0.88281 0.32812 } }
+    <Vertex> 189 { 0.32 -1.2635 4.22329 <UV> { 0.84566 0.30113 } }
+    <Vertex> 190 { 0.32 -1.09062 3.95709 <UV> { 0.85985 0.25746 } }
+    <Vertex> 191 { 0.32 -0.78404 4.03924 <UV> { 0.90577 0.25746 } }
+    <Vertex> 192 { 0 -0.83164 3.21735 <UV> { 0.71875 0.21875 } }
+    <Vertex> 193 { 0.0866 -0.68675 3.25617 <UV> { 0.73438 0.21875 } }
+    <Vertex> 194 { 0.0866 -0.93263 4.1738 <UV> { 0.73438 0.35938 } }
+    <Vertex> 195 { 0 -1.07752 4.13498 <UV> { 0.71875 0.35938 } }
+    <Vertex> 196 { -0.0866 -0.68675 3.25617 <UV> { 0.75 0.21875 } }
+    <Vertex> 197 { -0.0866 -0.93263 4.1738 <UV> { 0.75 0.35938 } }
+    <Vertex> 198 { 0 -0.83164 3.21735 <UV> { 0.76562 0.21875 } }
+    <Vertex> 199 { 0 -1.07752 4.13498 <UV> { 0.76562 0.35938 } }
+    <Vertex> 200 { 0.01461 0.92632 2.22028 <UV> { 0.875 0.0705 } }
+    <Vertex> 201 { 0.22539 0.84449 2.52568 <UV> { 0.875 0.14825 } }
+    <Vertex> 202 { 0.86885 0.88397 2.37834 <UV> { 0.95573 0.19531 } }
+    <Vertex> 203 { 0.92986 0.96293 2.08365 <UV> { 0.98438 0.1503 } }
+    <Vertex> 204 { 0.70798 1.04907 1.76217 <UV> { 0.98438 0.06845 } }
+    <Vertex> 205 { 0.4029 1.06487 1.70323 <UV> { 0.95573 0.02344 } }
+    <Vertex> 206 { -0.62885 0.88684 2.36762 <UV> { 0.79427 0.02344 } }
+    <Vertex> 207 { -0.68986 0.80788 2.66231 <UV> { 0.76562 0.06845 } }
+    <Vertex> 208 { -0.46798 0.72174 2.98379 <UV> { 0.76562 0.1503 } }
+    <Vertex> 209 { -0.1629 0.70595 3.04273 <UV> { 0.79427 0.19531 } }
+    <Vertex> 210 { -0.194 0.38148 1.91389 <UV> { 0.71875 0.21875 } }
+    <Vertex> 211 { -0.04459 0.41471 1.81204 <UV> { 0.74219 0.21875 } }
+    <Vertex> 212 { 0.26125 0.86571 2.40784 <UV> { 0.74219 0.35938 } }
+    <Vertex> 213 { 0.11481 0.83687 2.51547 <UV> { 0.71875 0.35938 } }
+    <Vertex> 214 { -0.126 0.56354 1.74117 <UV> { 0.76562 0.21875 } }
+    <Vertex> 215 { 0.11481 0.91865 2.21028 <UV> { 0.76562 0.35938 } }
+    <Vertex> 216 { -0.27541 0.53031 1.84302 <UV> { 0.74219 0.21875 } }
+    <Vertex> 217 { -0.03162 0.88981 2.31792 <UV> { 0.74219 0.35938 } }
+    <Vertex> 218 { 0.85229 -0.83534 2.96072 <UV> { 0.71875 0.21875 } }
+    <Vertex> 219 { 0.9714 -0.56664 2.94313 <UV> { 0.73438 0.21875 } }
+    <Vertex> 220 { 1.14773 -0.62945 3.17756 <UV> { 0.73438 0.35938 } }
+    <Vertex> 221 { 1.02862 -0.89816 3.19515 <UV> { 0.71875 0.35938 } }
+    <Vertex> 222 { 0.73318 -0.61143 3.11031 <UV> { 0.75 0.21875 } }
+    <Vertex> 223 { 0.90952 -0.67425 3.34474 <UV> { 0.75 0.35938 } }
+    <Vertex> 224 { 0.85229 -0.83534 2.96072 <UV> { 0.76562 0.21875 } }
+    <Vertex> 225 { 1.02862 -0.89816 3.19515 <UV> { 0.76562 0.35938 } }
+    <Vertex> 226 { -1.02862 -0.89816 3.19515 <UV> { 0.71875 0.35938 } }
+    <Vertex> 227 { -1.14773 -0.62945 3.17756 <UV> { 0.73438 0.35938 } }
+    <Vertex> 228 { -0.9714 -0.56664 2.94313 <UV> { 0.73438 0.21875 } }
+    <Vertex> 229 { -0.85229 -0.83534 2.96072 <UV> { 0.71875 0.21875 } }
+    <Vertex> 230 { -0.90952 -0.67425 3.34474 <UV> { 0.75 0.35938 } }
+    <Vertex> 231 { -0.73318 -0.61143 3.11031 <UV> { 0.75 0.21875 } }
+    <Vertex> 232 { -1.02862 -0.89816 3.19515 <UV> { 0.76562 0.35938 } }
+    <Vertex> 233 { -0.85229 -0.83534 2.96072 <UV> { 0.76562 0.21875 } }
+  }
+  <Polygon> { <TRef> { tex } <VertexRef> { 0 1 2 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 2 3 4 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 4 5 6 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 6 7 0 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 0 2 4 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 4 6 0 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 8 9 10 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 10 11 12 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 12 13 14 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 14 15 8 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 8 10 12 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 12 14 8 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 16 17 18 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 16 18 19 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 17 20 21 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 17 21 18 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 20 22 23 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 20 23 21 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 22 24 25 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 22 25 23 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 24 26 27 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 24 27 25 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 26 28 29 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 26 29 27 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 28 30 31 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 28 31 29 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 30 16 19 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 30 19 31 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 19 18 32 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 18 21 33 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 21 23 34 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 23 25 35 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 25 27 35 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 27 29 34 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 29 31 33 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 31 19 32 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 36 37 38 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 36 38 39 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 37 40 41 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 37 41 38 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 40 42 43 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 40 43 41 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 42 44 45 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 42 45 43 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 44 46 47 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 44 47 45 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 46 48 49 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 46 49 47 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 48 50 51 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 48 51 49 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 50 36 39 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 50 39 51 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 52 37 36 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 53 40 37 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 54 42 40 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 55 44 42 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 55 46 44 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 54 48 46 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 53 50 48 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 52 36 50 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 56 57 58 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 58 59 60 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 60 61 62 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 62 63 64 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 64 65 56 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 56 58 60 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 60 62 64 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 60 64 56 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 66 67 68 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 66 68 69 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 67 70 71 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 67 71 68 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 70 72 73 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 70 73 71 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 72 74 75 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 72 75 73 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 74 76 77 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 74 77 75 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 76 78 79 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 76 79 77 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 78 80 81 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 78 81 79 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 80 82 83 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 80 83 81 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 82 84 85 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 82 85 83 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 84 66 69 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 84 69 85 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 69 68 86 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 69 86 87 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 68 71 88 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 68 88 86 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 71 73 89 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 71 89 88 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 73 75 90 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 73 90 89 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 75 77 91 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 75 91 90 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 77 79 92 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 77 92 91 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 79 81 93 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 79 93 92 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 81 83 94 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 81 94 93 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 83 85 95 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 83 95 94 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 85 69 87 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 85 87 95 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 96 97 98 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 96 98 99 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 97 100 101 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 97 101 98 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 100 102 103 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 100 103 101 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 102 104 105 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 102 105 103 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 104 106 107 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 104 107 105 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 106 108 109 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 106 109 107 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 108 110 111 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 108 111 109 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 110 112 113 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 110 113 111 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 112 114 115 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 112 115 113 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 114 96 99 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 114 99 115 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 99 98 116 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 99 116 117 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 98 101 118 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 98 118 116 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 101 103 119 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 101 119 118 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 103 105 120 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 103 120 119 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 105 107 121 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 105 121 120 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 107 109 122 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 107 122 121 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 109 111 123 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 109 123 122 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 111 113 124 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 111 124 123 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 113 115 125 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 113 125 124 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 115 99 117 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 115 117 125 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 126 127 128 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 128 129 130 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 130 131 132 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 132 133 134 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 134 135 126 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 126 128 130 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 130 132 134 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 130 134 126 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 136 137 138 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 136 138 139 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 137 140 141 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 137 141 138 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 140 142 143 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 140 143 141 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 142 144 145 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 142 145 143 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 144 146 147 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 144 147 145 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 139 138 148 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 138 141 149 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 141 143 150 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 143 145 151 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 145 147 152 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 153 154 155 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 153 155 156 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 154 157 158 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 154 158 155 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 157 159 160 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 157 160 158 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 159 161 162 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 159 162 160 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 161 163 164 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 161 164 162 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 165 154 153 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 166 157 154 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 167 159 157 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 168 161 159 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 169 163 161 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 170 171 172 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 170 172 173 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 171 174 175 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 171 175 172 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 174 176 177 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 174 177 175 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 176 178 179 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 176 179 177 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 178 180 181 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 178 181 179 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 182 183 184 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 184 185 186 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 184 186 182 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 187 188 189 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 189 190 191 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 189 191 187 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 192 193 194 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 192 194 195 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 193 196 197 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 193 197 194 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 196 198 199 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 196 199 197 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 200 201 202 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 202 203 204 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 204 205 200 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 202 204 200 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 201 200 206 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 206 207 208 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 208 209 201 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 206 208 201 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 201 200 205 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 205 204 203 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 203 202 201 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 205 203 201 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 200 201 209 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 209 208 207 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 207 206 200 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 209 207 200 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 210 211 212 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 210 212 213 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 211 214 215 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 211 215 212 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 214 216 217 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 214 217 215 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 216 210 213 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 216 213 217 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 218 219 220 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 218 220 221 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 219 222 223 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 219 223 220 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 222 224 225 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 222 225 223 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 226 227 228 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 226 228 229 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 227 230 231 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 227 231 228 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 230 232 233 <Ref> { v } } }
+  <Polygon> { <TRef> { tex } <VertexRef> { 230 233 231 <Ref> { v } } }
+}

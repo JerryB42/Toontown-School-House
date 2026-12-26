@@ -4428,5 +4428,17 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
         self.b_setShoes(shoes, shoesTex, 0)
         self.d_setSystemMessage(0, "Body accessories changed successfully!")
 
+    def d_setMuzzle(self, muzzle):
+        self.sendUpdate('setMuzzle', [muzzle])
+
+    def d_setEyes(self, eyes):
+        self.sendUpdate('setEyes', [eyes])
+
+    def d_setNametagType(self, nametagType):
+        self.sendUpdate('setNametagType', [nametagType])
+
+    def d_setAnimPlayRate(self, rate):
+        self.sendUpdate('setAnimPlayRate', [rate])
+
     def d_doTeleport(self, hood):
         self.sendUpdateToAvatarId(self.doId, 'doTeleport', [hood])

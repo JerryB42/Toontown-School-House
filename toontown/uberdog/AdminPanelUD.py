@@ -1,4 +1,4 @@
-"""UberDOG's side of the admin panel: accounts, their toons, ranks and bans."""
+"""UberDOG's side of the admin panel: accounts, their toons, names, ranks and bans."""
 import re
 
 from direct.directnotify import DirectNotifyGlobal
@@ -19,12 +19,15 @@ class AdminPanelUD(DirectObject):
         self.creating = set()
         # Sent by the in-game SetAccessLevel command.
         air.netMessenger.accept('setAccountRank', self, self.setAccountRank)
+        # Sent by the district once a toon who is online has their new name.
+        air.netMessenger.accept('nameUsed', self, self.nameUsed)
         self.link = AdminLink('uberdog', {
             'accounts': self.accounts,
             'createAccount': self.createAccount,
             'setRank': self.setRank,
             'ban': self.ban,
             'kick': self.kick,
+            'judgeName': self.judgeName,
         })
 
     @property
@@ -62,6 +65,9 @@ class AdminPanelUD(DirectObject):
                     account['toons'].append({
                         'toonId': toonId, 'slot': slot,
                         'name': fields.get('setName', ('?',))[0],
+                        # The name they typed, while it waits for someone to look at it.
+                        'wish': fields.get('WishName', ('',))[0]
+                        if fields.get('WishNameState', ('',))[0] == 'PENDING' else '',
                         'hp': fields.get('setHp', (0,))[0],
                         'maxHp': fields.get('setMaxHp', (0,))[0],
                         'beans': fields.get('setMoney', (0,))[0],
@@ -160,3 +166,29 @@ class AdminPanelUD(DirectObject):
     def kick(self, reply, accountId, reason=''):
         self.manager.killAccount(accountId, reason, OTPGlobals.BootedKickedForMaintenance)
         reply(True)
+
+    # ---- names
+
+    def updateName(self, toonId, old, new):
+        toonClass = self.air.dclassesByName[self.manager.avatarDclass]
+        self.air.dbInterface.updateObject(self.air.dbId, toonId, toonClass, new, old)
+
+    def judgeName(self, reply, toonId, name, approve):
+        """Approve or turn down a typed name. The player is told right away, or when they next pick a toon."""
+
+        def answer(fields):
+            if not fields or fields['WishNameState'] != ('PENDING',) or fields['WishName'] != (name,):
+                reply(AdminError('That name is not waiting any more.'))
+                return
+            self.updateName(toonId, {'WishNameState': ('PENDING',)},
+                            {'WishNameState': ('APPROVED' if approve else 'REJECTED',)})
+            self.air.writeServerEvent('avatar-name-judged', toonId, name, 'approved' if approve else 'rejected')
+            self.air.netMessenger.send('nameJudged', [toonId, name, approve])
+            reply('"%s" is approved.' % name if approve else 'Turned down "%s".' % name)
+
+        self.query(toonId, self.manager.avatarDclass, answer)
+
+    def nameUsed(self, toonId, name):
+        """The toon has the name already, so there is nothing left to tell them when they pick a toon."""
+        self.updateName(toonId, {'WishNameState': ('APPROVED',), 'WishName': (name,)},
+                        {'WishNameState': ('LOCKED',), 'WishName': ('',)})

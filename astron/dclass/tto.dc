@@ -1157,6 +1157,10 @@ dclass DistributedToon : DistributedPlayer {
   setInstaKill(uint8) broadcast ownrecv ram;
   setRun() broadcast ownrecv ram;
   doTeleport(string hood);
+  setMuzzle(uint8) broadcast ownrecv ram;
+  setEyes(uint8) broadcast ownrecv ram;
+  setNametagType(uint8) broadcast ownrecv ram;
+  setAnimPlayRate(uint16/100) broadcast ownrecv ram;
   setMagicDNA(blob) ownsend airecv;
   setMagicHeadAccessories(uint32, uint32, uint32, uint32) ownsend airecv;
   setMagicBodyAccessories(uint32, uint32, uint32, uint32) ownsend airecv;

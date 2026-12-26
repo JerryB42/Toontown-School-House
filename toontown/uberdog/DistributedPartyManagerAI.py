@@ -86,11 +86,13 @@ class DistributedPartyManagerAI(DistributedObjectAI):
             [hostId, PartyGlobals.AddPartyErrorCode.DatabaseError, 0]
         )
 
-    def addPartyRequest(self, hostId, startTime, endTime, isPrivate, inviteTheme, activities, decorations, inviteeIds):
-        """Add a new party."""
+    def addPartyRequest(self, hostId, startTime, endTime, isPrivate, inviteTheme, activities, decorations, inviteeIds,
+                        senderId=None):
+        """Add a new party. A command on the server gives senderId; a player's own request does not."""
         self.notify.debug("addPartyRequest")
         validPartyRequest = True
-        senderId = self.air.getAvatarIdFromSender()
+        if senderId is None:
+            senderId = self.air.getAvatarIdFromSender()
         toonSender = simbase.air.doId2do.get(senderId)
         if not toonSender:
             # the toon is not on our district, let the party manager on that district handle it

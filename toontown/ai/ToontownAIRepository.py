@@ -31,6 +31,7 @@ from toontown.distributed.NonRepeatableRandomSourceAI import NonRepeatableRandom
 from toontown.distributed.ToontownDistrictAI import ToontownDistrictAI
 from toontown.distributed.ToontownDistrictStatsAI import ToontownDistrictStatsAI
 from toontown.distributed.ToontownInternalRepository import ToontownInternalRepository
+from toontown.effects.FireworkManagerAI import FireworkManagerAI
 from toontown.estate.EstateManagerAI import EstateManagerAI
 from toontown.fishing.FishManagerAI import FishManagerAI
 from toontown.hood import ZoneUtil
@@ -169,6 +170,9 @@ class ToontownAIRepository(ToontownInternalRepository):
 
         # Create our holiday manager...
         self.holidayManager = HolidayManagerAI(self)
+
+        # Create our firework manager...
+        self.fireworkManager = FireworkManagerAI(self)
 
         # Create our zone data store...
         self.zoneDataStore = AIZoneDataStore()

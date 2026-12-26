@@ -62,6 +62,12 @@ if (__debug__):
     import pdb
 
 class DistributedToon(DistributedPlayer.DistributedPlayer, Toon.Toon, DistributedSmoothNode.DistributedSmoothNode, DelayDeletable):
+    MUZZLES = ('Normal', 'Angry', 'Sad', 'Smile', 'Laugh', 'Surprise')
+    # Changed by the SetMuzzle, SetNametagType and SetPlayRate commands.
+    muzzle = 0
+    nametagType = 0
+    animPlayRate = 1
+
     notify = DirectNotifyGlobal.directNotify.newCategory('DistributedToon')
     partyNotify = DirectNotifyGlobal.directNotify.newCategory('DistributedToon_Party')
     chatGarbler = ToonChatGarbler.ToonChatGarbler()
@@ -2643,6 +2649,38 @@ class DistributedToon(DistributedPlayer.DistributedPlayer, Toon.Toon, Distribute
 
             if hasattr(base.localAvatar, 'inEstate') and base.localAvatar.inEstate:
                 base.cr.estateMgr.removeFriend(self.getDoId(), friendId)
+
+    def setMuzzle(self, muzzle):
+        if self.muzzle:
+            getattr(self, 'hide%sMuzzle' % self.MUZZLES[self.muzzle])()
+        self.muzzle = muzzle
+        if muzzle:
+            getattr(self, 'show%sMuzzle' % self.MUZZLES[muzzle])()
+
+    def setEyes(self, eyes):
+        self.stopBlink()
+        (self.normalEyes, self.sadEyes, self.angryEyes, self.normalEyes)[eyes]()
+        self.closeEyes()
+        if eyes != 3:
+            self.openEyes()
+            self.startBlink()
+
+    def setNametagType(self, nametagType):
+        self.nametagType = nametagType
+        self.considerUnderstandable()
+
+    def considerUnderstandable(self):
+        DistributedPlayer.DistributedPlayer.considerUnderstandable(self)
+        if self.nametagType:
+            self.nametag.setColorCode(self.nametagType)
+
+    def setAnimPlayRate(self, rate):
+        self.animPlayRate = rate
+        if self.playingAnim:
+            self.setPlayRate(self.playingRate or 1, self.playingAnim)
+
+    def setPlayRate(self, rate, animName, partName=None):
+        Toon.Toon.setPlayRate(self, rate * self.animPlayRate, animName, partName)
 
     def doTeleport(self, hood):
         if hood == 'GUI':

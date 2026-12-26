@@ -25,7 +25,7 @@ HOLE = '#fd01fe'  # Windows leaves out everything in this color, so the desktop 
 GAME, TYPEWRITER = 'Impress BT', 'VTPortableRemington'  # The game's own fonts.
 BROWN, SOFT, HINT, FIELD = '#4a2608', '#7a5524', '#8f744a', '#fffaf0'
 GOLD, PALE, WHITE, INKY, RED = '#ffe98a', '#cfd4ff', '#ffffff', '#0a0f33', '#b3231a'
-LABELS = {'btn': (BROWN, None), 'btn-go': (WHITE, '#123d10'), 'btn-bad': (WHITE, '#5c0d08'),
+LABELS = {'btn': (BROWN, None), 'pick': (BROWN, None), 'btn-go': (WHITE, '#123d10'), 'btn-bad': (WHITE, '#5c0d08'),
           'btn-blue': (WHITE, INKY)}
 
 user, gdi = ctypes.WinDLL('user32'), ctypes.WinDLL('gdi32')
@@ -401,7 +401,16 @@ class Window(tk.Tk):
         entry.bind('<FocusIn>', focus)
         entry.bind('<FocusOut>', leave)
         entry.bind('<Return>', lambda event: self.commands.get('entry ' + name) and self.commands['entry ' + name]())
+        entry.bind('<KeyRelease>', lambda event: self.typed(name, event.keysym))
+        for key, step in (('<Up>', -1), ('<Down>', 1)):
+            entry.bind(key, lambda event, step=step: self.arrow(name, step))
         self.entries[name] = entry
+
+    def typed(self, name, key):
+        """Runs after every key in a box, for windows that show something while typing."""
+
+    def arrow(self, name, step):
+        """The up (-1) or down (1) arrow was pressed in a box."""
 
     def value(self, name):
         entry = self.entries.get(name)

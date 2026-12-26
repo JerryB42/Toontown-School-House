@@ -1,0 +1,141 @@
+<CoordinateSystem> { Z-Up }
+
+<Texture> lashes {
+  "maps/owl_lashes.png"
+  <Scalar> wrapu { clamp }
+  <Scalar> wrapv { clamp }
+  <Scalar> minfilter { linear }
+  <Scalar> magfilter { linear }
+  <Scalar> alpha { dual }
+}
+<Group> lashes {
+  <Dart> { structured }
+  <Group> closed-short {
+    <VertexPool> closed-short.v {
+      <Vertex> 0 { -0.23 0.53403 0.288 <UV> { 0 0.02 } }
+      <Vertex> 1 { -0.3 0.52811 0.27 <UV> { 0.33333 0.02 } }
+      <Vertex> 2 { -0.372 0.61311 0.14 <UV> { 0.33333 0.98 } }
+      <Vertex> 3 { -0.27 0.61903 0.175 <UV> { 0 0.98 } }
+      <Vertex> 4 { -0.36 0.5244 0.242 <UV> { 0.66667 0.02 } }
+      <Vertex> 5 { -0.468 0.6094 0.128 <UV> { 0.66667 0.98 } }
+      <Vertex> 6 { -0.402 0.50584 0.215 <UV> { 1 0.02 } }
+      <Vertex> 7 { -0.535 0.59084 0.14 <UV> { 1 0.98 } }
+      <Vertex> 8 { 0.27 0.61903 0.175 <UV> { 0 0.98 } }
+      <Vertex> 9 { 0.372 0.61311 0.14 <UV> { 0.33333 0.98 } }
+      <Vertex> 10 { 0.3 0.52811 0.27 <UV> { 0.33333 0.02 } }
+      <Vertex> 11 { 0.23 0.53403 0.288 <UV> { 0 0.02 } }
+      <Vertex> 12 { 0.468 0.6094 0.128 <UV> { 0.66667 0.98 } }
+      <Vertex> 13 { 0.36 0.5244 0.242 <UV> { 0.66667 0.02 } }
+      <Vertex> 14 { 0.535 0.59084 0.14 <UV> { 1 0.98 } }
+      <Vertex> 15 { 0.402 0.50584 0.215 <UV> { 1 0.02 } }
+    }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 0 1 3 <Ref> { closed-short.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 1 2 3 <Ref> { closed-short.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 1 4 2 <Ref> { closed-short.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 4 5 2 <Ref> { closed-short.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 4 6 5 <Ref> { closed-short.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 6 7 5 <Ref> { closed-short.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 8 9 10 <Ref> { closed-short.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 8 10 11 <Ref> { closed-short.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 9 12 13 <Ref> { closed-short.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 9 13 10 <Ref> { closed-short.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 12 14 15 <Ref> { closed-short.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 12 15 13 <Ref> { closed-short.v } } }
+  }
+  <Group> open-short {
+    <VertexPool> open-short.v {
+      <Vertex> 0 { -0.275 0.50727 0.486 <UV> { 0 0.02 } }
+      <Vertex> 1 { -0.35 0.49993 0.458 <UV> { 0.33333 0.02 } }
+      <Vertex> 2 { -0.455 0.58493 0.575 <UV> { 0.33333 0.98 } }
+      <Vertex> 3 { -0.335 0.59227 0.606 <UV> { 0 0.98 } }
+      <Vertex> 4 { -0.408 0.47726 0.392 <UV> { 0.66667 0.02 } }
+      <Vertex> 5 { -0.55 0.56226 0.48 <UV> { 0.66667 0.98 } }
+      <Vertex> 6 { -0.44 0.47329 0.3 <UV> { 1 0.02 } }
+      <Vertex> 7 { -0.585 0.55829 0.352 <UV> { 1 0.98 } }
+      <Vertex> 8 { 0.335 0.59227 0.606 <UV> { 0 0.98 } }
+      <Vertex> 9 { 0.455 0.58493 0.575 <UV> { 0.33333 0.98 } }
+      <Vertex> 10 { 0.35 0.49993 0.458 <UV> { 0.33333 0.02 } }
+      <Vertex> 11 { 0.275 0.50727 0.486 <UV> { 0 0.02 } }
+      <Vertex> 12 { 0.55 0.56226 0.48 <UV> { 0.66667 0.98 } }
+      <Vertex> 13 { 0.408 0.47726 0.392 <UV> { 0.66667 0.02 } }
+      <Vertex> 14 { 0.585 0.55829 0.352 <UV> { 1 0.98 } }
+      <Vertex> 15 { 0.44 0.47329 0.3 <UV> { 1 0.02 } }
+    }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 0 1 3 <Ref> { open-short.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 1 2 3 <Ref> { open-short.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 1 4 2 <Ref> { open-short.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 4 5 2 <Ref> { open-short.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 4 6 5 <Ref> { open-short.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 6 7 5 <Ref> { open-short.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 8 9 10 <Ref> { open-short.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 8 10 11 <Ref> { open-short.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 9 12 13 <Ref> { open-short.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 9 13 10 <Ref> { open-short.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 12 14 15 <Ref> { open-short.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 12 15 13 <Ref> { open-short.v } } }
+  }
+  <Group> closed-long {
+    <VertexPool> closed-long.v {
+      <Vertex> 0 { -0.23 0.53581 0.288 <UV> { 0 0.02 } }
+      <Vertex> 1 { -0.3 0.52944 0.27 <UV> { 0.33333 0.02 } }
+      <Vertex> 2 { -0.372 0.61444 0.14 <UV> { 0.33333 0.98 } }
+      <Vertex> 3 { -0.27 0.62081 0.175 <UV> { 0 0.98 } }
+      <Vertex> 4 { -0.36 0.52499 0.242 <UV> { 0.66667 0.02 } }
+      <Vertex> 5 { -0.468 0.60999 0.128 <UV> { 0.66667 0.98 } }
+      <Vertex> 6 { -0.402 0.50584 0.215 <UV> { 1 0.02 } }
+      <Vertex> 7 { -0.535 0.59084 0.14 <UV> { 1 0.98 } }
+      <Vertex> 8 { 0.27 0.62081 0.175 <UV> { 0 0.98 } }
+      <Vertex> 9 { 0.372 0.61444 0.14 <UV> { 0.33333 0.98 } }
+      <Vertex> 10 { 0.3 0.52944 0.27 <UV> { 0.33333 0.02 } }
+      <Vertex> 11 { 0.23 0.53581 0.288 <UV> { 0 0.02 } }
+      <Vertex> 12 { 0.468 0.60999 0.128 <UV> { 0.66667 0.98 } }
+      <Vertex> 13 { 0.36 0.52499 0.242 <UV> { 0.66667 0.02 } }
+      <Vertex> 14 { 0.535 0.59084 0.14 <UV> { 1 0.98 } }
+      <Vertex> 15 { 0.402 0.50584 0.215 <UV> { 1 0.02 } }
+    }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 0 1 3 <Ref> { closed-long.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 1 2 3 <Ref> { closed-long.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 1 4 2 <Ref> { closed-long.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 4 5 2 <Ref> { closed-long.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 4 6 5 <Ref> { closed-long.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 6 7 5 <Ref> { closed-long.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 8 9 10 <Ref> { closed-long.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 8 10 11 <Ref> { closed-long.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 9 12 13 <Ref> { closed-long.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 9 13 10 <Ref> { closed-long.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 12 14 15 <Ref> { closed-long.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 12 15 13 <Ref> { closed-long.v } } }
+  }
+  <Group> open-long {
+    <VertexPool> open-long.v {
+      <Vertex> 0 { -0.275 0.51437 0.486 <UV> { 0 0.02 } }
+      <Vertex> 1 { -0.35 0.5082 0.458 <UV> { 0.33333 0.02 } }
+      <Vertex> 2 { -0.455 0.5932 0.575 <UV> { 0.33333 0.98 } }
+      <Vertex> 3 { -0.335 0.59937 0.606 <UV> { 0 0.98 } }
+      <Vertex> 4 { -0.408 0.48358 0.392 <UV> { 0.66667 0.02 } }
+      <Vertex> 5 { -0.55 0.56858 0.48 <UV> { 0.66667 0.98 } }
+      <Vertex> 6 { -0.44 0.47625 0.3 <UV> { 1 0.02 } }
+      <Vertex> 7 { -0.585 0.56125 0.352 <UV> { 1 0.98 } }
+      <Vertex> 8 { 0.335 0.59937 0.606 <UV> { 0 0.98 } }
+      <Vertex> 9 { 0.455 0.5932 0.575 <UV> { 0.33333 0.98 } }
+      <Vertex> 10 { 0.35 0.5082 0.458 <UV> { 0.33333 0.02 } }
+      <Vertex> 11 { 0.275 0.51437 0.486 <UV> { 0 0.02 } }
+      <Vertex> 12 { 0.55 0.56858 0.48 <UV> { 0.66667 0.98 } }
+      <Vertex> 13 { 0.408 0.48358 0.392 <UV> { 0.66667 0.02 } }
+      <Vertex> 14 { 0.585 0.56125 0.352 <UV> { 1 0.98 } }
+      <Vertex> 15 { 0.44 0.47625 0.3 <UV> { 1 0.02 } }
+    }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 0 1 3 <Ref> { open-long.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 1 2 3 <Ref> { open-long.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 1 4 2 <Ref> { open-long.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 4 5 2 <Ref> { open-long.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 4 6 5 <Ref> { open-long.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 6 7 5 <Ref> { open-long.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 8 9 10 <Ref> { open-long.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 8 10 11 <Ref> { open-long.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 9 12 13 <Ref> { open-long.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 9 13 10 <Ref> { open-long.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 12 14 15 <Ref> { open-long.v } } }
+    <Polygon> { <TRef> { lashes } <BFace> { 1 } <VertexRef> { 12 15 13 <Ref> { open-long.v } } }
+  }
+}

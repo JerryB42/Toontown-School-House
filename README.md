@@ -15,6 +15,9 @@ Double-click `Start Toontown.bat` in this folder. It installs anything that is m
 * **Server**: play, stop or restart the servers, back up toons and read the logs.
 * **Players**: see who is online and where, then heal, teleport, message or kick them, fill their gags or give them jellybeans.
 * **Accounts**: every account and its toons. Set ranks, ban, unban and make new accounts here.
+* **Commands**: every magic word with a short explanation and boxes to fill in, plus a command line. "Run on" picks the player.
+* **World**: Cog invasions, holidays, fireworks, Cog buildings and a message to everyone. Holidays you switch here follow your choice until the servers restart.
+* **Names**: approve or turn down the names players typed for their toons.
 
 Double-click `Play Toontown.bat` for the launcher. It makes accounts, remembers them, and opens a game for each one you choose, several at once if you like. If the servers are off, it opens the admin panel to start them.
 

@@ -141,6 +141,8 @@ class DistributedFlower(DistributedPlantBase.DistributedPlantBase, FlowerBase.Fl
         origGrowthLevel = self.growthLevel
         self.growthLevel = growthLevel
         if origGrowthLevel > -1:
+            # A running animation still holds on to the model that goes away here.
+            self.finishMovies()
             self.loadModel()
             self.makeMovieNode()
 

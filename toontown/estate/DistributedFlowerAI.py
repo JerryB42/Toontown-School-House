@@ -58,7 +58,7 @@ class DistributedFlowerAI(DistributedPlantBaseAI, FlowerBase):
         self.mgr.update()
 
     def removeItem(self, usingPickAll=0):
-        avId = self.air.getAvatarIdFromSender()
+        avId = self.ownerDoId if usingPickAll else self.air.getAvatarIdFromSender()
         if not avId:
             return
 

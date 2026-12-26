@@ -1,11 +1,13 @@
 from direct.directnotify import DirectNotifyGlobal
 from direct.distributed import DistributedObjectAI
 
+from otp.ai.AdminLink import AdminError
 from otp.avatar.DistributedPlayerAI import DistributedPlayerAI
 from otp.otpbase import OTPGlobals
 
 from starter import adminlog as AdminLog
 
+from toontown.spellbook import MagicWordRunner
 from toontown.spellbook.MagicWordConfig import *
 from toontown.spellbook.MagicWordIndex import *
 
@@ -124,40 +126,11 @@ class TTOffMagicWordManagerAI(DistributedObjectAI.DistributedObjectAI):
                 self.generateResponse(avId=avId, responseType = "LegitServer")
                 return
         
-        commandArgs = magicWordInfo['args']
-        maxArgs = len(commandArgs)
-        minArgs = 0
-        argList = args.split(None, maxArgs-1)
-        for argSet in commandArgs:
-            isRequired = argSet[ARGUMENT_REQUIRED]
-            if isRequired:
-                minArgs += 1
-
-        if len(argList) < minArgs:
-            self.generateResponse(avId=avId, responseType = "NotEnoughArgs", extraMessageData = "{} argument{}".format(minArgs, "s" if minArgs != 1 else ''))
+        try:
+            parsedArgList = MagicWordRunner.readArguments(magicWordInfo['args'], args)
+        except MagicWordRunner.WordError as error:
+            self.generateResponse(avId=avId, responseType=error.response, extraMessageData=error.detail)
             return
-        elif len(argList) > maxArgs:
-            self.generateResponse(avId=avId, responseType = "TooManyArgs", extraMessageData = "{} argument{}".format(maxArgs, "s" if maxArgs != 1 else ''))
-            return
-
-        parsedArgList = []
-        
-        if len(argList) < maxArgs:
-            for x in range(minArgs,maxArgs):
-                if commandArgs[x][ARGUMENT_REQUIRED] or len(argList) >= x+1:
-                    continue
-                argList.append(commandArgs[x][ARGUMENT_DEFAULT])
-
-        for x in range(len(argList)):
-            arg = argList[x]
-            argType = commandArgs[x][ARGUMENT_TYPE]
-            try:
-                parsedArg = argType(arg)
-            except:
-                self.generateResponse(avId=avId, responseType = "BadArgs")
-                return
-
-            parsedArgList.append(parsedArg)
 
         def log(result):
             names = ', '.join(self.air.doId2do[targetId].getName() for targetId in targetIds)
@@ -169,9 +142,10 @@ class TTOffMagicWordManagerAI(DistributedObjectAI.DistributedObjectAI):
             self.sendClientCommand(avId, magicWord, magicWordInfo['classname'], targetIds=targetIds, parsedArgList=parsedArgList, affectRange=affectRange,
                                          affectType=affectType, affectExtra=affectExtra, lastClickedAvId=lastClickedAvId)
         else:
-            command = getMagicWord(magicWordInfo['classname'])
-            command = command(self.air, None, avId, targetIds, parsedArgList)
-            returnValue = command.executeWord()
+            try:
+                returnValue = MagicWordRunner.runWord(self.air, magicWordInfo, parsedArgList, avId, targetIds)
+            except AdminError as error:
+                returnValue = str(error)
             log(returnValue or 'done')
             if returnValue:
                 self.generateResponse(avId=avId, responseType = "Success", returnValue=returnValue)
