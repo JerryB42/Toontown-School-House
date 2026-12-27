@@ -2,7 +2,7 @@
 AstronSupport makes OpenToontown's build of Panda3D talk to an Astron server.
 
 That build ships the Toontown modules this source needs (panda3d.toontown),
-but its networking uses the message numbers and field orders of Disney's OTP
+but its networking uses the message numbers and field orders of the original OTP
 server. This module switches them to Astron's, as in official Panda3D.
 
 It must run before anything imports direct.distributed, so the otp and

@@ -24,6 +24,7 @@ from direct.controls.ObserverWalker import ObserverWalker
 from direct.controls.PhysicsWalker import PhysicsWalker
 from direct.controls.SwimWalker import SwimWalker
 from direct.controls.TwoDWalker import TwoDWalker
+from .MouseCamera import MouseCamera
 
 class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.DistributedSmoothNode):
     notify = DirectNotifyGlobal.directNotify.newCategory('LocalAvatar')
@@ -50,6 +51,9 @@ class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.Dis
         self.cTrav.setRespectPrevTransform(1)
         self.avatarControlsEnabled = 0
         self.controlManager = ControlManager.ControlManager(True, passMessagesThrough)
+        self.stepTokens = [inputState.watch('slideLeft', 'step_left', 'step_left-up', inputSource='step'),
+                           inputState.watch('slideRight', 'step_right', 'step_right-up', inputSource='step')]
+        self.mouseCamera = MouseCamera(self)
         self.initializeCollisions()
         self.initializeSmartCamera()
         self.cameraPositions = []
@@ -147,6 +151,11 @@ class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.Dis
         self.shutdownSmartCamera()
         self.deleteCollisions()
         self.controlManager.delete()
+        for token in self.stepTokens:
+            token.release()
+
+        self.stepTokens = []
+        self.mouseCamera.destroy()
         self.physControls = None
         del self.controlManager
         self.positionExaminer.delete()
@@ -407,6 +416,7 @@ class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.Dis
         self.accept('shift-tab', self.nextCameraPos, [0])
         self.accept('page_up', self.pageUp)
         self.accept('page_down', self.pageDown)
+        self.mouseCamera.enable()
 
     def disableSmartCameraViews(self):
         self.ignore('tab')
@@ -414,6 +424,7 @@ class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.Dis
         self.ignore('page_up')
         self.ignore('page_down')
         self.ignore('page_down-up')
+        self.mouseCamera.disable()
 
     def enableAvatarControls(self):
         if self.avatarControlsEnabled:
@@ -421,6 +432,7 @@ class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.Dis
         self.avatarControlsEnabled = 1
         self.setupAnimationEvents()
         self.controlManager.enable()
+        base.controls.resumeWalking()
 
     def disableAvatarControls(self):
         if not self.avatarControlsEnabled:
@@ -428,6 +440,7 @@ class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.Dis
         self.avatarControlsEnabled = 0
         self.ignoreAnimationEvents()
         self.controlManager.disable()
+        self.mouseCamera.stopAutoRun()
         self.clearPageUpDown()
 
     def setWalkSpeedNormal(self):
@@ -472,6 +485,7 @@ class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.Dis
             return
         self.wakeUp()
         self.__cameraHasBeenMoved = 1
+        self.mouseCamera.reset()
         if forward:
             self.cameraIndex += 1
             if self.cameraIndex > len(self.cameraPositions) - 1:
@@ -625,17 +639,30 @@ class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.Dis
         self.__curLookAt = Point3(la)
 
     def getLookAtPoint(self):
-        return Point3(self.__curLookAt)
+        return self.mouseCamera.placeLook(Point3(self.__curLookAt))
 
     def setIdealCameraPos(self, pos):
+        self.mouseCamera.reset()
+        self.__setIdealCameraPos(pos)
+
+    def __setIdealCameraPos(self, pos):
         self.__idealCameraPos = Point3(pos)
         self.updateSmartCameraCollisionLineSegment()
+
+    def getBaseCameraView(self):
+        return self.__idealCameraPos, self.__baseLookAt
+
+    def getSteeredCameraPos(self):
+        return self.mouseCamera.placeEye(self.__idealCameraPos)
 
     def getIdealCameraPos(self):
         return Point3(self.__idealCameraPos)
 
     def setCameraPositionByIndex(self, index):
         self.notify.debug('switching to camera position %s' % index)
+        if index != self.__lastCameraIndex:
+            self.__lastCameraIndex = index
+            self.mouseCamera.reset()
         self.setCameraSettings(self.cameraPositions[index])
 
     def setCameraPosForPetInteraction(self):
@@ -651,7 +678,8 @@ class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.Dis
         self.posCamera(1, 0.7)
 
     def setCameraSettings(self, camSettings):
-        self.setIdealCameraPos(camSettings[0])
+        self.__baseLookAt = Point3(camSettings[1])
+        self.__setIdealCameraPos(camSettings[0])
         if self.isPageUp and self.isPageDown or not self.isPageUp and not self.isPageDown:
             self.__cameraHasBeenMoved = 1
             self.setLookAtPoint(camSettings[1])
@@ -670,10 +698,10 @@ class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.Dis
 
     def getCompromiseCameraPos(self):
         if self.__idealCameraObstructed == 0:
-            compromisePos = self.getIdealCameraPos()
+            compromisePos = self.getSteeredCameraPos()
         else:
             visPnt = self.getVisibilityPoint()
-            idealPos = self.getIdealCameraPos()
+            idealPos = self.getSteeredCameraPos()
             distance = Vec3(idealPos - visPnt).length()
             ratio = self.closestObstructionDistance / distance
             compromisePos = idealPos * ratio + visPnt * (1 - ratio)
@@ -683,7 +711,7 @@ class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.Dis
         return compromisePos
 
     def updateSmartCameraCollisionLineSegment(self):
-        pointB = self.getIdealCameraPos()
+        pointB = self.getSteeredCameraPos()
         pointA = self.getVisibilityPoint()
         vectorAB = Vec3(pointB - pointA)
         lengthAB = vectorAB.length()
@@ -695,6 +723,9 @@ class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.Dis
         self.__idealCameraObstructed = 0
         self.closestObstructionDistance = 0.0
         self.cameraIndex = 0
+        self.__lastCameraIndex = 0
+        self.__idealCameraPos = Point3(0.0, -9.0, 3.0)
+        self.__baseLookAt = Point3(0.0, 1.5, 3.0)
         self.auxCameraPositions = []
         self.cameraZOffset = 0.0
         self.__onLevelGround = 0
@@ -724,6 +755,7 @@ class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.Dis
         self.__floorDetected = 0
         self.__cameraHasBeenMoved = 0
         self.recalcCameraSphere()
+        self.mouseCamera.reset()
         self.initCameraPositions()
         self.setCameraPositionByIndex(self.cameraIndex)
         self.posCamera(0, 0.0)
@@ -754,7 +786,17 @@ class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.Dis
         taskMgr.remove(taskName)
         self._smartCamEnabled = False
 
+    def __steerSmartCamera(self):
+        speed, rotSpeed, slideSpeed = self.controlManager.getSpeeds() or (0, 0, 0)
+        moving = self.avatarControlsEnabled and (speed or slideSpeed)
+        turned = self.mouseCamera.update(globalClock.getDt(), moving)
+        if turned is not None:
+            self.__cameraHasBeenMoved = 1
+            self.__instantaneousCamPos = self.mouseCamera.spin(self.__instantaneousCamPos, turned)
+            self.updateSmartCameraCollisionLineSegment()
+
     def updateSmartCamera(self, task):
+        self.__steerSmartCamera()
         if not self.__camCollCanMove and not self.__cameraHasBeenMoved:
             if self.__lastPosWrtRender == camera.getPos(render):
                 if self.__lastHprWrtRender == camera.getHpr(render):
@@ -801,15 +843,22 @@ class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.Dis
             hprDone = 1
         if posDone and hprDone:
             return
+        steering = self.mouseCamera.isActive()
         lerpRatio = 0.15
+        if steering:
+            lerpRatio = 0.5
         lerpRatio = 1 - pow(1 - lerpRatio, globalClock.getDt() * 30.0)
         self.__instantaneousCamPos = targetCamPos * lerpRatio + curCamPos * (1 - lerpRatio)
         if self.__disableSmartCam or not self.__idealCameraObstructed:
+            curCamHpr = Vec3(*(cur + round((target - cur) / 360.0) * 360.0 for cur, target in zip(curCamHpr, targetCamHpr)))
             newHpr = targetCamHpr * lerpRatio + curCamHpr * (1 - lerpRatio)
         else:
             newHpr = targetCamHpr
         camera.setPos(self.__instantaneousCamPos)
-        camera.setHpr(newHpr)
+        if steering:
+            camera.lookAt(targetCamLookAt)
+        else:
+            camera.setHpr(newHpr)
 
     def popCameraToDest(self):
         newCamPos = self.getCompromiseCameraPos()
@@ -827,6 +876,9 @@ class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.Dis
 
     def handleCameraFloorInteraction(self):
         self.putCameraFloorRayOnCamera()
+        if self.camFloorRayNode.getZ() < self.getHeight():
+            # A camera steered down low must still find ground that is higher than itself.
+            self.camFloorRayNode.setZ(self.getHeight())
         self.ccTravFloor.traverse(self.__geom)
         if self.__onLevelGround:
             return
@@ -835,7 +887,7 @@ class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.Dis
         self.camFloorCollisionQueue.sortEntries()
         camObstrCollisionEntry = self.camFloorCollisionQueue.getEntry(0)
         camHeightFromFloor = camObstrCollisionEntry.getSurfacePoint(self.ccRayNodePath)[2]
-        self.cameraZOffset = camera.getPos()[2] + camHeightFromFloor
+        self.cameraZOffset = self.camFloorRayNode.getZ() + camHeightFromFloor
         if self.cameraZOffset < 0:
             self.cameraZOffset = 0
         if self.__floorDetected == 0:
@@ -1039,7 +1091,7 @@ class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.Dis
     def sleepSwimTest(self, task):
         now = globalClock.getFrameTime()
         speed, rotSpeed, slideSpeed = self.controlManager.getSpeeds()
-        if speed != 0.0 or rotSpeed != 0.0 or inputState.isSet('jump'):
+        if speed != 0.0 or rotSpeed != 0.0 or slideSpeed or inputState.isSet('jump'):
             if not self.swimmingFlag:
                 self.swimmingFlag = 1
         elif self.swimmingFlag:
@@ -1058,6 +1110,8 @@ class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.Dis
 
     def trackAnimToSpeed(self, task):
         speed, rotSpeed, slideSpeed = self.controlManager.getSpeeds()
+        if slideSpeed and not speed:
+            speed = abs(slideSpeed)
         if speed != 0.0 or rotSpeed != 0.0 or inputState.isSet('jump'):
             if not self.movingFlag:
                 self.movingFlag = 1

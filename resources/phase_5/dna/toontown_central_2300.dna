@@ -13400,19 +13400,19 @@ group "toontownCentral" [
        wiggle [ 2.76215 ]
        stomp [ 0.01 ]
        text [
-        letters [ "M" ]
+        letters [ "F" ]
+       ]
+       text [
+        letters [ "L" ]
        ]
        text [
         letters [ "I" ]
        ]
        text [
-        letters [ "C" ]
+        letters [ "P" ]
        ]
        text [
-        letters [ "K" ]
-       ]
-       text [
-        letters [ "E" ]
+        letters [ "P" ]
        ]
        text [
         letters [ "Y" ]
@@ -13814,7 +13814,10 @@ group "toontownCentral" [
       width [ 36.3888 ]
       height [ 36.3888 ]
       text [
-       letters [ "D" ]
+       letters [ "M" ]
+      ]
+      text [
+       letters [ "O" ]
       ]
       text [
        letters [ "O" ]
@@ -13823,19 +13826,19 @@ group "toontownCentral" [
        letters [ "N" ]
       ]
       text [
-       letters [ "A" ]
-      ]
-      text [
        letters [ "L" ]
       ]
       text [
-       letters [ "D" ]
+       letters [ "I" ]
       ]
       text [
-       letters [ "'" ]
+       letters [ "G" ]
       ]
       text [
-       letters [ "S" ]
+       letters [ "H" ]
+      ]
+      text [
+       letters [ "T" ]
       ]
       text [
        letters [ " " ]

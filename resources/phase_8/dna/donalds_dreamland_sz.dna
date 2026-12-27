@@ -430,36 +430,6 @@ group "donaldsDreamland" [
         letters [ "D" ]
        ]
        text [
-        letters [ "O" ]
-       ]
-       text [
-        letters [ "N" ]
-       ]
-       text [
-        letters [ "A" ]
-       ]
-       text [
-        letters [ "L" ]
-       ]
-       text [
-        letters [ "D" ]
-       ]
-       text [
-        letters [ "'" ]
-       ]
-       text [
-        letters [ "S" ]
-       ]
-       text [
-        letters [ " " ]
-       ]
-       text [
-        letters [ " " ]
-       ]
-       text [
-        letters [ "D" ]
-       ]
-       text [
         letters [ "R" ]
        ]
        text [
@@ -952,36 +922,6 @@ group "donaldsDreamland" [
        scale [ 0.856689 1 1 ]
        width [ 38.6997 ]
        height [ 38.6997 ]
-       text [
-        letters [ "D" ]
-       ]
-       text [
-        letters [ "O" ]
-       ]
-       text [
-        letters [ "N" ]
-       ]
-       text [
-        letters [ "A" ]
-       ]
-       text [
-        letters [ "L" ]
-       ]
-       text [
-        letters [ "D" ]
-       ]
-       text [
-        letters [ "'" ]
-       ]
-       text [
-        letters [ "S" ]
-       ]
-       text [
-        letters [ " " ]
-       ]
-       text [
-        letters [ " " ]
-       ]
        text [
         letters [ "D" ]
        ]

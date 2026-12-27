@@ -44,7 +44,6 @@ class ChatManager(DirectObject.DirectObject):
     def __init__(self, cr, localAvatar):
         self.cr = cr
         self.localAvatar = localAvatar
-        self.wantBackgroundFocus = 1
         self.__scObscured = 0
         self.__normalObscured = 0
         self.openChatWarning = None
@@ -87,10 +86,17 @@ class ChatManager(DirectObject.DirectObject):
          State.State('whiteListPlayerChat', self.enterWhiteListPlayerChat, self.exitWhiteListPlayerChat),
          State.State('trueFriendTeaserPanel', self.enterTrueFriendTeaserPanel, self.exitTrueFriendTeaserPanel)], 'off', 'off')
         self.fsm.enterInitialState()
+        self.openChatKey = DirectObject.DirectObject()
+        self.openChatKey.accept('open-chat', messenger.send, ['enterNormalChat'])
         return
+
+    @property
+    def wantBackgroundFocus(self):
+        return base.controls.typeToChat()
 
     def delete(self):
         self.ignoreAll()
+        self.openChatKey.ignoreAll()
         del self.fsm
         if hasattr(self.chatInputNormal, 'destroy'):
             self.chatInputNormal.destroy()

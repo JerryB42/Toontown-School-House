@@ -27,7 +27,7 @@ class InGameEditor(AppShell):
     usestatusarea = 1
     contactname = 'Darren Ranalli'
     contactphone = '(818) 623-3904'
-    contactemail = 'darren.ranalli@disney.com'
+    contactemail = ''
     WantUndo = False
 
     def __init__(self, level, doneEvent, requestSaveEvent, saveAsEvent, undoEvent, redoEvent, wireframeEvent, oobeEvent, csEvent, runEvent, texEvent, **kw):

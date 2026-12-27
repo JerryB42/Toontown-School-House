@@ -145,7 +145,7 @@ class ToontownChatManager(ChatManager.ChatManager):
 
     def enterUnpaidChatWarning(self):
         self.forceHidePayButton = False
-        if base.cr.productName in ['DisneyOnline-UK',
+        if base.cr.productName in ['ToontownOnline-UK',
          'JP',
          'DE',
          'BR',
@@ -369,7 +369,7 @@ class ToontownChatManager(ChatManager.ChatManager):
         if base.config.GetBool('want-qa-regression', 0):
             self.notify.info('QA-REGRESSION: CHAT: Speedchat Plus')
         messenger.send('wakeup')
-        if base.cr.productName in ['DisneyOnline-US', 'ES']:
+        if base.cr.productName in ['ToontownOnline-US', 'ES']:
             if base.cr.whiteListChatEnabled:
                 self.fsm.request('normalChat')
             elif not base.cr.isParentPasswordSet():
@@ -388,8 +388,8 @@ class ToontownChatManager(ChatManager.ChatManager):
                 self.fsm.request('openChatWarning')
             else:
                 self.fsm.request('normalChat')
-        elif base.cr.productName in ['DisneyOnline-UK',
-         'DisneyOnline-AP',
+        elif base.cr.productName in ['ToontownOnline-UK',
+         'ToontownOnline-AP',
          'JP',
          'BR',
          'FR']:

@@ -14,7 +14,7 @@ from otp.otpbase import OTPGlobals
 
 
 # --- ACCOUNT DATABASES ---
-# These classes make up the available account database interfaces for Toontown Online.
+# These classes make up the available account database interfaces for Toontown Afterhours.
 # At the moment, we have two functional account database interfaces: DeveloperAccountDB, and LocalAccountDB.
 # These will be explained further in their respective class definition.
 class AccountDB:

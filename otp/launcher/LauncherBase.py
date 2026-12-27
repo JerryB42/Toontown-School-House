@@ -329,7 +329,7 @@ class LauncherBase(DirectObject):
     def getProductName(self):
         config = DConfig
         productName = config.GetString('product-name', '')
-        if productName and productName != 'DisneyOnline-US':
+        if productName and productName != 'ToontownOnline-US':
             productName = '_%s' % productName
         else:
             productName = ''

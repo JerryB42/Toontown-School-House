@@ -24,7 +24,7 @@ class ServerTimeGui(DirectFrame):
         textScale = 0.075
         # Minnnie font doesn't have numbers!
         #timeFont = ToontownGlobals.getToonFont()
-        timeFont = ToontownGlobals.getMinnieFont()
+        timeFont = ToontownGlobals.getTitleFont()
         self.hourLabel = DirectLabel(
             parent=self,
             pos=(-0.015, 0, 0),

@@ -90,7 +90,7 @@ Created in `toontown/uberdog/ToontownUberRepository.py`; IDs in `otp/distributed
 1. Create the district object and claim it on the state server.
 2. Local managers: holidays, zones, pets, invasions, quests, cog pages, fish, factory/mint/office/club managers, promotions, cog suits, races.
 3. Global objects: time, news, Welcome Valley, codes, catalog, trophies, parties, safe zones, tutorial, friends, estates, magic words, deliveries.
-4. Zones: six playgrounds, four cog HQs, Goofy Speedway, Acorn Acres, golf, Welcome Valley.
+4. Zones: six playgrounds, four cog HQs, Toontown Speedway, Acorn Acres, golf, Welcome Valley.
 5. Each street planner places its starting cog buildings.
 
 DNA files describe each zone's scenery and markers (doors, trolley, ponds, cog paths). The AI reads them too, from `phase_X/dna/<hood>_<zone or sz>.dna`, to know where to create objects.
@@ -133,24 +133,24 @@ An account has 6 toon slots. Typed names go to `PENDING` and nothing in the repo
 
 | Hood | Zone | Streets or areas |
 |---|---|---|
-| Donald's Dock | 1000 | Barnacle 1100, Seaweed 1200, Lighthouse 1300 |
+| Moonlight Dock | 1000 | Barnacle 1100, Seaweed 1200, Lighthouse 1300 |
 | Toontown Central | 2000 | Silly 2100, Loopy 2200, Punchline 2300 |
 | The Brrrgh | 3000 | Walrus 3100, Sleet 3200, Polar 3300 |
-| Minnie's Melodyland | 4000 | Alto 4100, Baritone 4200, Tenor 4300 |
-| Daisy Gardens | 5000 | Elm 5100, Maple 5200, Oak 5300 |
+| Melodyland | 4000 | Alto 4100, Baritone 4200, Tenor 4300 |
+| Blossom Gardens | 5000 | Elm 5100, Maple 5200, Oak 5300 |
 | Acorn Acres | 6000 | |
 | Funny Farm | 7000 | Constant only; no hood is created |
-| Goofy Speedway | 8000 | |
-| Donald's Dreamland | 9000 | Lullaby 9100, Pajama 9200 |
+| Toontown Speedway | 8000 | |
+| Dreamland | 9000 | Lullaby 9100, Pajama 9200 |
 | Bossbot HQ | 10000 | Lobby 10100; clubs 10500, 10600, 10700 |
 | Sellbot HQ | 11000 | Lobby 11100; factory outside 11200, inside 11500 |
 | Cashbot HQ | 12000 | Lobby 12100; mints 12500, 12600, 12700 |
 | Lawbot HQ | 13000 | Lobby 13100; office lobby 13200; offices 13300, 13400, 13500, 13600 |
 | Tutorial 15000, Estate 16000, Golf 17000, Party 18000 | | |
-| Welcome Valley | 22000-61000 | Copies of Toontown Central (22000) and Goofy Speedway (23000) |
+| Welcome Valley | 22000-61000 | Copies of Toontown Central (22000) and Toontown Speedway (23000) |
 | Dynamic zones | 61000 and up | Buildings, battles, minigames, estates |
 
-Within a hood, the last three digits tell the type: below 100 playground, 100-499 street, 500 and up interior. Each HQ exits to a playground: Sellbot to Daisy Gardens, Cashbot to Dreamland, Lawbot to the Brrrgh, Bossbot to Donald's Dock.
+Within a hood, the last three digits tell the type: below 100 playground, 100-499 street, 500 and up interior. Each HQ exits to a playground: Sellbot to Blossom Gardens, Cashbot to Dreamland, Lawbot to the Brrrgh, Bossbot to Moonlight Dock.
 
 Welcome Valley here is one fixed copy. `toontown/ai/WelcomeValleyManagerAI.py` does not balance population across copies.
 
@@ -726,14 +726,14 @@ Standing in a playground heals 1 laff every 30 s (`SafeZoneManagerAI`). Treasure
 | Playground | Heal | Every (s) | Max out | Character |
 |---|---|---|---|---|
 | Toontown Central | 3 | 20 | 5 | Mickey |
-| Donald's Dock | 10 | 20 | 2 | Donald (boat) |
-| Daisy Gardens | 10 | 15 | 2 | Daisy |
-| Minnie's Melodyland | 10 | 20 | 2 | Minnie |
+| Moonlight Dock | 10 | 20 | 2 | Donald (boat) |
+| Blossom Gardens | 10 | 15 | 2 | Daisy |
+| Melodyland | 10 | 20 | 2 | Minnie |
 | The Brrrgh | 12 | 20 | 2 | Pluto |
-| Donald's Dreamland | 12 | 20 | 2 | Donald |
+| Dreamland | 12 | 20 | 2 | Donald |
 | Acorn Acres | 3 | 20 | 5 | Chip and Dale |
 | Estate | 2 | 15 | 3 | |
-| Goofy Speedway | | | | Goofy |
+| Toontown Speedway | | | | Goofy |
 
 Treasure healing doubles during `VALENTINES_DAY`.
 

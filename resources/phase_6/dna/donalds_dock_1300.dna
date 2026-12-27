@@ -496,7 +496,10 @@ group "donaldsDock" [
      width [ 41.2643 ]
      height [ 41.2643 ]
      text [
-      letters [ "D" ]
+      letters [ "M" ]
+     ]
+     text [
+      letters [ "O" ]
      ]
      text [
       letters [ "O" ]
@@ -505,19 +508,19 @@ group "donaldsDock" [
       letters [ "N" ]
      ]
      text [
-      letters [ "A" ]
-     ]
-     text [
       letters [ "L" ]
      ]
      text [
-      letters [ "D" ]
+      letters [ "I" ]
      ]
      text [
-      letters [ "'" ]
+      letters [ "G" ]
      ]
      text [
-      letters [ "S" ]
+      letters [ "H" ]
+     ]
+     text [
+      letters [ "T" ]
      ]
      text [
       letters [ " " ]

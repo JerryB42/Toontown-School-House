@@ -35,7 +35,7 @@ class ToontownDummyLauncher(DummyLauncherBase, ToontownLauncher):
         return self.frequency
 
     def getInstallDir(self):
-        return 'C:\\Program Files\\Disney\\Disney Online\\Toontown'
+        return 'C:\\Program Files\\Toontown Afterhours'
 
     def getUserName(self):
         return 'dummy'

@@ -38,5 +38,5 @@ class WelcomeValleyManagerAI(DistributedObjectAI):
         # Toontown Central
         self.air.createHood(TTHoodDataAI, 22000)
 
-        # Goofy Speedway
+        # Toontown Speedway
         self.air.createHood(GSHoodDataAI, 23000)

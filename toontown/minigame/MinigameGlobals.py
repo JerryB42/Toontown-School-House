@@ -15,11 +15,11 @@ def QuantizeDifficultyOverride(diffOverride):
 NoDifficultyOverride = 2147483647
 NoTrolleyZoneOverride = -1
 SafeZones = [ToontownGlobals.ToontownCentral,
- ToontownGlobals.DonaldsDock,
- ToontownGlobals.DaisyGardens,
- ToontownGlobals.MinniesMelodyland,
+ ToontownGlobals.MoonlightDock,
+ ToontownGlobals.BlossomGardens,
+ ToontownGlobals.Melodyland,
  ToontownGlobals.TheBrrrgh,
- ToontownGlobals.DonaldsDreamland]
+ ToontownGlobals.Dreamland]
 
 def getDifficulty(trolleyZone):
     hoodZone = getSafezoneId(trolleyZone)

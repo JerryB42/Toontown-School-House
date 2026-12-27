@@ -47,13 +47,13 @@ class KeyCodesGui(DirectObject):
         Loads an initializes arrow nodes and dance move label.
         """
         matchingGameGui = loader.loadModel("phase_3.5/models/gui/matching_game_gui")
-        minnieArrow = matchingGameGui.find("**/minnieArrow")
-        minnieArrow.setScale(0.6)
-        minnieArrow.setZ(self._yOffset + 0.2)
+        arrowModel = matchingGameGui.find("**/minnieArrow")
+        arrowModel.setScale(0.6)
+        arrowModel.setZ(self._yOffset + 0.2)
 
         maxLength = self._keyCodes.getLargestPatternLength()
         for i in range(maxLength):
-            arrow = minnieArrow.copyTo(hidden)
+            arrow = arrowModel.copyTo(hidden)
             self._arrowNodes.append(arrow)
 
         matchingGameGui.removeNode()

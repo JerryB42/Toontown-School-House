@@ -10,9 +10,9 @@ from . import CatalogFurnitureItem
 from toontown.toonbase import TTLocalizer
 from . import CatalogItemPanel
 from . import CatalogItemTypes
-from direct.actor import Actor
 import random
 from toontown.toon import DistributedToon
+from toontown.toon import StageToon
 from direct.directnotify import DirectNotifyGlobal
 NUM_CATALOG_ROWS = 3
 NUM_CATALOG_COLS = 2
@@ -60,8 +60,8 @@ class CatalogScreen(DirectFrame):
         self.setPageIndex(-1)
         self.showPageItems()
         self.hide()
-        self.clarabelleChatNP = None
-        self.clarabelleChatBalloon = None
+        self.shopkeeperChatNP = None
+        self.shopkeeperChatBalloon = None
         self.gifting = -1
         self.createdGiftGui = None
         self.viewing = None
@@ -79,14 +79,14 @@ class CatalogScreen(DirectFrame):
         render.hide()
         DirectFrame.show(self)
 
-        def clarabelleGreeting(task):
-            self.setClarabelleChat(TTLocalizer.CatalogGreeting)
+        def shopkeeperGreeting(task):
+            self.setShopkeeperChat(TTLocalizer.CatalogGreeting)
 
-        def clarabelleHelpText1(task):
-            self.setClarabelleChat(TTLocalizer.CatalogHelpText1)
+        def shopkeeperHelpText1(task):
+            self.setShopkeeperChat(TTLocalizer.CatalogHelpText1)
 
-        taskMgr.doMethodLater(1.0, clarabelleGreeting, 'clarabelleGreeting')
-        taskMgr.doMethodLater(12.0, clarabelleHelpText1, 'clarabelleHelpText1')
+        taskMgr.doMethodLater(1.0, shopkeeperGreeting, 'shopkeeperGreeting')
+        taskMgr.doMethodLater(12.0, shopkeeperHelpText1, 'shopkeeperHelpText1')
         if hasattr(self, 'giftToggle'):
             self.giftToggle['state'] = DGG.DISABLED
             self.giftToggle['text'] = TTLocalizer.CatalogGiftToggleWait
@@ -177,7 +177,7 @@ class CatalogScreen(DirectFrame):
     def showNewItems(self, index = None):
         if base.config.GetBool('want-qa-regression', 0):
             self.notify.info('QA-REGRESSION: CATALOG: New item')
-        taskMgr.remove('clarabelleHelpText1')
+        taskMgr.remove('shopkeeperHelpText1')
         messenger.send('wakeup')
         self.viewing = 'New'
         self.modeNewCatalog()
@@ -194,7 +194,7 @@ class CatalogScreen(DirectFrame):
     def showBackorderItems(self, index = None):
         if base.config.GetBool('want-qa-regression', 0):
             self.notify.info('QA-REGRESSION: CATALOG: Backorder item')
-        taskMgr.remove('clarabelleHelpText1')
+        taskMgr.remove('shopkeeperHelpText1')
         messenger.send('wakeup')
         self.viewing = 'Backorder'
         self.modeBackorderCatalog()
@@ -211,7 +211,7 @@ class CatalogScreen(DirectFrame):
     def showLoyaltyItems(self, index = None):
         if base.config.GetBool('want-qa-regression', 0):
             self.notify.info('QA-REGRESSION: CATALOG: Special item')
-        taskMgr.remove('clarabelleHelpText1')
+        taskMgr.remove('shopkeeperHelpText1')
         messenger.send('wakeup')
         self.viewing = 'Loyalty'
         self.modeLoyaltyCatalog()
@@ -228,7 +228,7 @@ class CatalogScreen(DirectFrame):
     def showEmblemItems(self, index = None):
         if base.config.GetBool('want-qa-regression', 0):
             self.notify.info('QA-REGRESSION: CATALOG: Emblem item')
-        taskMgr.remove('clarabelleHelpText1')
+        taskMgr.remove('shopkeeperHelpText1')
         messenger.send('wakeup')
         self.viewing = 'Emblem'
         self.modeEmblemCatalog()
@@ -243,7 +243,7 @@ class CatalogScreen(DirectFrame):
         return
 
     def showNextPage(self):
-        taskMgr.remove('clarabelleHelpText1')
+        taskMgr.remove('shopkeeperHelpText1')
         messenger.send('wakeup')
         self.pageIndex = self.pageIndex + 1
         if self.viewing == None:
@@ -263,7 +263,7 @@ class CatalogScreen(DirectFrame):
         return
 
     def showBackPage(self):
-        taskMgr.remove('clarabelleHelpText1')
+        taskMgr.remove('shopkeeperHelpText1')
         messenger.send('wakeup')
         self.pageIndex = self.pageIndex - 1
         if self.viewing == 'Backorder' and self.pageIndex < 0 and self.numNewPages > 0:
@@ -682,7 +682,7 @@ class CatalogScreen(DirectFrame):
         self.catalogSeries = DirectLabel(self.cover, relief=None, scale=(0.22, 1, 0.18), pos=(-0.76, 0, -0.9), text=TTLocalizer.CatalogSeriesLabel % seriesNumber, text_fg=(0.9, 0.9, 0.4, 1), text_shadow=(0, 0, 0, 1), text_font=ToontownGlobals.getInterfaceFont())
         self.catalogSeries.setShxz(0.4)
         self.rings = DirectLabel(self.base, relief=None, geom=guiItems.find('**/rings'))
-        self.clarabelleFrame = DirectLabel(self, relief=None, image=guiItems.find('**/clarabelle_frame'))
+        self.shopkeeperFrame = DirectLabel(self, relief=None, image=guiItems.find('**/clarabelle_frame'))
         hangupGui = guiItems.find('**/hangup')
         hangupRolloverGui = guiItems.find('**/hangup_rollover')
         self.hangup = DirectButton(base.a2dBottomRight, relief=None, pos=(-0.146073, 1, 0.1579), scale=0.667, image=[hangupGui,
@@ -707,10 +707,10 @@ class CatalogScreen(DirectFrame):
          prevUp], image_color=(0.9, 0.9, 0.9, 1), image2_color=(1, 1, 1, 1), command=self.showBackPage)
         self.backPageButton.hide()
         self.pageLabel = DirectLabel(self.base, relief=None, pos=(-1.33, 0, -0.9), scale=0.06, text=TTLocalizer.CatalogPagePrefix, text_fg=(0.95, 0.95, 0, 1), text_shadow=(0, 0, 0, 1), text_font=ToontownGlobals.getSignFont(), text_align=TextNode.ALeft)
-        self.loadClarabelle()
+        self.loadShopkeeper()
         return
 
-    def loadClarabelle(self):
+    def loadShopkeeper(self):
         self.cRender = NodePath('cRender')
         self.cCamera = self.cRender.attachNewNode('cCamera')
         self.cCamNode = Camera('cCam')
@@ -727,19 +727,18 @@ class CatalogScreen(DirectFrame):
         self.cDr.setClearColorActive(1)
         self.cDr.setClearColor(Vec4(0.3, 0.3, 0.3, 1))
         self.cDr.setCamera(self.cCam)
-        self.clarabelle = Actor.Actor('phase_5.5/models/char/Clarabelle-zero', {'listen': 'phase_5.5/models/char/Clarabelle-listens'})
-        self.clarabelle.loop('listen')
-        self.clarabelle.find('**/eyes').setBin('fixed', 0)
-        self.clarabelle.find('**/pupilL').setBin('fixed', 1)
-        self.clarabelle.find('**/pupilR').setBin('fixed', 1)
-        self.clarabelle.find('**/glassL').setBin('fixed', 2)
-        self.clarabelle.find('**/glassR').setBin('fixed', 2)
+        self.shopkeeper = StageToon.createShopkeeper()
+        self.shopkeeper.hideName()
+        self.shopkeeper.loop('neutral')
+        self.shopkeeper.startBlink()
         switchboard = loader.loadModel('phase_5.5/models/estate/switchboard')
-        switchboard.reparentTo(self.clarabelle)
+        desk = self.cRender.attachNewNode('desk')
+        desk.setPosHpr(-0.56, 6.43, -3.81, 121.61, 0, 0)
+        switchboard.reparentTo(desk)
         switchboard.setPos(0, -2, 0)
-        self.clarabelle.reparentTo(self.cRender)
-        self.clarabelle.setPosHprScale(-0.56, 6.43, -3.81, 121.61, 0.0, 0.0, 1.0, 1.0, 1.0)
-        self.clarabelleFrame.setPosHprScale(-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0)
+        self.shopkeeper.reparentTo(self.cRender)
+        self.shopkeeper.setPosHpr(-0.45, 4.6, -2.85, 165, 0, 0)
+        self.shopkeeperFrame.setPosHprScale(-0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0)
 
     def reload(self):
         for panel in self.panelList + self.backPanelList + self.loyaltyPanelList + self.emblemPanelList:
@@ -799,11 +798,11 @@ class CatalogScreen(DirectFrame):
         self.showPageItems()
 
     def unload(self):
-        taskMgr.remove('clearClarabelleChat')
+        taskMgr.remove('clearShopkeeperChat')
         taskMgr.remove('postGoodbyeHangUp')
-        taskMgr.remove('clarabelleGreeting')
-        taskMgr.remove('clarabelleHelpText1')
-        taskMgr.remove('clarabelleAskAnythingElse')
+        taskMgr.remove('shopkeeperGreeting')
+        taskMgr.remove('shopkeeperHelpText1')
+        taskMgr.remove('shopkeeperAskAnythingElse')
         if self.giftAvatar:
             base.cr.cancelAvatarDetailsRequest(self.giftAvatar)
         self.hide()
@@ -818,7 +817,7 @@ class CatalogScreen(DirectFrame):
         del self.backPanelList
         del self.cover
         del self.rings
-        del self.clarabelleFrame
+        del self.shopkeeperFrame
         del self.hangup
         del self.beanBank
         del self.silverLabel
@@ -837,7 +836,7 @@ class CatalogScreen(DirectFrame):
             del self.giftLabel
             del self.friendLabel
             del self.scrollList
-        self.unloadClarabelle()
+        self.unloadShopkeeper()
         if self.responseDialog:
             self.responseDialog.cleanup()
             self.responseDialog = None
@@ -848,7 +847,7 @@ class CatalogScreen(DirectFrame):
                 self.giftAvatar = None
         return
 
-    def unloadClarabelle(self):
+    def unloadShopkeeper(self):
         base.win.removeDisplayRegion(self.cDr)
         del self.cRender
         del self.cCamera
@@ -856,13 +855,14 @@ class CatalogScreen(DirectFrame):
         del self.cLens
         del self.cCam
         del self.cDr
-        self.clarabelle.cleanup()
-        del self.clarabelle
+        self.shopkeeper.stopBlink()
+        self.shopkeeper.delete()
+        del self.shopkeeper
 
     def hangUp(self):
         if hasattr(self, 'giftAvatar') and self.giftAvatar:
             self.giftAvatar.disable()
-        self.setClarabelleChat(random.choice(TTLocalizer.CatalogGoodbyeList))
+        self.setShopkeeperChat(random.choice(TTLocalizer.CatalogGoodbyeList))
         self.setPageIndex(-1)
         self.showPageItems()
         self.nextPageButton.hide()
@@ -876,9 +876,9 @@ class CatalogScreen(DirectFrame):
         self.emblemCatalogButton.hide()
         self.emblemCatalogButton2.hide()
         self.hangup.hide()
-        taskMgr.remove('clarabelleGreeting')
-        taskMgr.remove('clarabelleHelpText1')
-        taskMgr.remove('clarabelleAskAnythingElse')
+        taskMgr.remove('shopkeeperGreeting')
+        taskMgr.remove('shopkeeperHelpText1')
+        taskMgr.remove('shopkeeperAskAnythingElse')
 
         def postGoodbyeHangUp(task):
             messenger.send(self['doneEvent'])
@@ -902,55 +902,55 @@ class CatalogScreen(DirectFrame):
 
     def __handlePurchaseRequest(self, item):
         item.requestPurchase(self['phone'], self.__handlePurchaseResponse)
-        taskMgr.remove('clarabelleAskAnythingElse')
+        taskMgr.remove('shopkeeperAskAnythingElse')
 
     def __handleGiftPurchaseRequest(self, item):
         item.requestGiftPurchase(self['phone'], self.frienddoId, self.__handleGiftPurchaseResponse)
-        taskMgr.remove('clarabelleAskAnythingElse')
+        taskMgr.remove('shopkeeperAskAnythingElse')
 
     def __handlePurchaseResponse(self, retCode, item):
         if retCode == ToontownGlobals.P_UserCancelled:
             self.update()
             return
-        self.setClarabelleChat(item.getRequestPurchaseErrorText(retCode), item.getRequestPurchaseErrorTextTimeout())
+        self.setShopkeeperChat(item.getRequestPurchaseErrorText(retCode), item.getRequestPurchaseErrorTextTimeout())
 
     def __handleGiftPurchaseResponse(self, retCode, item):
         if retCode == ToontownGlobals.P_UserCancelled:
             return
         if self.isEmpty() or self.isHidden():
             return
-        self.setClarabelleChat(item.getRequestGiftPurchaseErrorText(retCode) % self.receiverName)
+        self.setShopkeeperChat(item.getRequestGiftPurchaseErrorText(retCode) % self.receiverName)
         self.__loadFriend()
 
         def askAnythingElse(task):
-            self.setClarabelleChat(TTLocalizer.CatalogAnythingElse)
+            self.setShopkeeperChat(TTLocalizer.CatalogAnythingElse)
 
         if retCode >= 0:
-            taskMgr.doMethodLater(8, askAnythingElse, 'clarabelleAskAnythingElse')
+            taskMgr.doMethodLater(8, askAnythingElse, 'shopkeeperAskAnythingElse')
 
     def __clearDialog(self, event):
         self.responseDialog.cleanup()
         self.responseDialog = None
         return
 
-    def setClarabelleChat(self, str, timeout = 6):
-        self.clearClarabelleChat()
-        if not self.clarabelleChatBalloon:
-            self.clarabelleChatBalloon = loader.loadModel('phase_3/models/props/chatbox.bam')
-        self.clarabelleChat = ChatBalloon(self.clarabelleChatBalloon.node())
-        chatNode = self.clarabelleChat.generate(str, ToontownGlobals.getInterfaceFont(), 10, Vec4(0, 0, 0, 1), Vec4(1, 1, 1, 1), 0, 0, 0, NodePath(), 0, 0, NodePath())
-        self.clarabelleChatNP = self.attachNewNode(chatNode, 1000)
-        self.clarabelleChatNP.setScale(0.08)
-        self.clarabelleChatNP.setPos(0.7, 0, 0.6)
+    def setShopkeeperChat(self, str, timeout = 6):
+        self.clearShopkeeperChat()
+        if not self.shopkeeperChatBalloon:
+            self.shopkeeperChatBalloon = loader.loadModel('phase_3/models/props/chatbox.bam')
+        self.shopkeeperChat = ChatBalloon(self.shopkeeperChatBalloon.node())
+        chatNode = self.shopkeeperChat.generate(str, ToontownGlobals.getInterfaceFont(), 10, Vec4(0, 0, 0, 1), Vec4(1, 1, 1, 1), 0, 0, 0, NodePath(), 0, 0, NodePath())
+        self.shopkeeperChatNP = self.attachNewNode(chatNode, 1000)
+        self.shopkeeperChatNP.setScale(0.08)
+        self.shopkeeperChatNP.setPos(0.7, 0, 0.6)
         if timeout:
-            taskMgr.doMethodLater(timeout, self.clearClarabelleChat, 'clearClarabelleChat')
+            taskMgr.doMethodLater(timeout, self.clearShopkeeperChat, 'clearShopkeeperChat')
 
-    def clearClarabelleChat(self, task = None):
-        taskMgr.remove('clearClarabelleChat')
-        if self.clarabelleChatNP:
-            self.clarabelleChatNP.removeNode()
-            self.clarabelleChatNP = None
-            del self.clarabelleChat
+    def clearShopkeeperChat(self, task = None):
+        taskMgr.remove('clearShopkeeperChat')
+        if self.shopkeeperChatNP:
+            self.shopkeeperChatNP.removeNode()
+            self.shopkeeperChatNP = None
+            del self.shopkeeperChat
         return
 
     def __moneyChange(self, money):

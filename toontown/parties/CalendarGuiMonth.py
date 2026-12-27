@@ -117,7 +117,7 @@ class CalendarGuiMonth(DirectFrame):
             relief=None,
             text=TTLocalizer.Months[self.startDate.month],
             text_scale=0.075,
-            text_font=ToontownGlobals.getMinnieFont(),
+            text_font=ToontownGlobals.getTitleFont(),
             text_fg=(40/255.0, 140/255.0, 246/255.0, 1.0),
         )
         self.yearLabel = DirectLabel(
@@ -125,7 +125,7 @@ class CalendarGuiMonth(DirectFrame):
             relief=None,
             text=str(self.startDate.year),
             text_scale=0.03,
-            text_font=ToontownGlobals.getMinnieFont(),
+            text_font=ToontownGlobals.getTitleFont(),
             #text_fg = (40/255.0, 140/255.0, 246/255.0, 1.0),
             text_fg=(140/255.0, 140/255.0, 246/255.0, 1.0),
         )

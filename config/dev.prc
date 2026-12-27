@@ -1,8 +1,8 @@
 # This is the PRC configuration file for settings that are
-# specific to developer instances of Toontown Online.
+# specific to developer instances of Toontown Afterhours.
 
 # Window settings
-window-title Toontown Online [DEV]
+window-title Toontown Afterhours [DEV]
 
 # Notify settings
 console-output true

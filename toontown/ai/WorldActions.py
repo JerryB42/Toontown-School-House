@@ -19,9 +19,9 @@ SHOWS = {
     '4th of July': ToontownGlobals.JULY4_FIREWORKS,
     'Summer': PartyGlobals.FireworkShows.Summer,
 }
-PLAYGROUNDS = (ToontownGlobals.ToontownCentral, ToontownGlobals.DonaldsDock, ToontownGlobals.DaisyGardens,
-               ToontownGlobals.MinniesMelodyland, ToontownGlobals.TheBrrrgh, ToontownGlobals.DonaldsDreamland,
-               ToontownGlobals.GoofySpeedway, ToontownGlobals.OutdoorZone)
+PLAYGROUNDS = (ToontownGlobals.ToontownCentral, ToontownGlobals.MoonlightDock, ToontownGlobals.BlossomGardens,
+               ToontownGlobals.Melodyland, ToontownGlobals.TheBrrrgh, ToontownGlobals.Dreamland,
+               ToontownGlobals.ToontownSpeedway, ToontownGlobals.OutdoorZone)
 COG_STATES = ('suit', 'cogdo')
 
 

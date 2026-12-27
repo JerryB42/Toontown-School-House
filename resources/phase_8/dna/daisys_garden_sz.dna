@@ -704,19 +704,25 @@ group "daisysGarden" [
       width [ 33.3333 ]
       height [ 33.3333 ]
       text [
-       letters [ "D" ]
+       letters [ "B" ]
       ]
       text [
-       letters [ "A" ]
+       letters [ "L" ]
       ]
       text [
-       letters [ "I" ]
+       letters [ "O" ]
       ]
       text [
        letters [ "S" ]
       ]
       text [
-       letters [ "Y" ]
+       letters [ "S" ]
+      ]
+      text [
+       letters [ "O" ]
+      ]
+      text [
+       letters [ "M" ]
       ]
       text [
        letters [ " " ]
@@ -806,19 +812,25 @@ group "daisysGarden" [
       width [ 52.5099 ]
       height [ 52.5099 ]
       text [
-       letters [ "D" ]
+       letters [ "B" ]
       ]
       text [
-       letters [ "A" ]
+       letters [ "L" ]
       ]
       text [
-       letters [ "I" ]
+       letters [ "O" ]
       ]
       text [
        letters [ "S" ]
       ]
       text [
-       letters [ "Y" ]
+       letters [ "S" ]
+      ]
+      text [
+       letters [ "O" ]
+      ]
+      text [
+       letters [ "M" ]
       ]
       text [
        letters [ " " ]
@@ -1078,19 +1090,25 @@ group "daisysGarden" [
       height [ 35.468 ]
       flags [ "d" ]
       text [
-       letters [ "D" ]
+       letters [ "B" ]
       ]
       text [
-       letters [ "A" ]
+       letters [ "L" ]
       ]
       text [
-       letters [ "I" ]
+       letters [ "O" ]
       ]
       text [
        letters [ "S" ]
       ]
       text [
-       letters [ "Y" ]
+       letters [ "S" ]
+      ]
+      text [
+       letters [ "O" ]
+      ]
+      text [
+       letters [ "M" ]
       ]
       text [
        letters [ " " ]

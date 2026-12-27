@@ -56,7 +56,7 @@ class DistributedNPCToon(DistributedNPCToonBase):
             myHoodId = place.id
         if myHoodId in (ToontownGlobals.ToontownCentral,
          ToontownGlobals.MyEstate,
-         ToontownGlobals.GoofySpeedway,
+         ToontownGlobals.ToontownSpeedway,
          ToontownGlobals.Tutorial):
             return True
         return False

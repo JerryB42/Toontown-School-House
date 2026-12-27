@@ -10,7 +10,6 @@ from direct.distributed import DistributedObject
 import random
 from . import ToonInteriorColors
 from toontown.hood import ZoneUtil
-from toontown.char import Char
 from toontown.suit import SuitDNA
 from toontown.suit import Suit
 from toontown.quest import QuestParser
@@ -34,8 +33,8 @@ class DistributedTutorialInterior(DistributedObject.DistributedObject):
         del self.street
         self.sky.removeNode()
         del self.sky
-        self.mickeyMovie.cleanup()
-        del self.mickeyMovie
+        self.guideMovie.cleanup()
+        del self.guideMovie
         self.suitWalkTrack.finish()
         del self.suitWalkTrack
         self.suit.delete()
@@ -129,7 +128,7 @@ class DistributedTutorialInterior(DistributedObject.DistributedObject):
             self.npc.reparentTo(npcOrigin)
             self.npc.clearMat()
         self.createSuit()
-        self.mickeyMovie = QuestParser.NPCMoviePlayer('tutorial_mickey', base.localAvatar, self.npc)
+        self.guideMovie = QuestParser.NPCMoviePlayer('tutorial_guide', base.localAvatar, self.npc)
         place = base.cr.playGame.getPlace()
         if place and hasattr(place, 'fsm') and place.fsm.getCurrentState().getName():
             self.notify.info('Tutorial movie: Place ready.')
@@ -142,7 +141,7 @@ class DistributedTutorialInterior(DistributedObject.DistributedObject):
 
     def playMovie(self):
         self.notify.info('Tutorial movie: Play.')
-        self.mickeyMovie.play()
+        self.guideMovie.play()
 
     def createSuit(self):
         self.suit = Suit.Suit()

@@ -448,7 +448,7 @@ class FireworkShowMixin:
     #####################################################
 
     def __checkDDFog(self):
-        # Ok, Donald's Dock has fog that gets in the way of the fireworks
+        # Ok, Moonlight Dock has fog that gets in the way of the fireworks
         # We need to color it darker so we can see the show
         from toontown.hood import DDHood
 

@@ -187,10 +187,10 @@ class DistributedCashbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
             style = ToontownGlobals.ToontownCentral
             healAmount = 3
         elif goon.strength <= 15:
-            style = random.choice([ToontownGlobals.DonaldsDock, ToontownGlobals.DaisyGardens, ToontownGlobals.MinniesMelodyland])
+            style = random.choice([ToontownGlobals.MoonlightDock, ToontownGlobals.BlossomGardens, ToontownGlobals.Melodyland])
             healAmount = 10
         else:
-            style = random.choice([ToontownGlobals.TheBrrrgh, ToontownGlobals.DonaldsDreamland])
+            style = random.choice([ToontownGlobals.TheBrrrgh, ToontownGlobals.Dreamland])
             healAmount = 12
         if self.recycledTreasures:
             treasure = self.recycledTreasures.pop(0)

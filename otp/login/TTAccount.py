@@ -13,7 +13,7 @@ if configAccountServer:
     accountServer = configAccountServer
     print('TTAccount: overriding accountServer from config: ', accountServer)
 if not accountServer:
-    accountServer = 'https://toontown.go.com'
+    accountServer = 'http://localhost'
     print('TTAccount: default accountServer: ', accountServer)
 accountServer = URLSpec(accountServer, 1)
 

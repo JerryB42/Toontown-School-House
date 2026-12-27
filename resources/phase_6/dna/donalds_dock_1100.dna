@@ -372,7 +372,10 @@ group "donaldsDock" [
       width [ 49.1836 ]
       height [ 49.1836 ]
       text [
-       letters [ "D" ]
+       letters [ "M" ]
+      ]
+      text [
+       letters [ "O" ]
       ]
       text [
        letters [ "O" ]
@@ -381,19 +384,19 @@ group "donaldsDock" [
        letters [ "N" ]
       ]
       text [
-       letters [ "A" ]
-      ]
-      text [
        letters [ "L" ]
       ]
       text [
-       letters [ "D" ]
+       letters [ "I" ]
       ]
       text [
-       letters [ "'" ]
+       letters [ "G" ]
       ]
       text [
-       letters [ "S" ]
+       letters [ "H" ]
+      ]
+      text [
+       letters [ "T" ]
       ]
       text [
        letters [ " " ]
@@ -758,19 +761,25 @@ group "donaldsDock" [
        width [ 25 ]
        height [ 25 ]
        text [
-        letters [ "D" ]
+        letters [ "B" ]
        ]
        text [
-        letters [ "A" ]
+        letters [ "L" ]
        ]
        text [
-        letters [ "I" ]
+        letters [ "O" ]
        ]
        text [
         letters [ "S" ]
        ]
        text [
-        letters [ "Y" ]
+        letters [ "S" ]
+       ]
+       text [
+        letters [ "O" ]
+       ]
+       text [
+        letters [ "M" ]
        ]
        text [
         letters [ " " ]
@@ -1480,39 +1489,6 @@ group "donaldsDock" [
        ]
        text [
         letters [ "N" ]
-       ]
-       text [
-        letters [ " " ]
-       ]
-       text [
-        letters [ " " ]
-       ]
-       text [
-        letters [ "M" ]
-       ]
-       text [
-        letters [ "I" ]
-       ]
-       text [
-        letters [ "N" ]
-       ]
-       text [
-        letters [ "N" ]
-       ]
-       text [
-        letters [ "I" ]
-       ]
-       text [
-        letters [ "E" ]
-       ]
-       text [
-        letters [ "'" ]
-       ]
-       text [
-        letters [ "S" ]
-       ]
-       text [
-        letters [ " " ]
        ]
       ]
       baseline [

@@ -438,33 +438,6 @@ group "theBurrrgh" [
        letters [ "M" ]
       ]
       text [
-       letters [ "I" ]
-      ]
-      text [
-       letters [ "N" ]
-      ]
-      text [
-       letters [ "N" ]
-      ]
-      text [
-       letters [ "I" ]
-      ]
-      text [
-       letters [ "E" ]
-      ]
-      text [
-       letters [ "'" ]
-      ]
-      text [
-       letters [ "S" ]
-      ]
-      text [
-       letters [ " " ]
-      ]
-      text [
-       letters [ "M" ]
-      ]
-      text [
        letters [ "E" ]
       ]
       text [
@@ -1788,7 +1761,7 @@ group "theBurrrgh" [
    ]
    landmark_building "tb8:toon_landmark_BR_A1_DNARoot" [
     code [ "toon_landmark_BR_A1" ]
-    title [ "Pluto's Place" ]
+    title [ "Polar Place" ]
     pos [ 300 390 0 ]
     nhpr [ -0 0 -0 ]
     door [
@@ -1808,22 +1781,16 @@ group "theBurrrgh" [
        letters [ "P" ]
       ]
       text [
-       letters [ "L" ]
-      ]
-      text [
-       letters [ "U" ]
-      ]
-      text [
-       letters [ "T" ]
-      ]
-      text [
        letters [ "O" ]
       ]
       text [
-       letters [ "'" ]
+       letters [ "L" ]
       ]
       text [
-       letters [ "S" ]
+       letters [ "A" ]
+      ]
+      text [
+       letters [ "R" ]
       ]
       text [
        letters [ " " ]

@@ -149,7 +149,7 @@ shows = {
             ( 0.2, CIRCLELARGE, BLUE, BLUE, 16, 0, 0, 100 )
         ),
         
-        # Daisy Garden
+        # Blossom Gardens
         (
             ( 1, ROCKET, WHITE, YELLOW, 3, 1, 92, 0 ),
             ( 0.8, ROCKET, WHITE, YELLOW, 3, 1, 92, 0 ),
@@ -375,7 +375,7 @@ shows = {
             ( 0.2, POP, WHITE, WHITE, 20, 0, 0, 90 ),
         ),
         
-        # Minnies Melodyland
+        # Melodyland
         (
             ( 3, ROCKET, WHITE, YELLOW, 5, 114, -70, -10 ),
             ( 0.5, ROCKET, WHITE, YELLOW, 5, 118, -39, -10 ),
@@ -626,7 +626,7 @@ shows = {
             ( 1, CIRCLESPRITE, WHITE, SNOWFLAKE, 30, -117, -39, 110 ),
         ),
         
-        # Donalds Dock
+        # Moonlight Dock
         (
              ( 1, ROCKET, WHITE, YELLOW, 3, -23, 3, 0 ),
              ( 0.5, ROCKET, WHITE, YELLOW, 3, -23, 3, 0 ),
@@ -929,7 +929,7 @@ shows = {
             ( 0.19, CIRCLELARGE, BLUE, BLUE, 5.00, 66.08, 0.98, 68.80 ),
         ),
         
-        # Daisy Garden
+        # Blossom Gardens
         (
             ( 3, ROCKET, RED, WHITE, 1, 1.44, 92.5, -5 ),
             ( 1, ROCKET, WHITE, WHITE, 2, 1.44, 92.5, -5 ),
@@ -1232,7 +1232,7 @@ shows = {
             ( 0.06, RING, BLUE, BLUE, 5.00, -89.41, -0.94, 44.71 ),
         ),
         
-        # Minnies Melodyland
+        # Melodyland
         (
             ( 0.56, CIRCLELARGE, WHITE, PEACH, 10.00, 137.92, -20.14, 107.40 ),
             ( 0.94, CIRCLE, PEACH, PEACH, 10.00, 137.92, 63.27, 50.69 ),
@@ -1528,7 +1528,7 @@ shows = {
             ( 0.12, CIRCLESPRITE, WHITE, SNOWFLAKE, 55, -107.67, -19.76, 110 ),
             ( 0.09, CIRCLESPRITE, WHITE, SNOWFLAKE, 55, -127.67, -39.76, 110 ),
         ),
-        # Donalds Dock
+        # Moonlight Dock
         (
             ( 4.5, ROCKET, YELLOW, WHITE, 5, 0, 190, 0 ),
             ( 0.5, ROCKET, YELLOW, WHITE, 5, 14.69, 179.71, 0 ),

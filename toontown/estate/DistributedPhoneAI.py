@@ -94,7 +94,7 @@ class DistributedPhoneAI(DistributedFurnitureItemAI):
             self.sendUpdateToAvatarId(avId, 'freeAvatar', [])
             return
 
-        self.air.questManager.toonCalledClarabelle(av)
+        self.air.questManager.toonCalledShopkeeper(av)
         house = self.air.doId2do.get(houseId)
         self.avId = avId
         self.d_setMovie(PhoneGlobals.PHONE_MOVIE_PICKUP, avId)

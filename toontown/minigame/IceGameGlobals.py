@@ -28,32 +28,32 @@ ExpandFeetPerSec = 5
 ScoreCountUpRate = 0.15
 ShowScoresDuration = 4.0
 NumTreasures = {ToontownGlobals.ToontownCentral: 2,
- ToontownGlobals.DonaldsDock: 2,
- ToontownGlobals.DaisyGardens: 2,
- ToontownGlobals.MinniesMelodyland: 2,
+ ToontownGlobals.MoonlightDock: 2,
+ ToontownGlobals.BlossomGardens: 2,
+ ToontownGlobals.Melodyland: 2,
  ToontownGlobals.TheBrrrgh: 1,
- ToontownGlobals.DonaldsDreamland: 1}
+ ToontownGlobals.Dreamland: 1}
 NumPenalties = {ToontownGlobals.ToontownCentral: 0,
- ToontownGlobals.DonaldsDock: 1,
- ToontownGlobals.DaisyGardens: 1,
- ToontownGlobals.MinniesMelodyland: 1,
+ ToontownGlobals.MoonlightDock: 1,
+ ToontownGlobals.BlossomGardens: 1,
+ ToontownGlobals.Melodyland: 1,
  ToontownGlobals.TheBrrrgh: 2,
- ToontownGlobals.DonaldsDreamland: 2}
+ ToontownGlobals.Dreamland: 2}
 Obstacles = {ToontownGlobals.ToontownCentral: (),
- ToontownGlobals.DonaldsDock: ((0, 0),),
- ToontownGlobals.DaisyGardens: ((MinWall[0] / 2, 0), (MaxWall[0] / 2, 0)),
- ToontownGlobals.MinniesMelodyland: ((0, MinWall[1] / 2), (0, MaxWall[1] / 2)),
+ ToontownGlobals.MoonlightDock: ((0, 0),),
+ ToontownGlobals.BlossomGardens: ((MinWall[0] / 2, 0), (MaxWall[0] / 2, 0)),
+ ToontownGlobals.Melodyland: ((0, MinWall[1] / 2), (0, MaxWall[1] / 2)),
  ToontownGlobals.TheBrrrgh: ((MinWall[0] / 2, 0),
                              (MaxWall[0] / 2, 0),
                              (0, MinWall[1] / 2),
                              (0, MaxWall[1] / 2)),
- ToontownGlobals.DonaldsDreamland: ((MinWall[0] / 2, MinWall[1] / 2),
+ ToontownGlobals.Dreamland: ((MinWall[0] / 2, MinWall[1] / 2),
                                     (MinWall[0] / 2, MaxWall[1] / 2),
                                     (MaxWall[0] / 2, MinWall[1] / 2),
                                     (MaxWall[0] / 2, MaxWall[1] / 2))}
 ObstacleShapes = {ToontownGlobals.ToontownCentral: True,
- ToontownGlobals.DonaldsDock: True,
- ToontownGlobals.DaisyGardens: True,
- ToontownGlobals.MinniesMelodyland: True,
+ ToontownGlobals.MoonlightDock: True,
+ ToontownGlobals.BlossomGardens: True,
+ ToontownGlobals.Melodyland: True,
  ToontownGlobals.TheBrrrgh: False,
- ToontownGlobals.DonaldsDreamland: False}
+ ToontownGlobals.Dreamland: False}

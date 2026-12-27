@@ -47,7 +47,7 @@ class ToontownLauncher(LauncherBase):
     LauncherPhases = [3, 3.5, 4, 5, 5.5, 6, 7, 8, 9, 10, 11, 12, 13]
     TmpOverallMap = [0.25, 0.15, 0.12, 0.17, 0.08, 0.07, 0.05, 0.05, 0.017,
                      0.011, 0.01, 0.012, 0.01]
-    RegistryKey = 'Software\\Disney\\Disney Online\\Toontown'
+    RegistryKey = 'Software\\Toontown Afterhours'
     ForegroundSleepTime = 0.01
     Localizer = TTLocalizer
     VerifyFiles = 1
@@ -70,7 +70,7 @@ class ToontownLauncher(LauncherBase):
         self.game1DoneKey = 'GAME1_DONE'
         self.game2DoneKey = 'GAME2_DONE'
         self.tutorialCompleteKey = 'TUTORIAL_DONE'
-        self.toontownRegistryKey = 'Software\\Disney\\Disney Online\\Toontown'
+        self.toontownRegistryKey = 'Software\\Toontown Afterhours'
         if self.testServerFlag:
             self.toontownRegistryKey = '%s%s' % (self.toontownRegistryKey, 'Test')
         self.toontownRegistryKey = '%s%s' % (self.toontownRegistryKey, self.getProductName())

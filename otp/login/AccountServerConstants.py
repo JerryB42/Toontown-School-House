@@ -23,7 +23,7 @@ class AccountServerConstants(RemoteValueSet):
          'priceFirstMonth': '9.95',
          'pricePerMonth': '9.95'}
         noquery = 1
-        if cr.productName == 'DisneyOnline-US':
+        if cr.productName == 'ToontownOnline-US':
             if base.config.GetBool('tt-specific-login', 0):
                 pass
             else:

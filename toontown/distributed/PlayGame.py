@@ -30,12 +30,12 @@ from toontown.parties.PartyGlobals import GoToPartyStatus
 class PlayGame(StateData.StateData):
     notify = DirectNotifyGlobal.directNotify.newCategory('PlayGame')
     Hood2ClassDict = {ToontownGlobals.ToontownCentral: TTHood.TTHood,
-     ToontownGlobals.DonaldsDock: DDHood.DDHood,
+     ToontownGlobals.MoonlightDock: DDHood.DDHood,
      ToontownGlobals.TheBrrrgh: BRHood.BRHood,
-     ToontownGlobals.MinniesMelodyland: MMHood.MMHood,
-     ToontownGlobals.DaisyGardens: DGHood.DGHood,
-     ToontownGlobals.DonaldsDreamland: DLHood.DLHood,
-     ToontownGlobals.GoofySpeedway: GSHood.GSHood,
+     ToontownGlobals.Melodyland: MMHood.MMHood,
+     ToontownGlobals.BlossomGardens: DGHood.DGHood,
+     ToontownGlobals.Dreamland: DLHood.DLHood,
+     ToontownGlobals.ToontownSpeedway: GSHood.GSHood,
      ToontownGlobals.OutdoorZone: OZHood.OZHood,
      ToontownGlobals.Tutorial: TutorialHood.TutorialHood,
      ToontownGlobals.MyEstate: EstateHood.EstateHood,
@@ -46,12 +46,12 @@ class PlayGame(StateData.StateData):
      ToontownGlobals.GolfZone: GZHood.GZHood,
      ToontownGlobals.PartyHood: PartyHood.PartyHood}
     Hood2StateDict = {ToontownGlobals.ToontownCentral: 'TTHood',
-     ToontownGlobals.DonaldsDock: 'DDHood',
+     ToontownGlobals.MoonlightDock: 'DDHood',
      ToontownGlobals.TheBrrrgh: 'BRHood',
-     ToontownGlobals.MinniesMelodyland: 'MMHood',
-     ToontownGlobals.DaisyGardens: 'DGHood',
-     ToontownGlobals.DonaldsDreamland: 'DLHood',
-     ToontownGlobals.GoofySpeedway: 'GSHood',
+     ToontownGlobals.Melodyland: 'MMHood',
+     ToontownGlobals.BlossomGardens: 'DGHood',
+     ToontownGlobals.Dreamland: 'DLHood',
+     ToontownGlobals.ToontownSpeedway: 'GSHood',
      ToontownGlobals.OutdoorZone: 'OZHood',
      ToontownGlobals.Tutorial: 'TutorialHood',
      ToontownGlobals.MyEstate: 'EstateHood',
@@ -263,7 +263,7 @@ class PlayGame(StateData.StateData):
             elif ZoneUtil.isCogHQZone(zoneId):
                 loader.beginBulkLoad('hood', TTLocalizer.HeadingToHood % {'to': toHoodPhrase,
                  'hood': hoodName}, count, 1, TTLocalizer.TIP_COGHQ)
-            elif ZoneUtil.isGoofySpeedwayZone(zoneId):
+            elif ZoneUtil.isToontownSpeedwayZone(zoneId):
                 loader.beginBulkLoad('hood', TTLocalizer.HeadingToHood % {'to': toHoodPhrase,
                  'hood': hoodName}, count, 1, TTLocalizer.TIP_KARTING)
             else:

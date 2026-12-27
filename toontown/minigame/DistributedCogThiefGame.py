@@ -98,15 +98,15 @@ class DistributedCogThiefGame(DistributedMinigame):
         zone = self.getSafezoneId()
         if zone == ToontownGlobals.ToontownCentral:
             self.gameBoard.find('**/floor_TT').show()
-        elif zone == ToontownGlobals.DonaldsDock:
+        elif zone == ToontownGlobals.MoonlightDock:
             self.gameBoard.find('**/floor_DD').show()
-        elif zone == ToontownGlobals.DaisyGardens:
+        elif zone == ToontownGlobals.BlossomGardens:
             self.gameBoard.find('**/floor_DG').show()
-        elif zone == ToontownGlobals.MinniesMelodyland:
+        elif zone == ToontownGlobals.Melodyland:
             self.gameBoard.find('**/floor_MM').show()
         elif zone == ToontownGlobals.TheBrrrgh:
             self.gameBoard.find('**/floor_BR').show()
-        elif zone == ToontownGlobals.DonaldsDreamland:
+        elif zone == ToontownGlobals.Dreamland:
             self.gameBoard.find('**/floor_DL').show()
         else:
             self.gameBoard.find('**/floor_TT').show()

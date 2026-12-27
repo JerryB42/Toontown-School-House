@@ -36,7 +36,7 @@ class QuestManagerAI:
                                     quest.getHolderType() == 'type' and quest.getHolder() == suit['type']) or (
                                     quest.getHolderType() == 'track' and quest.getHolder() == suit['track']) or (
                                     quest.getHolderType() == 'level' and quest.getHolder() <= suit['level']):
-                                # This seems to be how Disney did it.
+                                # This seems to be how the original game did it.
                                 progress = toon.quests[index][4] & pow(2, 16) - 1
                                 completion = quest.testRecover(progress)
                                 if completion[0]:
@@ -243,7 +243,7 @@ class QuestManagerAI:
 
                 if quest.isLocationMatch(zoneId):
                     if quest.getHolder() == Quests.AnyFish:
-                        # This seems to be how Disney did it.
+                        # This seems to be how the original game did it.
                         progress = toon.quests[index][4] & pow(2, 16) - 1
                         completion = quest.testRecover(progress)
                         if completion[0]:
@@ -256,7 +256,7 @@ class QuestManagerAI:
 
         return 0
 
-    def toonCalledClarabelle(self, toon):
+    def toonCalledShopkeeper(self, toon):
         for index, quest in enumerate(self.__toonQuestsList2Quests(toon.quests)):
             if isinstance(quest, Quests.PhoneQuest):
                 self.__incrementQuestProgress(toon.quests[index])

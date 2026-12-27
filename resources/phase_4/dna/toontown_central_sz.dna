@@ -408,12 +408,12 @@ group "toontownCentral" [
       color [ 0.00392157 0.403922 0.803922 1 ]
       pos [ 2.07014 0 0.591417 ]
       nhpr [ 0 0 0.828508 ]
-      scale [ 2.67969 1 2.12201 ]
+      scale [ 2.05 1 2.05 ]
       width [ 38.5314 ]
       height [ 38.5314 ]
       flags [ "b" ]
       text [
-       letters [ "G" ]
+       letters [ "T" ]
       ]
       text [
        letters [ "o" ]
@@ -422,10 +422,19 @@ group "toontownCentral" [
        letters [ "o" ]
       ]
       text [
-       letters [ "f" ]
+       letters [ "n" ]
       ]
       text [
-       letters [ "y" ]
+       letters [ "t" ]
+      ]
+      text [
+       letters [ "o" ]
+      ]
+      text [
+       letters [ "w" ]
+      ]
+      text [
+       letters [ "n" ]
       ]
      ]
      baseline [
@@ -851,19 +860,19 @@ group "toontownCentral" [
       width [ 19.1721 ]
       height [ 19.1721 ]
       text [
-       letters [ "m" ]
+       letters [ "f" ]
+      ]
+      text [
+       letters [ "l" ]
       ]
       text [
        letters [ "i" ]
       ]
       text [
-       letters [ "c" ]
+       letters [ "p" ]
       ]
       text [
-       letters [ "k" ]
-      ]
-      text [
-       letters [ "e" ]
+       letters [ "p" ]
       ]
       text [
        letters [ "y" ]

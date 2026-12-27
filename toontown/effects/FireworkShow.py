@@ -127,7 +127,7 @@ class FireworkShow(NodePath):
             [FireworkType.DiademPeony, Vec3(-30,0,120), rP(), rS(), rC(), rC(),  2.5, 0.15],
             [FireworkType.DiademPeony, Vec3(-90,0,140), rP(), rS(), rC(), rC(),  2.5, 3.00],   
             
-            [FireworkType.Mickey, Vec3(0,0,100), rP(), 1.4, rC(), rC(),  2.0, 10.0],
+            [FireworkType.TripleBurst, Vec3(0,0,100), rP(), 1.4, rC(), rC(),  2.0, 10.0],
             
             # [FireworkType.DiademChrysanthemum, rV(), rP(), rS(), rC(), rC(),  rT(), 0.5],
             # [FireworkType.Ring, rV(), rP(), rS(), rC(), rC(),  rT(), 0.5],
@@ -137,7 +137,7 @@ class FireworkShow(NodePath):
             # [FireworkType.GlowFlare, rV(), rP(), rS(), rC(), rC(),  rT(), 0.5],
             # [FireworkType.PalmTree, rV(), rP(), rS(), rC(), rC(),  rT(), 0.5],
             # [FireworkType.AmericanFlag, rV(), rP(), rS(), rC(), rC(),  rT(), 5],
-            # [FireworkType.Mickey, rV(), rP(), rS(), rC(), rC(),  rT(), 7],
+            # [FireworkType.TripleBurst, rV(), rP(), rS(), rC(), rC(),  rT(), 7],
             ],
             
             PartyGlobals.FireworkShows.Summer: [
@@ -166,7 +166,7 @@ class FireworkShow(NodePath):
             [FireworkType.AdvancedPeony, Vec3(0,0,90), rP(), rS(), rC(), rC(),  rT(),0.25],
             [FireworkType.AdvancedPeony, Vec3(90,0,110), rP(), rS(), rC(), rC(),  rT(), 4.0],
             
-            [FireworkType.Mickey, Vec3(70,0,120), rP(), rS(), rC(), rC(),  rT(), 3.0],
+            [FireworkType.TripleBurst, Vec3(70,0,120), rP(), rS(), rC(), rC(),  rT(), 3.0],
             
             [FireworkType.DiademPeony, Vec3(90,0,120), rP(), rS(), rC(), rC(),  rT(), 0.15],
             [FireworkType.DiademPeony, Vec3(-30,0,120), rP(), rS(), rC(), rC(),  rT(), 0.15],
@@ -232,7 +232,7 @@ class FireworkShow(NodePath):
             [FireworkType.DiademChrysanthemum, Vec3(-70,0,130), Vec3(0,0,0), rS(), rC(), rC(),  rT(), 0.5],
             [FireworkType.DiademChrysanthemum, Vec3(120,50,100), Vec3(0,0,0), rS(), rC(), rC(),  1.5, 3.5],
             
-            [FireworkType.Mickey, Vec3(70,0,120), rP(), rS(), rC(), rC(),  rT(), 3.5],
+            [FireworkType.TripleBurst, Vec3(70,0,120), rP(), rS(), rC(), rC(),  rT(), 3.5],
             
             [FireworkType.DiademPeony, Vec3(90,0,120), rP(), rS(), rC(), rC(),  rT(), 0.15],
             [FireworkType.DiademPeony, Vec3(-30,0,120), rP(), rS(), rC(), rC(),  rT(), 0.15],

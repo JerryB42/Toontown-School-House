@@ -19,8 +19,8 @@ def showFriendSecret(secretType = AvatarSecret):
         chatMgr.fsm.request('trueFriendTeaserPanel')
     elif not base.cr.isParentPasswordSet():
         chatMgr = base.localAvatar.chatMgr
-        if base.cr.productName in ['DisneyOnline-AP',
-         'DisneyOnline-UK',
+        if base.cr.productName in ['ToontownOnline-AP',
+         'ToontownOnline-UK',
          'JP',
          'DE',
          'BR',
@@ -36,8 +36,8 @@ def showFriendSecret(secretType = AvatarSecret):
             chatMgr.fsm.request('noSecretChatAtAll')
     elif not base.cr.allowSecretChat():
         chatMgr = base.localAvatar.chatMgr
-        if base.cr.productName in ['DisneyOnline-AP',
-         'DisneyOnline-UK',
+        if base.cr.productName in ['ToontownOnline-AP',
+         'ToontownOnline-UK',
          'JP',
          'DE',
          'BR',

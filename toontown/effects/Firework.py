@@ -3,7 +3,7 @@
 # Created: 06/18/09
 #
 # Purpose: This class is used to directly import the fireworks used in 
-#          Pirates of the Carribean Online. I haven't depracated the way Toontown
+#          the pirate game. I haven't depracated the way Toontown
 #          natively did fireworks using Fireworks.py. Simply use the Fireworks.py class 
 #          to create Toontown's old fireworks style or use Firework.py to create
 #          Pirate's style fireworks.  
@@ -193,38 +193,38 @@ class Firework(NodePath):
                 self.fireworkEffects.append(firework)
                 self.fireworkIval.append(firework.getFireworkMainIval())
 
-            # Mickey - sequence of 3 Peony fireworks forming the shape of Mickey's head
+            # TripleBurst - 3 Peony fireworks side by side, the middle one highest
             # --------------------------------------------------------------------
-            elif (self.typeId == FireworkType.Mickey):
-                head = FireworkEffect(FireworkBurstType.PeonyShell,
+            elif (self.typeId == FireworkType.TripleBurst):
+                middle = FireworkEffect(FireworkBurstType.PeonyShell,
                                       FireworkTrailType.Glow,
-                                      velocity = Vec3(0,0,80*self.scale),
-                                      scale = self.scale/1.2,
+                                      velocity = Vec3(0,0,120*self.scale),
+                                      scale = self.scale/1.4,
                                       primaryColor = self.primaryColor,
                                       secondaryColor = self.secondaryColor,
                                       burstDelay = 1.5)
-                leftEar = FireworkEffect(FireworkBurstType.PeonyShell,
+                left = FireworkEffect(FireworkBurstType.PeonyShell,
                                          FireworkTrailType.Glow,
-                                         velocity = Vec3(-25*self.scale,0,115*self.scale),
-                                         scale = self.scale/1.6,
+                                         velocity = Vec3(-45*self.scale,0,85*self.scale),
+                                         scale = self.scale/1.4,
                                          primaryColor = self.primaryColor,
                                          secondaryColor = self.secondaryColor,
                                          burstDelay = 1.7)
-                rightEar = FireworkEffect(FireworkBurstType.PeonyShell,
+                right = FireworkEffect(FireworkBurstType.PeonyShell,
                                           FireworkTrailType.Glow,
-                                          velocity = Vec3(25*self.scale,0,115*self.scale),
-                                          scale = self.scale/1.6,
+                                          velocity = Vec3(45*self.scale,0,85*self.scale),
+                                          scale = self.scale/1.4,
                                           primaryColor = self.primaryColor,
                                           secondaryColor = self.secondaryColor,
                                           burstDelay = 1.7)
-                head.reparentTo(self)
-                leftEar.reparentTo(self)
-                rightEar.reparentTo(self)
-                self.fireworkEffects=self.fireworkEffects+[head, leftEar, rightEar]
+                middle.reparentTo(self)
+                left.reparentTo(self)
+                right.reparentTo(self)
+                self.fireworkEffects=self.fireworkEffects+[middle, left, right]
                 fireworkParallel = Parallel()
-                fireworkParallel.append(head.getFireworkMainIval())
-                fireworkParallel.append(leftEar.getFireworkMainIval())
-                fireworkParallel.append(rightEar.getFireworkMainIval())
+                fireworkParallel.append(middle.getFireworkMainIval())
+                fireworkParallel.append(left.getFireworkMainIval())
+                fireworkParallel.append(right.getFireworkMainIval())
                 self.fireworkIval.append(fireworkParallel)
 
             # PirateSkull - sequence of 3 fireworks forming pirate skull symbol

@@ -4,7 +4,7 @@ from toontown.launcher.TTOffLauncherBase import TTOffLauncherBase
 from toontown.toonbase import TTLocalizer
 
 class TTOffQuickLauncher(TTOffLauncherBase):
-    GameName = 'Toontown Online'
+    GameName = 'Toontown Afterhours'
     ForegroundSleepTime = 0.001
     Localizer = TTLocalizer
 

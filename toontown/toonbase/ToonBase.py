@@ -16,6 +16,7 @@ from toontown.toonbase import ToontownAccess
 from toontown.toonbase import TTLocalizer
 from toontown.toonbase import ToontownBattleGlobals
 from toontown.toonbase import ToontownSettings
+from toontown.toonbase import Controls
 from toontown.launcher import ToontownDownloadWatcher
 import tempfile
 import atexit
@@ -67,6 +68,7 @@ class ToonBase(OTPBase.OTPBase):
         if self.config.GetBool('want-particles', 1) == 1:
             self.notify.debug('Enabling particles')
             self.enableParticles()
+        self.controls = Controls.Controls(self.settings)
         self.accept(ToontownGlobals.ScreenshotHotkey, self.takeScreenShot)
         self.accept('panda3d-render-error', self.panda3dRenderError)
         oldLoader = self.loader

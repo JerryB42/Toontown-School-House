@@ -98,11 +98,11 @@ class NewsPageButtonManager(FSM.FSM):
     def hideNewIssueButton(self):
         if hasattr(self, 'newIssueButton') and self.newIssueButton:
             self.newIssueButton.hide()
-            localAvatar.clarabelleNewsPageCollision(False)
+            localAvatar.shopkeeperNewsPageCollision(False)
 
     def __showNewIssueButton(self):
         self.newIssueButton.show()
-        localAvatar.clarabelleNewsPageCollision(True)
+        localAvatar.shopkeeperNewsPageCollision(True)
 
     def hideAllButtons(self):
         if not self.buttonsLoaded:

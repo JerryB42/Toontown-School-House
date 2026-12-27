@@ -674,19 +674,25 @@ group "daisysGarden" [
       width [ 46.0126 ]
       height [ 46.0126 ]
       text [
-       letters [ "D" ]
+       letters [ "B" ]
       ]
       text [
-       letters [ "A" ]
+       letters [ "L" ]
       ]
       text [
-       letters [ "I" ]
+       letters [ "O" ]
       ]
       text [
        letters [ "S" ]
       ]
       text [
-       letters [ "Y" ]
+       letters [ "S" ]
+      ]
+      text [
+       letters [ "O" ]
+      ]
+      text [
+       letters [ "M" ]
       ]
       text [
        letters [ " " ]

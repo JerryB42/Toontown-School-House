@@ -380,7 +380,7 @@ class DistributedParty(DistributedObject.DistributedObject):
         self.partyClockModel.stash()
 
     def getTimer(self, parent):
-        timeFont = ToontownGlobals.getMinnieFont()
+        timeFont = ToontownGlobals.getTitleFont()
         timer = {}
         timer["minute"] = DirectLabel(
             parent=parent,

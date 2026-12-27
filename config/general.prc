@@ -1,5 +1,5 @@
 # This is the PRC configuration file for settings that are
-# used by both developer & production instances of Toontown Online.
+# used by both developer & production instances of Toontown Afterhours.
 
 # Window settings
 win-origin -1 -1

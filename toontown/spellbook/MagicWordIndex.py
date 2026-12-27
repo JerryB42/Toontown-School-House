@@ -11,7 +11,6 @@ from otp.otpbase import OTPLocalizer
 from otp.otpbase import OTPGlobals
 
 from toontown.battle import SuitBattleGlobals
-from toontown.char import CharDNA
 from toontown.coghq import CogDisguiseGlobals
 from toontown.effects import FireworkShows
 from toontown.estate import GardenGlobals

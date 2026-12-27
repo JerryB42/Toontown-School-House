@@ -165,7 +165,7 @@ class FriendInviter(DirectFrame):
         self.bCancel.setPos(0.35, 0.0, -0.05)
         self.bCancel.show()
         self.bToon.show()
-        if self.wantPlayerFriends and base.cr.productName != 'DisneyOnline-UK' and base.cr.productName != 'DisneyOnline-AP':
+        if self.wantPlayerFriends and base.cr.productName != 'ToontownOnline-UK' and base.cr.productName != 'ToontownOnline-AP':
             self.bPlayer.show()
         else:
             self.__handleToon()
@@ -174,7 +174,7 @@ class FriendInviter(DirectFrame):
     def exitBegin(self):
         self.ignore(self.avDisableName)
         self.bToon.hide()
-        if self.wantPlayerFriends and base.cr.productName != 'DisneyOnline-UK' and base.cr.productName != 'DisneyOnline-AP':
+        if self.wantPlayerFriends and base.cr.productName != 'ToontownOnline-UK' and base.cr.productName != 'ToontownOnline-AP':
             self.bPlayer.hide()
         self.bCancel.setPos(0.0, 0.0, -0.1)
         self.bCancel.hide()

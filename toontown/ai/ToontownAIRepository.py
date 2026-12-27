@@ -161,7 +161,7 @@ class ToontownAIRepository(ToontownInternalRepository):
         self.notify.info('Making district available...')
         self.district.b_setAvailable(1)
         ErrorIsolation.enable()
-        self.notify.info('District is now ready. Have fun in Toontown Online!')
+        self.notify.info('District is now ready. Have fun in Toontown Afterhours!')
 
     def createLocals(self):
         """
@@ -330,26 +330,26 @@ class ToontownAIRepository(ToontownInternalRepository):
         )
         self.createHood(TTHoodDataAI, ToontownGlobals.ToontownCentral)
 
-        # Donald's Dock
-        self.zoneTable[ToontownGlobals.DonaldsDock] = (
-            (ToontownGlobals.DonaldsDock, 1, 0), (ToontownGlobals.BarnacleBoulevard, 1, 1),
+        # Moonlight Dock
+        self.zoneTable[ToontownGlobals.MoonlightDock] = (
+            (ToontownGlobals.MoonlightDock, 1, 0), (ToontownGlobals.BarnacleBoulevard, 1, 1),
             (ToontownGlobals.SeaweedStreet, 1, 1), (ToontownGlobals.LighthouseLane, 1, 1)
         )
-        self.createHood(DDHoodDataAI, ToontownGlobals.DonaldsDock)
+        self.createHood(DDHoodDataAI, ToontownGlobals.MoonlightDock)
 
-        # Daisy Gardens
-        self.zoneTable[ToontownGlobals.DaisyGardens] = (
-            (ToontownGlobals.DaisyGardens, 1, 0), (ToontownGlobals.ElmStreet, 1, 1),
+        # Blossom Gardens
+        self.zoneTable[ToontownGlobals.BlossomGardens] = (
+            (ToontownGlobals.BlossomGardens, 1, 0), (ToontownGlobals.ElmStreet, 1, 1),
             (ToontownGlobals.MapleStreet, 1, 1), (ToontownGlobals.OakStreet, 1, 1)
         )
-        self.createHood(DGHoodDataAI, ToontownGlobals.DaisyGardens)
+        self.createHood(DGHoodDataAI, ToontownGlobals.BlossomGardens)
 
-        # Minnie's Melodyland
-        self.zoneTable[ToontownGlobals.MinniesMelodyland] = (
-            (ToontownGlobals.MinniesMelodyland, 1, 0), (ToontownGlobals.AltoAvenue, 1, 1),
+        # Melodyland
+        self.zoneTable[ToontownGlobals.Melodyland] = (
+            (ToontownGlobals.Melodyland, 1, 0), (ToontownGlobals.AltoAvenue, 1, 1),
             (ToontownGlobals.BaritoneBoulevard, 1, 1), (ToontownGlobals.TenorTerrace, 1, 1)
         )
-        self.createHood(MMHoodDataAI, ToontownGlobals.MinniesMelodyland)
+        self.createHood(MMHoodDataAI, ToontownGlobals.Melodyland)
 
         # The Brrrgh
         self.zoneTable[ToontownGlobals.TheBrrrgh] = (
@@ -358,12 +358,12 @@ class ToontownAIRepository(ToontownInternalRepository):
         )
         self.createHood(BRHoodDataAI, ToontownGlobals.TheBrrrgh)
 
-        # Donald's Dreamland
-        self.zoneTable[ToontownGlobals.DonaldsDreamland] = (
-            (ToontownGlobals.DonaldsDreamland, 1, 0), (ToontownGlobals.LullabyLane, 1, 1),
+        # Dreamland
+        self.zoneTable[ToontownGlobals.Dreamland] = (
+            (ToontownGlobals.Dreamland, 1, 0), (ToontownGlobals.LullabyLane, 1, 1),
             (ToontownGlobals.PajamaPlace, 1, 1)
         )
-        self.createHood(DLHoodDataAI, ToontownGlobals.DonaldsDreamland)
+        self.createHood(DLHoodDataAI, ToontownGlobals.Dreamland)
 
         # Sellbot HQ
         self.zoneTable[ToontownGlobals.SellbotHQ] = (
@@ -389,25 +389,25 @@ class ToontownAIRepository(ToontownInternalRepository):
         )
         self.createHood(BossbotHQDataAI, ToontownGlobals.BossbotHQ)
 
-        # Goofy Speedway
-        self.zoneTable[ToontownGlobals.GoofySpeedway] = (
-            (ToontownGlobals.GoofySpeedway, 1, 0),
+        # Toontown Speedway
+        self.zoneTable[ToontownGlobals.ToontownSpeedway] = (
+            (ToontownGlobals.ToontownSpeedway, 1, 0),
         )
-        self.createHood(GSHoodDataAI, ToontownGlobals.GoofySpeedway)
+        self.createHood(GSHoodDataAI, ToontownGlobals.ToontownSpeedway)
 
-        # Chip 'n Dale's Acorn Acres
+        # Acorn Acres
         self.zoneTable[ToontownGlobals.OutdoorZone] = (
             (ToontownGlobals.OutdoorZone, 1, 0),
         )
         self.createHood(OZHoodDataAI, ToontownGlobals.OutdoorZone)
 
-        # Chip 'n Dale's MiniGolf
+        # Acorn MiniGolf
         self.zoneTable[ToontownGlobals.GolfZone] = (
             (ToontownGlobals.GolfZone, 1, 0),
         )
         self.createHood(GZHoodDataAI, ToontownGlobals.GolfZone)
 
-        # Welcome Valley hoods (Toontown Central & Goofy Speedway)
+        # Welcome Valley hoods (Toontown Central & Toontown Speedway)
         self.notify.info('Creating ' + TTLocalizer.WelcomeValley[2] + '...')
         self.welcomeValleyManager.createWelcomeValleyHoods()
 

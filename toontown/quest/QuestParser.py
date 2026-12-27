@@ -10,9 +10,8 @@ from libotp import *
 from direct.showbase import DirectObject
 from . import BlinkingArrows
 from toontown.toon import ToonHeadFrame
-from toontown.char import CharDNA
+from toontown.toon import StageToon
 from toontown.suit import SuitDNA
-from toontown.char import Char
 from toontown.suit import Suit
 from toontown.toonbase import TTLocalizer
 from toontown.toonbase import ToontownBattleGlobals
@@ -177,9 +176,8 @@ class NPCMoviePlayer(DirectObject.DirectObject):
         return
 
     def __unloadChar(self, char):
+        char.nametag.unmanage(base.marginManager)
         char.removeActive()
-        if char.style.name == 'mk' or char.style.name == 'mn':
-            char.stopEarTask()
         char.delete()
         self.chars.remove(char)
 
@@ -281,30 +279,6 @@ class NPCMoviePlayer(DirectObject.DirectObject):
                 chapterList = []
                 self.currentEvent = nextEvent
                 continue
-            elif command == 'CC_CHAT_CONFIRM':
-                if uponTimeout:
-                    self.notify.error('CC_CHAT_CONFIRM not allowed in an UPON_TIMEOUT')
-                avatarName = line[1]
-                avatar = self.getVar(avatarName)
-                nextEvent = avatar.uniqueName('doneChatPage')
-                iList.append(Func(self.acceptOnce, nextEvent, self.playNextChapter, [nextEvent]))
-                iList.append(self.parseCCChatConfirm(line))
-                self.closePreviousChapter(iList)
-                chapterList = []
-                self.currentEvent = nextEvent
-                continue
-            elif command == 'CC_CHAT_TO_CONFIRM':
-                if uponTimeout:
-                    self.notify.error('CC_CHAT_TO_CONFIRM not allowed in an UPON_TIMEOUT')
-                avatarName = line[1]
-                avatar = self.getVar(avatarName)
-                nextEvent = avatar.uniqueName('doneChatPage')
-                iList.append(Func(self.acceptOnce, nextEvent, self.playNextChapter, [nextEvent]))
-                iList.append(self.parseCCChatToConfirm(line))
-                self.closePreviousChapter(iList)
-                chapterList = []
-                self.currentEvent = nextEvent
-                continue
             if self.isLocalToon:
                 if command == 'LOAD':
                     self.parseLoad(line)
@@ -312,12 +286,8 @@ class NPCMoviePlayer(DirectObject.DirectObject):
                     self.parseLoadSfx(line)
                 elif command == 'LOAD_DIALOGUE':
                     self.parseLoadDialogue(line)
-                elif command == 'LOAD_CC_DIALOGUE':
-                    self.parseLoadCCDialogue(line)
-                elif command == 'LOAD_CHAR':
-                    self.parseLoadChar(line)
-                elif command == 'LOAD_CLASSIC_CHAR':
-                    self.parseLoadClassicChar(line)
+                elif command == 'LOAD_GUIDE':
+                    self.parseLoadGuide(line)
                 elif command == 'UNLOAD_CHAR':
                     iList.append(self.parseUnloadChar(line))
                 elif command == 'LOAD_SUIT':
@@ -491,44 +461,9 @@ class NPCMoviePlayer(DirectObject.DirectObject):
         self.setVar(varName, dialogue)
         return
 
-    def parseLoadCCDialogue(self, line):
-        token, varName, filenameTemplate = line
-        if self.toon.getStyle().gender == 'm':
-            classicChar = 'mickey'
-        else:
-            classicChar = 'minnie'
-        filename = filenameTemplate % classicChar
-        if base.config.GetString('language', 'english') == 'japanese':
-            dialogue = base.loader.loadSfx(filename)
-        else:
-            dialogue = None
-        self.setVar(varName, dialogue)
-        return
-
-    def parseLoadChar(self, line):
-        token, name, charType = line
-        char = Char.Char()
-        dna = CharDNA.CharDNA()
-        dna.newChar(charType)
-        char.setDNA(dna)
-        if charType == 'mk' or charType == 'mn':
-            char.startEarTask()
-        char.nametag.manage(base.marginManager)
-        char.addActive()
-        char.hideName()
-        self.setVar(name, char)
-
-    def parseLoadClassicChar(self, line):
+    def parseLoadGuide(self, line):
         token, name = line
-        char = Char.Char()
-        dna = CharDNA.CharDNA()
-        if self.toon.getStyle().gender == 'm':
-            charType = 'mk'
-        else:
-            charType = 'mn'
-        dna.newChar(charType)
-        char.setDNA(dna)
-        char.startEarTask()
+        char = StageToon.createFlippy()
         char.nametag.manage(base.marginManager)
         char.addActive()
         char.hideName()
@@ -717,33 +652,6 @@ class NPCMoviePlayer(DirectObject.DirectObject):
         localizerAvatarName = toAvatar.getName().capitalize()
         toAvatarName = eval('TTLocalizer.' + localizerAvatarName)
         chatString = eval('TTLocalizer.' + line[3])
-        chatString = chatString.replace('%s', toAvatarName)
-        quitButton, extraChatFlags, dialogueList = self.parseExtraChatArgs(line[4:])
-        return Func(avatar.setLocalPageChat, chatString, quitButton, extraChatFlags, dialogueList)
-
-    def parseCCChatConfirm(self, line):
-        lineLength = len(line)
-        avatarName = line[1]
-        avatar = self.getVar(avatarName)
-        if self.toon.getStyle().gender == 'm':
-            chatString = eval('TTLocalizer.' + line[2] % 'Mickey')
-        else:
-            chatString = eval('TTLocalizer.' + line[2] % 'Minnie')
-        quitButton, extraChatFlags, dialogueList = self.parseExtraChatArgs(line[3:])
-        return Func(avatar.setLocalPageChat, chatString, quitButton, extraChatFlags, dialogueList)
-
-    def parseCCChatToConfirm(self, line):
-        lineLength = len(line)
-        avatarKey = line[1]
-        avatar = self.getVar(avatarKey)
-        toAvatarKey = line[2]
-        toAvatar = self.getVar(toAvatarKey)
-        localizerAvatarName = toAvatar.getName().capitalize()
-        toAvatarName = eval('TTLocalizer.' + localizerAvatarName)
-        if self.toon.getStyle().gender == 'm':
-            chatString = eval('TTLocalizer.' + line[3] % 'Mickey')
-        else:
-            chatString = eval('TTLocalizer.' + line[3] % 'Minnie')
         chatString = chatString.replace('%s', toAvatarName)
         quitButton, extraChatFlags, dialogueList = self.parseExtraChatArgs(line[4:])
         return Func(avatar.setLocalPageChat, chatString, quitButton, extraChatFlags, dialogueList)

@@ -535,33 +535,6 @@ group "minniesMelodyLand" [
       letters [ "D" ]
      ]
      text [
-      letters [ "O" ]
-     ]
-     text [
-      letters [ "N" ]
-     ]
-     text [
-      letters [ "A" ]
-     ]
-     text [
-      letters [ "L" ]
-     ]
-     text [
-      letters [ "D" ]
-     ]
-     text [
-      letters [ "'" ]
-     ]
-     text [
-      letters [ "S" ]
-     ]
-     text [
-      letters [ " " ]
-     ]
-     text [
-      letters [ "D" ]
-     ]
-     text [
       letters [ "R" ]
      ]
      text [
@@ -10918,33 +10891,6 @@ group "minniesMelodyLand" [
      scale [ 0.8 1 0.8 ]
      width [ 45.4545 ]
      height [ 45.4545 ]
-     text [
-      letters [ "M" ]
-     ]
-     text [
-      letters [ "I" ]
-     ]
-     text [
-      letters [ "N" ]
-     ]
-     text [
-      letters [ "N" ]
-     ]
-     text [
-      letters [ "I" ]
-     ]
-     text [
-      letters [ "E" ]
-     ]
-     text [
-      letters [ "'" ]
-     ]
-     text [
-      letters [ "S" ]
-     ]
-     text [
-      letters [ " " ]
-     ]
      text [
       letters [ "M" ]
      ]

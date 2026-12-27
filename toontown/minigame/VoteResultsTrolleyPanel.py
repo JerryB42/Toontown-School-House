@@ -55,7 +55,7 @@ class VoteResultsTrolleyPanel(DirectFrame):
         self.avVotesLabel = {}
         self.avArrows = {}
         matchingGameGui = loader.loadModel('phase_3.5/models/gui/matching_game_gui')
-        minnieArrow = matchingGameGui.find('**/minnieArrow')
+        arrowModel = matchingGameGui.find('**/minnieArrow')
         from toontown.minigame.DistributedTravelGame import map3dToAspect2d
         for index in range(self.numPlayers):
             avId = self.avIdList[index]
@@ -71,7 +71,7 @@ class VoteResultsTrolleyPanel(DirectFrame):
                 arrow = None
                 if self.votes[index] > 0:
                     arrow = aspect2d.attachNewNode('avArrow')
-                    minnieArrow.copyTo(arrow)
+                    arrowModel.copyTo(arrow)
                     arrow.setScale(1.1, 1, 1.15)
                     arrow.setPos(labelPos)
                     if self.directions[index] == 0:

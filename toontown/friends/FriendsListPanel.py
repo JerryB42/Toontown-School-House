@@ -105,8 +105,8 @@ class FriendsListPanel(DirectFrame, StateData.StateData):
     def __init__(self):
         self.leftmostPanel = FLPPets
         self.rightmostPanel = FLPPlayers
-        if base.cr.productName in ['DisneyOnline-UK',
-         'DisneyOnline-AP',
+        if base.cr.productName in ['ToontownOnline-UK',
+         'ToontownOnline-AP',
          'JP',
          'FR',
          'BR']:

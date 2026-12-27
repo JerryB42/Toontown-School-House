@@ -17,10 +17,10 @@ class UserFunnel:
         self.campaignID = ''
         self.cfCookieFile = 'cf.txt'
         self.dynamicVRFunnel = 'http://download.toontown.com/'
-        self.hostDict = {0: 'Internal Disney PHP Collector Site',
+        self.hostDict = {0: 'Internal PHP Collector Site',
          1: 'ehg-dig.hitbox.com/HG?',
          2: 'ehg-dig.hitbox.com/HG?',
-         3: 'build64.online.disney.com:5020/index.php?'}
+         3: 'localhost:5020/index.php?'}
         self.CurrentHost = ''
         self.URLtoSend = ''
         self.gameName = 'ToonTown'
@@ -520,7 +520,7 @@ def getreg(regVar):
     if sys.platform != 'win32':
         print("System is not MS-Windows. I haven't been setup yet to work with systems other than MS-Win using MS-Internet Explorer Cookies")
         return ''
-    siteName = 'toontown.online.disney'
+    siteName = 'toontown.afterhours'
     cookiedir = os.getenv('USERPROFILE') + '\\Cookies'
     sdir = os.listdir(cookiedir)
     wholeCookie = None

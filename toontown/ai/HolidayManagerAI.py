@@ -11,7 +11,7 @@ HOLIDAYS = {
     ToontownGlobals.JELLYBEAN_FISHING_HOLIDAY: ('Double fishing beans', 'Fish sell for twice the jellybeans.',
                                                 (ToontownGlobals.JELLYBEAN_FISHING_HOLIDAY_MONTH,)),
     ToontownGlobals.JELLYBEAN_DAY: ('Double party beans', 'Party games pay twice the jellybeans.', ()),
-    ToontownGlobals.CIRCUIT_RACING: ('Grand Prix', 'Three races in a row at Goofy Speedway.',
+    ToontownGlobals.CIRCUIT_RACING: ('Grand Prix', 'Three races in a row at Toontown Speedway.',
                                      (ToontownGlobals.CIRCUIT_RACING_EVENT, ToontownGlobals.SILLY_SATURDAY_CIRCUIT)),
     ToontownGlobals.SELLBOT_NERF_HOLIDAY: ('Storm Sellbot', 'An easier V.P., and no disguise needed.', ()),
     ToontownGlobals.WINTER_DECORATIONS: ('Winter decorations', 'Snow and lights around town.',

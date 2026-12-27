@@ -3,14 +3,14 @@ from otp.otpbase.OTPLocalizerEnglishProperty import *
 from .OTPGlobals import *
 
 lTheBrrrgh = 'The Brrrgh'
-lDaisyGardens = 'Daisy Gardens'
-lDonaldsDock = "Donald's Dock"
-lDonaldsDreamland = "Donald's Dreamland"
-lMinniesMelodyland = "Minnie's Melodyland"
+lBlossomGardens = 'Blossom Gardens'
+lMoonlightDock = "Moonlight Dock"
+lDreamland = "Dreamland"
+lMelodyland = "Melodyland"
 lToontownCentral = 'Toontown Central'
-lGoofySpeedway = 'Goofy Speedway'
-lOutdoorZone = "Chip 'n Dale's Acorn Acres"
-lGolfZone = "Chip 'n Dale's MiniGolf"
+lToontownSpeedway = 'Toontown Speedway'
+lOutdoorZone = "Acorn Acres"
+lGolfZone = "Acorn MiniGolf"
 lCancel = 'Cancel'
 lClose = 'Close'
 lOK = 'OK'
@@ -132,11 +132,11 @@ PrivacyPolicyText_Intro = [' ']
 PrivacyPolicyClose = lClose
 SecretFriendsInfoPanelOk = lOK
 SecretFriendsInfoPanelClose = lClose
-SecretFriendsInfoPanelText = ['\nThe Open Chat with True Friends Feature\n\nThe Open Chat with True Friends feature enables a member to chat directly with another member within Toontown Online (the "Service") once the members establish a True Friends connection. Here is a detailed description of the process of creating an Open Chat with True Friends connection between members whom we will call "John" and "Little Cat."\n1. First, John requests a True Friend Code (described below) from within the Service.\n',
+SecretFriendsInfoPanelText = ['\nThe Open Chat with True Friends Feature\n\nThe Open Chat with True Friends feature enables a member to chat directly with another member within Toontown Afterhours (the "Service") once the members establish a True Friends connection. Here is a detailed description of the process of creating an Open Chat with True Friends connection between members whom we will call "John" and "Little Cat."\n1. First, John requests a True Friend Code (described below) from within the Service.\n',
  "\nThen, John's True Friend Code is given to Little Cat outside of the Service. (John's True Friend Code may be communicated to Little Cat either directly by John, or indirectly through John's disclosure of the True Friend Code to another person.)\nLittle Cat submits John's True Friend Code to the Service within 48 hours of the time that John requested the True Friend Code from the Service.\n5. The Service then notifies Little Cat that John has become Little Cat's True Friend.  The Service similarly notifies John that Little Cat has become John's True Friend.\nJohn and Little Cat can now open chat directly with each other until either one chooses to terminate the other as a True Friend.",
  "\nTrue Friends feature by going to the Account Options area within the Service and following the steps set forth there.\n\nA True Friend Code is a computer-generated random code assigned to a particular member. The True Friend Code must be used to activate a True Friend connection within 48 hours of the time that the member requests the True Friend Code; otherwise, the True Friend Code expires and cannot be used.  Moreover, a single True Friend Code can only be used to establish one True Friend connection.  To make additional True Friend connections, a member must request an additional True Friend Code for each additional True Friend.\n\nTrue Friendships do not transfer.  For example, if Little Cat becomes a True Friend of John, and John becomes a True Friend of Jesse, Little Cat does not automatically become Jesse's True Friend.  In order for Little Cat and Jesse to\n",
  '\nbecome True Friends, one of them must request a new True Friend Code from the Service and communicate it to the other.\n\nTrue Friends communicate with one another in a free-form interactive open chat.  The content of this chat is directly entered by the participating member and is processed through the Service, which is operated by independent server hosters.  While we advise members not to exchange personal information such as first and last names, e-mail addresses, postal addresses, or phone numbers while using Open Chat with True Friends, we cannot guarantee that such exchanges of personal information will not happen. Although the True Friends chat is automatically filtered for most bad words, Open Chat with True Friends may be moderated, and server operators reserve the right to moderate any part of the Service that they,\n',
- "\nin their sole and absolute discretion, deem necessary. However, because Open Chat with True Friends will not always be moderated, we strongly encourage parents to supervise their child or children while they play in the Service. By enabling the Open Chat with True Friends feature, the user acknowledges that there are some risks inherent in the Open Chat with True Friends feature and that they have been informed of, and agree to accept, any such risks, whether foreseeable or otherwise. \n\nToontown Online does not use the content of True Friends chat for any purpose other than communicating that content to the member's True Friend, and does not disclose that content to any third party except: (1) if required by law, for example, to comply with a court order or subpoena;\n",
+ "\nin their sole and absolute discretion, deem necessary. However, because Open Chat with True Friends will not always be moderated, we strongly encourage parents to supervise their child or children while they play in the Service. By enabling the Open Chat with True Friends feature, the user acknowledges that there are some risks inherent in the Open Chat with True Friends feature and that they have been informed of, and agree to accept, any such risks, whether foreseeable or otherwise. \n\nToontown Afterhours does not use the content of True Friends chat for any purpose other than communicating that content to the member's True Friend, and does not disclose that content to any third party except: (1) if required by law, for example, to comply with a court order or subpoena;\n",
  "\nor, (2) to protect the safety and security of Members of the Service and the Service itself. In accordance with the Children's Online Privacy Protection Act, we are prohibited from conditioning, and do not condition, a child's participation in any activity (including Open Chat with True Friends) on the child's disclosing more personal information than is reasonably necessary to participate in such activity. By enabling the Open Chat with True Friends feature, you acknowledge that there are some risks inherent in the ability of members to open chat with one another through the Open Chat with True Friends feature, and that you have been informed of, and agree to accept, any such risks, whether foreseeable or otherwise.\n"]
 LeaveToPay = 'Click Purchase to exit the game and buy a Membership'
 LeaveToPayYes = 'Purchase'
@@ -184,11 +184,11 @@ CRBootedReasons = {
  BootedUnexpectedProblem: 'An unexpected problem has occurred.  Your connection has been lost, but you should be able to connect again and go right back into the game.',
  BootedLoggedInElsewhere: 'You have been disconnected because someone else just logged in using your account on another computer.',
  BootedKeyboardChatAuth: 'You have been disconnected because of a problem with your authorization to use keyboard chat.',
- BootedConnectionKilled: 'There has been an unexpected problem logging you in. If this issue persists, please contact Toontown Online support.',
+ BootedConnectionKilled: 'There has been an unexpected problem logging you in. If this issue persists, please contact Toontown Afterhours support.',
  BootedVersionMismatch: 'You are running a different version of the game than the server host. If you have just updated your game, please ask the server host to update and restart their server.',
  BootedFileMismatch: 'Your installed files appear to be invalid.  If you are getting this error repeatedly, the server host is likely running a different version of the game.',
  BootedNoAdminPrivileges: 'You are not authorized to use administrator privileges.',
- BootedToonIssue: 'A problem has occurred with your Toon.  If this issue persists, please contact Toontown Online support.',
+ BootedToonIssue: 'A problem has occurred with your Toon.  If this issue persists, please contact Toontown Afterhours support.',
  BootedKickedForMaintenance: 'You have been removed from the game by an admin.',
  BootedBanned: 'This account is banned from this server.',
  BootedDistrictReset: 'The district you were playing on has been reset.  Everyone who was playing on that district has been disconnected.  However, you should be able to connect again and go right back into the game.',
@@ -293,7 +293,7 @@ FriendSecretNeedsPasswordWarningOK = lOK
 FriendSecretNeedsPasswordWarningCancel = lCancel
 FriendSecretNeedsPasswordWarningWrongUsername = "That's not the correct username.  Please enter the username of the parental account.  This is not the same username used to play the game."
 FriendSecretNeedsPasswordWarningWrongPassword = "That's not the correct password.  Please enter the password of the parental account.  This is not the same password used to play the game."
-FriendSecretIntro = "If you are playing Toontown Online with someone you know in the real world, you can become True Friends.  You can chat using the keyboard with your True Friends.  Other Toons won't understand what you're saying.\n\nYou do this by getting a True Friend Code.  Tell the True Friend Code to your friend, but not to anyone else.  When your friend types in your True Friend Code on their screen, you'll be True Friends in Toontown!"
+FriendSecretIntro = "If you are playing Toontown Afterhours with someone you know in the real world, you can become True Friends.  You can chat using the keyboard with your True Friends.  Other Toons won't understand what you're saying.\n\nYou do this by getting a True Friend Code.  Tell the True Friend Code to your friend, but not to anyone else.  When your friend types in your True Friend Code on their screen, you'll be True Friends in Toontown!"
 FriendSecretGetSecret = 'Get a True Friend Code'
 FriendSecretEnterSecret = 'If you have a True Friend Code from someone you know, type it here.'
 FriendSecretOK = lOK
@@ -992,12 +992,12 @@ SpeedChatStaticTextToontown = {100: 'Hi!',
  1103: "Let's go take over a %s building!" % Cog,
  1104: "Let's go in the elevator!",
  1105: "Let's go to %s!" % lToontownCentral,
- 1106: "Let's go to %s!" % lDonaldsDock,
- 1107: "Let's go to %s!" % lMinniesMelodyland,
- 1108: "Let's go to %s!" % lDaisyGardens,
+ 1106: "Let's go to %s!" % lMoonlightDock,
+ 1107: "Let's go to %s!" % lMelodyland,
+ 1108: "Let's go to %s!" % lBlossomGardens,
  1109: "Let's go to %s!" % lTheBrrrgh,
- 1110: "Let's go to %s!" % lDonaldsDreamland,
- 1111: "Let's go to %s!" % lGoofySpeedway,
+ 1110: "Let's go to %s!" % lDreamland,
+ 1111: "Let's go to %s!" % lToontownSpeedway,
  1112: "Let's go to my house!",
  1113: "Let's go to your house!",
  1114: "Let's go to Sellbot HQ!",
@@ -1767,19 +1767,19 @@ SpeedChatStaticTextToontown = {100: 'Hi!',
  30100: "Happy April Toons' Week!",
  30101: "Welcome to my April Toons' Week party!",
  30102: 'The Silly Meter is back in Toon Hall!',
- 30110: 'Mickey is in Daisy Gardens.',
- 30111: 'Daisy is in Toontown Central.',
- 30112: 'Minnie is in The Brrrgh.',
- 30113: 'Pluto is in Melodyland.',
- 30114: 'Donald is sleepwalking at the Speedway.',
- 30115: 'Goofy is in Dreamland.',
- 30120: 'Mickey is acting like Daisy!',
- 30121: 'Daisy is acting like Mickey!',
- 30122: 'Minnie is acting like Pluto!',
- 30123: 'Pluto is acting like Minnie!',
- 30124: 'Pluto is talking!',
- 30125: 'Goofy is acting like Donald!',
- 30126: 'Donald is dreaming he is Goofy!',
+ 30110: 'Flippy is in Blossom Gardens.',
+ 30111: 'Melody is in Toontown Central.',
+ 30112: 'Professor Pete is in The Brrrgh.',
+ 30113: 'Penny is in Melodyland.',
+ 30114: 'Tutorial Tom is sleepwalking at the Speedway.',
+ 30115: 'Lil Oldman is in Dreamland.',
+ 30120: 'Flippy is acting like Melody!',
+ 30121: 'Melody is acting like Flippy!',
+ 30122: 'Penny is acting like Professor Pete!',
+ 30123: 'Professor Pete is acting like Penny!',
+ 30124: 'My Doodle is talking!',
+ 30125: 'Lil Oldman is acting like Tutorial Tom!',
+ 30126: 'Tutorial Tom is dreaming he is Lil Oldman!',
  30130: 'Watch how far I can jump.',
  30131: 'Wow, you jumped really far!',
  30132: 'Hey, Doodles can talk!',
@@ -1910,7 +1910,7 @@ SpeedChatStaticTextToontown = {100: 'Hi!',
  30418: "It's the Boss!",
  30450: "It's easy to be green!",
  30451: 'Visit Green Bean Jeans and you can be green too!',
- 30452: "It's on Oak Street in Daisy Gardens."}
+ 30452: "It's on Oak Street in Blossom Gardens."}
 SpeedChatStaticTextPirates = {50001: 'Aye',
  50002: 'Nay',
  50003: 'Yes',
@@ -2126,7 +2126,7 @@ SpeedChatStaticTextPirates = {50001: 'Aye',
  60501: "Let's go to the Gateway Store.",
  60502: "Let's go to the Disco Hall.",
  60503: "Let's go to Toontown.",
- 60504: "Let's go to Pirates of the Carribean.",
+ 60504: "Let's go to the coffee machine.",
  60505: 'Flip coin',
  60506: 'Dance',
  60507: 'Chant 1',

@@ -51,11 +51,11 @@ class OTPClientRepository(ClientRepositoryBase):
         self.launcher = launcher
         base.launcher = launcher
         self.__currentAvId = 0
-        self.productName = config.GetString('product-name', 'DisneyOnline-US')
+        self.productName = config.GetString('product-name', 'ToontownOnline-US')
         self.createAvatarClass = None
         self.systemMessageSfx = None
         reg_deployment = ''
-        if self.productName == 'DisneyOnline-US':
+        if self.productName == 'ToontownOnline-US':
             if self.launcher:
                 if self.launcher.isDummy():
                     reg_deployment = self.launcher.getDeployment()
@@ -66,9 +66,9 @@ class OTPClientRepository(ClientRepositoryBase):
                     self.notify.info('reg_deployment=%s' % reg_deployment)
 
                 if reg_deployment == 'UK':
-                    self.productName = 'DisneyOnline-UK'
+                    self.productName = 'ToontownOnline-UK'
                 elif reg_deployment == 'AP':
-                    self.productName = 'DisneyOnline-AP'
+                    self.productName = 'ToontownOnline-AP'
 
         self.blue = None
         if self.launcher:

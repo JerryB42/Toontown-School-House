@@ -24,8 +24,8 @@ class LeaveToPayDialog:
 
     def show(self):
         if self.paidUser:
-            if base.cr.productName in ['DisneyOnline-AP',
-             'DisneyOnline-UK',
+            if base.cr.productName in ['ToontownOnline-AP',
+             'ToontownOnline-UK',
              'JP',
              'FR']:
                 directFrameText = OTPLocalizer.LeaveToEnableChatUK
@@ -75,8 +75,8 @@ class LeaveToPayDialog:
         self.destroy()
         errorCode = None
         if self.paidUser:
-            if base.cr.productName in ['DisneyOnline-AP',
-             'DisneyOnline-UK',
+            if base.cr.productName in ['ToontownOnline-AP',
+             'ToontownOnline-UK',
              'JP',
              'DE',
              'FR']:

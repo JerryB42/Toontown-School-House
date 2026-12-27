@@ -731,8 +731,8 @@ class ToontownMagicWordManager(MagicWordManager.MagicWordManager):
             return ToontownGlobals.getToonFont()
         elif fontname == 'building':
             return ToontownGlobals.getBuildingNametagFont()
-        elif fontname == 'minnie':
-            return ToontownGlobals.getMinnieFont()
+        elif fontname == 'title':
+            return ToontownGlobals.getTitleFont()
         elif fontname == 'suit':
             return ToontownGlobals.getSuitFont()
         else:

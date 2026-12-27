@@ -43,7 +43,7 @@ defaultWindows = CatalogItemList([
     CatalogWindowItem(20, 4)
 ], store=CatalogItem.WindowPlacement)
 
-# Disney counts moulding, flooring, and wainscoting as wallpapers.
+# The original game counts moulding, flooring, and wainscoting as wallpapers.
 defaultWallpaper = CatalogItemList([
     # Room 1
     CatalogWallpaperItem(1110, 0, 1010, 0),

@@ -8,9 +8,7 @@ from direct.fsm import ClassicFSM, State
 from direct.fsm import State
 from toontown.toonbase import ToontownTimer
 from . import PatternGameGlobals
-from toontown.toon import ToonHead
-from toontown.char import CharDNA
-from toontown.char import Char
+from toontown.toon import StageToon
 from . import ArrowKeys
 import random
 from toontown.toonbase import ToontownGlobals
@@ -33,7 +31,7 @@ class DistributedPatternGame(DistributedMinigame):
     strWaitingOtherPlayers = TTLocalizer.PatternGameWaitingOtherPlayers
     strPleaseWait = TTLocalizer.PatternGamePleaseWait
     strRound = TTLocalizer.PatternGameRound
-    minnieAnimNames = ['up',
+    dancerAnimNames = ['up',
      'left',
      'down',
      'right']
@@ -97,17 +95,17 @@ class DistributedPatternGame(DistributedMinigame):
         self.roundText.hide()
         self.waitingText.hide()
         matchingGameGui = loader.loadModel('phase_3.5/models/gui/matching_game_gui')
-        minnieArrow = matchingGameGui.find('**/minnieArrow')
-        minnieX = matchingGameGui.find('**/minnieX')
-        minnieCircle = matchingGameGui.find('**/minnieCircle')
+        arrow = matchingGameGui.find('**/minnieArrow')
+        xMark = matchingGameGui.find('**/minnieX')
+        circle = matchingGameGui.find('**/minnieCircle')
         self.arrows = [None] * 5
         for x in range(0, 5):
-            self.arrows[x] = minnieArrow.copyTo(hidden)
+            self.arrows[x] = arrow.copyTo(hidden)
             self.arrows[x].hide()
 
         self.xs = [None] * 5
         for x in range(0, 5):
-            self.xs[x] = minnieX.copyTo(hidden)
+            self.xs[x] = xMark.copyTo(hidden)
             self.xs[x].hide()
 
         self.statusBalls = []
@@ -117,25 +115,20 @@ class DistributedPatternGame(DistributedMinigame):
 
         for x in range(0, 4):
             for y in range(0, self.totalMoves):
-                self.statusBalls[x][y] = minnieCircle.copyTo(hidden)
+                self.statusBalls[x][y] = circle.copyTo(hidden)
                 self.statusBalls[x][y].hide()
 
-        minnieArrow.removeNode()
-        minnieX.removeNode()
-        minnieCircle.removeNode()
+        arrow.removeNode()
+        xMark.removeNode()
+        circle.removeNode()
         matchingGameGui.removeNode()
-        self.minnie = Char.Char()
-        m = self.minnie
-        dna = CharDNA.CharDNA()
-        dna.newChar('mn')
-        m.setDNA(dna)
-        m.setName(TTLocalizer.Minnie)
-        m.reparentTo(hidden)
+        self.dancer = StageToon.createMelody()
+        self.dancer.reparentTo(hidden)
         self.backRowHome = Point3(3, 11, 0)
         self.backRowXSpacing = 1.8
         self.frontRowHome = Point3(0, 18, 0)
         self.frontRowXSpacing = 3.0
-        self.stdNumDanceStepPingFrames = self.minnie.getNumFrames(self.minnieAnimNames[0])
+        self.stdNumDanceStepPingFrames = self.dancer.getNumFrames(self.dancerAnimNames[0])
         self.stdNumDanceStepPingPongFrames = self.__numPingPongFrames(self.stdNumDanceStepPingFrames)
         self.buttonPressDelayPercent = (self.stdNumDanceStepPingFrames - 1.0) / self.stdNumDanceStepPingPongFrames
         self.animPlayRates = []
@@ -192,8 +185,8 @@ class DistributedPatternGame(DistributedMinigame):
         del self.statusBalls
         self.room.removeNode()
         del self.room
-        self.minnie.delete()
-        del self.minnie
+        self.dancer.delete()
+        del self.dancer
         self.removeChildGameFSM(self.gameFSM)
         del self.gameFSM
 
@@ -210,17 +203,17 @@ class DistributedPatternGame(DistributedMinigame):
         self.room.reparentTo(render)
         self.room.setPosHpr(0.0, 18.39, -ToontownGlobals.FloorOffset, 0.0, 0.0, 0.0)
         self.room.setScale(1)
-        for anim in self.minnieAnimNames:
-            self.minnie.pose(anim, 0)
+        for anim in self.dancerAnimNames:
+            self.dancer.pose(anim, 0)
 
         for anim in self.toonAnimNames:
             self.lt.pose(anim, 0)
 
-        self.minnieAnimSpeedMult = {}
+        self.dancerAnimSpeedMult = {}
         self.toonAnimSpeedMult = {}
-        for anim in self.minnieAnimNames:
-            numFrames = self.minnie.getNumFrames(anim)
-            self.minnieAnimSpeedMult[anim] = float(self.__numPingPongFrames(numFrames)) / float(self.stdNumDanceStepPingPongFrames)
+        for anim in self.dancerAnimNames:
+            numFrames = self.dancer.getNumFrames(anim)
+            self.dancerAnimSpeedMult[anim] = float(self.__numPingPongFrames(numFrames)) / float(self.stdNumDanceStepPingPongFrames)
 
         for anim in self.toonAnimNames:
             numFrames = self.lt.getNumFrames(anim)
@@ -250,19 +243,18 @@ class DistributedPatternGame(DistributedMinigame):
             self.arrowDict['lt'][k].setPos(0, 0, 1)
 
         self.formatStatusBalls(self.arrowDict['lt'][2], jj)
-        m = self.minnie
+        m = self.dancer
         m.reparentTo(render)
         m.setPos(-1.6, 20, 0)
         m.setScale(1)
         self.makeToonLookatCamera(m)
         m.loop('neutral')
         m.startBlink()
-        self.minnie.nametag.manage(base.marginManager)
-        self.minnie.startEarTask()
-        self.minnie.setPickable(0)
-        self.minnie.nametag.getNametag3d().setChatWordwrap(8.075)
+        self.dancer.nametag.manage(base.marginManager)
+        self.dancer.setPickable(0)
+        self.dancer.nametag.getNametag3d().setChatWordwrap(8.075)
         self.arrowDict['m'] = [self.arrows.pop(), self.xs.pop()]
-        jj = self.minnie.nametag3d
+        jj = self.dancer.nametag3d
         for k in range(0, 2):
             self.arrowDict['m'][k].setBillboardAxis()
             self.arrowDict['m'][k].setBin('fixed', 100)
@@ -283,11 +275,10 @@ class DistributedPatternGame(DistributedMinigame):
         del self.arrowKeys
         self.room.reparentTo(hidden)
         self.roundText.hide()
-        self.minnie.nametag.unmanage(base.marginManager)
-        self.minnie.stopEarTask()
-        self.minnie.stop()
-        self.minnie.stopBlink()
-        self.minnie.reparentTo(hidden)
+        self.dancer.nametag.unmanage(base.marginManager)
+        self.dancer.stop()
+        self.dancer.stopBlink()
+        self.dancer.reparentTo(hidden)
         self.lt.setScale(1)
         for avId in self.remoteAvIdList:
             toon = self.getAvatar(avId)
@@ -405,15 +396,15 @@ class DistributedPatternGame(DistributedMinigame):
 
     def getDanceStepDuration(self):
         numFrames = self.stdNumDanceStepPingPongFrames
-        return numFrames / abs(self.animPlayRate * self.minnieAnimSpeedMult[self.minnieAnimNames[0]] * self.minnie.getFrameRate(self.minnieAnimNames[0]))
+        return numFrames / abs(self.animPlayRate * self.dancerAnimSpeedMult[self.dancerAnimNames[0]] * self.dancer.getFrameRate(self.dancerAnimNames[0]))
 
     def __getDanceStepAnimTrack(self, toon, anim, speedScale):
         numFrames = toon.getNumFrames(anim)
         return Sequence(Func(toon.pingpong, anim, fromFrame=0, toFrame=numFrames - 1), Wait(self.getDanceStepDuration()))
 
-    def __getMinnieDanceStepAnimTrack(self, minnie, direction):
-        animName = self.minnieAnimNames[direction]
-        return self.__getDanceStepAnimTrack(minnie, animName, self.minnieAnimSpeedMult[animName])
+    def __getDancerDanceStepAnimTrack(self, dancer, direction):
+        animName = self.dancerAnimNames[direction]
+        return self.__getDanceStepAnimTrack(dancer, animName, self.dancerAnimSpeedMult[animName])
 
     def __getToonDanceStepAnimTrack(self, toon, direction):
         animName = self.toonAnimNames[direction]
@@ -508,8 +499,8 @@ class DistributedPatternGame(DistributedMinigame):
 
     def getDanceSequenceAnimTrack(self, toon, pattern):
         getDanceStepTrack = self.__getToonDanceStepAnimTrack
-        if toon == self.minnie:
-            getDanceStepTrack = self.__getMinnieDanceStepAnimTrack
+        if toon == self.dancer:
+            getDanceStepTrack = self.__getDancerDanceStepAnimTrack
         tracks = Sequence()
         for direction in pattern:
             tracks.append(getDanceStepTrack(toon, direction))
@@ -537,14 +528,14 @@ class DistributedPatternGame(DistributedMinigame):
         index = self.avIdList.index(avId)
         return self.__getRowPos(self.frontRowHome, self.frontRowXSpacing, index, len(self.avIdList))
 
-    def __setMinnieChat(self, _str, giggle):
+    def __setDancerChat(self, _str, giggle):
         _str = str.replace(_str, '%s', self.getAvatar(self.localAvId).getName())
-        self.minnie.setChatAbsolute(_str, CFSpeech)
+        self.dancer.setChatAbsolute(_str, CFSpeech)
         if giggle:
-            self.minnie.playDialogue('statementA', 1)
+            self.dancer.playDialogue('statementA', 1)
 
-    def __clearMinnieChat(self):
-        self.minnie.clearChat()
+    def __clearDancerChat(self):
+        self.dancer.clearChat()
 
     def enterOff(self):
         self.notify.debug('enterOff')
@@ -579,14 +570,14 @@ class DistributedPatternGame(DistributedMinigame):
                 for anim in self.toonAnimNames:
                     toon.setPlayRate(self.animPlayRate * self.toonAnimSpeedMult[anim], anim)
 
-        for anim in self.minnieAnimNames:
-            self.minnie.setPlayRate(self.animPlayRate * self.minnieAnimSpeedMult[anim], anim)
+        for anim in self.dancerAnimNames:
+            self.dancer.setPlayRate(self.animPlayRate * self.dancerAnimSpeedMult[anim], anim)
 
         text = self.strWatch
-        danceTrack = self.getDanceSequenceAnimTrack(self.minnie, self.__serverPattern)
+        danceTrack = self.getDanceSequenceAnimTrack(self.dancer, self.__serverPattern)
         arrowTrack = self.getDanceArrowAnimTrack('m', self.__serverPattern, 0)
         soundTrack = self.getDanceSequenceButtonSoundTrack(self.__serverPattern)
-        self.showTrack = Sequence(Func(self.__setMinnieChat, text, 1), Wait(0.5), Parallel(danceTrack, soundTrack, arrowTrack), Wait(0.2), Func(self.__clearMinnieChat), Func(self.gameFSM.request, 'getUserInput'))
+        self.showTrack = Sequence(Func(self.__setDancerChat, text, 1), Wait(0.5), Parallel(danceTrack, soundTrack, arrowTrack), Wait(0.2), Func(self.__clearDancerChat), Func(self.gameFSM.request, 'getUserInput'))
         self.showTrack.start()
 
     def exitShowServerPattern(self):
@@ -628,7 +619,7 @@ class DistributedPatternGame(DistributedMinigame):
             self.showStatusBalls(avId)
             self.__otherToonIndex[avId] = 0
 
-        self.setupTrack = Sequence(Func(self.__setMinnieChat, self.strGo, 0), Func(self.setText, self.roundText, TTLocalizer.PatternGameGo), Func(self.roundText.setScale, 0.3), Func(enableKeys), Func(startTimer), Wait(0.8), Func(self.__clearMinnieChat), Func(self.setText, self.roundText, ' '), Func(self.roundText.setScale, 0.12), Func(self.setTextFG, self.roundText, self.normalTextColor))
+        self.setupTrack = Sequence(Func(self.__setDancerChat, self.strGo, 0), Func(self.setText, self.roundText, TTLocalizer.PatternGameGo), Func(self.roundText.setScale, 0.3), Func(enableKeys), Func(startTimer), Wait(0.8), Func(self.__clearDancerChat), Func(self.setText, self.roundText, ' '), Func(self.roundText.setScale, 0.12), Func(self.setTextFG, self.roundText, self.normalTextColor))
         self.setupTrack.start()
         return
 
@@ -708,7 +699,7 @@ class DistributedPatternGame(DistributedMinigame):
             self.proceedTrack.pause()
         del self.setupTrack
         del self.proceedTrack
-        self.__clearMinnieChat()
+        self.__clearDancerChat()
 
     def enterWaitForPlayerPatterns(self):
         self.notify.debug('enterWaitForPlayerPatterns')
@@ -773,7 +764,7 @@ class DistributedPatternGame(DistributedMinigame):
             sound = self.incorrectSound
             text = self.strWrong
         soundTrack = Sequence(Func(base.playSfx, sound), Wait(1.6))
-        textTrack = Sequence(Wait(0.2), Func(self.__setMinnieChat, text, 0), Wait(1.3), Func(self.__clearMinnieChat))
+        textTrack = Sequence(Wait(0.2), Func(self.__setDancerChat, text, 0), Wait(1.3), Func(self.__clearDancerChat))
         self.playBackPatternsTrack = Sequence(Parallel(soundTrack, textTrack, jumpTrack), Func(self.gameFSM.request, 'checkGameOver'))
         self.playBackPatternsTrack.start()
 
@@ -797,9 +788,9 @@ class DistributedPatternGame(DistributedMinigame):
                 delay = 2.2
             if self.celebrate:
                 text = TTLocalizer.PatternGameImprov
-                self.__winTrack = Sequence(Func(self.__setMinnieChat, text, 1), Func(base.playSfx, self.perfectSound), Sequence(self.returnCelebrationIntervals(1)), Sequence(self.returnCelebrationIntervals(0)), Func(self.__clearMinnieChat), Func(self.gameOver))
+                self.__winTrack = Sequence(Func(self.__setDancerChat, text, 1), Func(base.playSfx, self.perfectSound), Sequence(self.returnCelebrationIntervals(1)), Sequence(self.returnCelebrationIntervals(0)), Func(self.__clearDancerChat), Func(self.gameOver))
             else:
-                self.__winTrack = Sequence(Func(self.__setMinnieChat, text, 1), Func(base.playSfx, sound), Wait(delay), Func(self.__clearMinnieChat), Func(self.gameOver))
+                self.__winTrack = Sequence(Func(self.__setDancerChat, text, 1), Func(base.playSfx, sound), Wait(delay), Func(self.__clearDancerChat), Func(self.gameOver))
             self.__winTrack.start()
         return
 

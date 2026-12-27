@@ -332,11 +332,11 @@ class NameShop(StateData.StateData):
     def firstToggle(self, value):
         self.firstActive = self.firstCheck['indicatorValue']
         if self.chastise == 2:
-            messenger.send('NameShop-mickeyChange', [[TTLocalizer.ApprovalForName1, TTLocalizer.ApprovalForName2]])
+            messenger.send('NameShop-statusChange', [[TTLocalizer.ApprovalForName1, TTLocalizer.ApprovalForName2]])
             self.chastise = 0
         if not self.firstActive and not self.lastActive:
             self.firstActive = 1
-            messenger.send('NameShop-mickeyChange', [[TTLocalizer.MustHaveAFirstOrLast1, TTLocalizer.MustHaveAFirstOrLast2]])
+            messenger.send('NameShop-statusChange', [[TTLocalizer.MustHaveAFirstOrLast1, TTLocalizer.MustHaveAFirstOrLast2]])
             self.chastise = 1
         self.__listsChanged()
         if self.firstActive:
@@ -346,11 +346,11 @@ class NameShop(StateData.StateData):
     def lastToggle(self, value):
         self.lastActive = self.lastCheck['indicatorValue']
         if self.chastise == 1:
-            messenger.send('NameShop-mickeyChange', [[TTLocalizer.ApprovalForName1, TTLocalizer.ApprovalForName2]])
+            messenger.send('NameShop-statusChange', [[TTLocalizer.ApprovalForName1, TTLocalizer.ApprovalForName2]])
             self.chastise = 0
         if not self.firstActive and not self.lastActive:
             self.lastActive = 1
-            messenger.send('NameShop-mickeyChange', [[TTLocalizer.MustHaveAFirstOrLast1, TTLocalizer.MustHaveAFirstOrLast2]])
+            messenger.send('NameShop-statusChange', [[TTLocalizer.MustHaveAFirstOrLast1, TTLocalizer.MustHaveAFirstOrLast2]])
             self.chastise = 2
         self.__listsChanged()
         if self.lastActive:

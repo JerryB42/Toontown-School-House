@@ -21,6 +21,9 @@ Double-click `Start Toontown.bat` in this folder. It installs anything that is m
 
 Double-click `Play Toontown.bat` for the launcher. It makes accounts, remembers them, and opens a game for each one you choose, several at once if you like. If the servers are off, it opens the admin panel to start them.
 
+## Controls
+The **Controls** tab on the Options page of the Shticker Book changes every key. "WASD keys" and "Classic keys" set them all at once. Hold the right mouse button to look around, use the wheel to move the camera closer or further away, and click the middle button to keep looking around without holding. The choices are saved in `settings.json`, so every toon on this PC shares them.
+
 ## Ranks
 Every new account starts as a Player. Ranks belong to the account, so all of its toons share one.
 

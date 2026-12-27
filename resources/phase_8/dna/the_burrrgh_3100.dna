@@ -591,7 +591,10 @@ group "theBurrrgh" [
       width [ 31.25 ]
       height [ 31.25 ]
       text [
-       letters [ "D" ]
+       letters [ "M" ]
+      ]
+      text [
+       letters [ "O" ]
       ]
       text [
        letters [ "O" ]
@@ -600,19 +603,19 @@ group "theBurrrgh" [
        letters [ "N" ]
       ]
       text [
-       letters [ "A" ]
-      ]
-      text [
        letters [ "L" ]
       ]
       text [
-       letters [ "D" ]
+       letters [ "I" ]
       ]
       text [
-       letters [ "'" ]
+       letters [ "G" ]
       ]
       text [
-       letters [ "S" ]
+       letters [ "H" ]
+      ]
+      text [
+       letters [ "T" ]
       ]
       text [
        letters [ " " ]

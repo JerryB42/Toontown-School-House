@@ -2,8 +2,6 @@ from panda3d.core import *
 from . import SafeZoneLoader
 from . import DDPlayground
 from direct.fsm import State
-from toontown.char import CharDNA
-from toontown.char import Char
 from toontown.toonbase import ToontownGlobals
 
 class DDSafeZoneLoader(SafeZoneLoader.SafeZoneLoader):

@@ -197,11 +197,6 @@ ToonForwardSlowSpeed = 6.0
 ToonJumpSlowForce = 4.0
 ToonReverseSlowSpeed = 2.5
 ToonRotateSlowSpeed = 33.0
-MickeySpeed = 5.0
-MinnieSpeed = 3.2
-DonaldSpeed = 3.68
-GoofySpeed = 5.2
-PlutoSpeed = 5.5
 ThinkPosHotkey = 'shift-f1'
 PlaceMarkerHotkey = 'f2'
 FriendsListHotkey = 'f7'
@@ -379,9 +374,9 @@ AccessLevelName2Int = {
  'ADMIN': 300,  # A user with higher access level than previous
  'SYSTEM_ADMIN': 400,  # A user with higher access level than previous
  'SERVER_HOSTER': 500,  # The highest access level a normal player can obtain
- 'TTOFF_CREATIVE_TEAM': 600,  # A Toontown Online Creative Team member
- 'TTOFF_MODERATOR': 700,  # A Toontown Online Support Team member
- 'TTOFF_DEVELOPER': 800  # A Toontown Online Developer
+ 'TTOFF_CREATIVE_TEAM': 600,  # A Toontown Afterhours Creative Team member
+ 'TTOFF_MODERATOR': 700,  # A Toontown Afterhours Support Team member
+ 'TTOFF_DEVELOPER': 800  # A Toontown Afterhours Developer
 }
 AccessLevelInt2Name = {
  -100: 'RESTRICTED',

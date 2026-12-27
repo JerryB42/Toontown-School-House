@@ -60,7 +60,7 @@ from toontown.toontowngui import NewsPageButtonManager
 if WantNewsPage:
     from toontown.shtiker import NewsPage
 AdjustmentForNewsButton = -0.275
-ClaraBaseXPos = 0.116667
+ShopkeeperBaseXPos = 0.116667
 if (__debug__):
     import pdb
 
@@ -99,11 +99,11 @@ class LocalToon(DistributedToon.DistributedToon, LocalAvatar.LocalAvatar):
             self.friendsListButtonActive = 0
             self.friendsListButtonObscured = 0
             self.moveFurnitureButtonObscured = 0
-            self.clarabelleButtonObscured = 0
+            self.shopkeeperButtonObscured = 0
             friendsGui.removeNode()
             self.__furnitureGui = None
-            self.__clarabelleButton = None
-            self.__clarabelleFlash = None
+            self.__shopkeeperButton = None
+            self.__shopkeeperFlash = None
             self.furnitureManager = None
             self.furnitureDirector = None
             self.gotCatalogNotify = 0
@@ -309,12 +309,12 @@ class LocalToon(DistributedToon.DistributedToon, LocalAvatar.LocalAvatar):
             if self.__gardeningGuiFake:
                 self.__gardeningGuiFake.destroy()
             del self.__gardeningGuiFake
-            if self.__clarabelleButton:
-                self.__clarabelleButton.destroy()
-            del self.__clarabelleButton
-            if self.__clarabelleFlash:
-                self.__clarabelleFlash.finish()
-            del self.__clarabelleFlash
+            if self.__shopkeeperButton:
+                self.__shopkeeperButton.destroy()
+            del self.__shopkeeperButton
+            if self.__shopkeeperFlash:
+                self.__shopkeeperFlash.finish()
+            del self.__shopkeeperFlash
             if self.__catalogNotifyDialog:
                 self.__catalogNotifyDialog.cleanup()
             del self.__catalogNotifyDialog
@@ -396,7 +396,8 @@ class LocalToon(DistributedToon.DistributedToon, LocalAvatar.LocalAvatar):
         self.accept('InputState-reverse', self.__toonMoved)
         self.accept('InputState-turnLeft', self.__toonMoved)
         self.accept('InputState-turnRight', self.__toonMoved)
-        self.accept('InputState-slide', self.__toonMoved)
+        self.accept('InputState-slideLeft', self.__toonMoved)
+        self.accept('InputState-slideRight', self.__toonMoved)
         QuestParser.init()
         return
 
@@ -404,7 +405,7 @@ class LocalToon(DistributedToon.DistributedToon, LocalAvatar.LocalAvatar):
         self.purchaseButton.hide()
         if (base.cr.isWebPlayToken() or __dev__):
             if base.cr.isPaid():
-                if base.cr.productName in ['DisneyOnline-UK', 'DisneyOnline-AP', 'JP', 'DE', 'BR', 'FR']:
+                if base.cr.productName in ['ToontownOnline-UK', 'ToontownOnline-AP', 'JP', 'DE', 'BR', 'FR']:
                     paidNoParentPassword = launcher and launcher.getParentPasswordSet()
                 else:
                     paidNoParentPassword = launcher and not launcher.getParentPasswordSet()
@@ -898,8 +899,8 @@ class LocalToon(DistributedToon.DistributedToon, LocalAvatar.LocalAvatar):
     def displayWhisper(self, fromId, chatString, whisperType):
         sender = None
         sfx = self.soundWhisper
-        if fromId == TTLocalizer.Clarabelle:
-            chatString = TTLocalizer.Clarabelle + ': ' + chatString
+        if fromId == TTLocalizer.Shopkeeper:
+            chatString = TTLocalizer.Shopkeeper + ': ' + chatString
             sfx = self.soundPhoneRing
         elif fromId != 0:
             sender = base.cr.identifyAvatar(fromId)
@@ -919,8 +920,8 @@ class LocalToon(DistributedToon.DistributedToon, LocalAvatar.LocalAvatar):
     def displaySystemClickableWhisper(self, fromId, chatString, whisperType):
         sender = None
         sfx = self.soundWhisper
-        if fromId == TTLocalizer.Clarabelle:
-            chatString = TTLocalizer.Clarabelle + ': ' + chatString
+        if fromId == TTLocalizer.Shopkeeper:
+            chatString = TTLocalizer.Shopkeeper + ': ' + chatString
             sfx = self.soundPhoneRing
         elif fromId != 0:
             sender = base.cr.identifyAvatar(fromId)
@@ -987,19 +988,19 @@ class LocalToon(DistributedToon.DistributedToon, LocalAvatar.LocalAvatar):
         if self.__furnitureGui:
             self.__furnitureGui.hide()
 
-    def clarabelleNewsPageCollision(self, show = True):
-        if self.__clarabelleButton == None:
+    def shopkeeperNewsPageCollision(self, show = True):
+        if self.__shopkeeperButton == None:
             return
-        claraXPos = ClaraBaseXPos
+        shopkeeperXPos = ShopkeeperBaseXPos
         notifyXPos = CatalogNotifyDialog.CatalogNotifyBaseXPos
         if show and WantNewsPage:
-            claraXPos += AdjustmentForNewsButton
+            shopkeeperXPos += AdjustmentForNewsButton
             notifyXPos += AdjustmentForNewsButton
         if WantNewsPage:
-            newPos = (claraXPos - 0.1, 1.0, -0.55)
+            newPos = (shopkeeperXPos - 0.1, 1.0, -0.55)
         else:
-            newPos = (claraXPos, 1.0, -0.63)
-        self.__clarabelleButton.setPos(newPos)
+            newPos = (shopkeeperXPos, 1.0, -0.63)
+        self.__shopkeeperButton.setPos(newPos)
         if self.__catalogNotifyDialog == None or self.__catalogNotifyDialog.frame == None:
             return
         notifyPos = self.__catalogNotifyDialog.frame.getPos()
@@ -1007,8 +1008,8 @@ class LocalToon(DistributedToon.DistributedToon, LocalAvatar.LocalAvatar):
         self.__catalogNotifyDialog.frame.setPos(notifyPos)
         return
 
-    def loadClarabelleGui(self):
-        if self.__clarabelleButton:
+    def loadShopkeeperGui(self):
+        if self.__shopkeeperButton:
             return
         guiItems = loader.loadModel('phase_5.5/models/gui/catalog_gui')
         circle = guiItems.find('**/cover/blue_circle')
@@ -1017,41 +1018,41 @@ class LocalToon(DistributedToon.DistributedToon, LocalAvatar.LocalAvatar):
         rgba = VBase4(0.71589, 0.784547, 0.974, 1.0)
         white = VBase4(1.0, 1.0, 1.0, 1.0)
         icon.setColor(white)
-        claraXPos = ClaraBaseXPos
+        shopkeeperXPos = ShopkeeperBaseXPos
         newScale = oldScale = 0.5
-        newPos = (claraXPos, 1.0, -0.63)
+        newPos = (shopkeeperXPos, 1.0, -0.63)
         if WantNewsPage:
-            claraXPos += AdjustmentForNewsButton
-            oldPos = ((claraXPos, 1.0, -0.63),)
+            shopkeeperXPos += AdjustmentForNewsButton
+            oldPos = ((shopkeeperXPos, 1.0, -0.63),)
             newScale = oldScale * ToontownGlobals.NewsPageScaleAdjust
-            newPos = (claraXPos - 0.1, 1.0, -0.55)
-        self.__clarabelleButton = DirectButton(relief=None, image=circle, text='', text_fg=(1, 1, 1, 1), text_shadow=(0, 0, 0, 1), text_scale=0.1, text_pos=(-1.06, 1.06), text_font=ToontownGlobals.getInterfaceFont(), pos=newPos, scale=newScale, command=self.__handleClarabelleButton)
-        self.__clarabelleButton.reparentTo(base.a2dTopRight, DGG.BACKGROUND_SORT_INDEX - 1)
-        button = self.__clarabelleButton.stateNodePath[0]
-        self.__clarabelleFlash = Sequence(LerpColorInterval(button, 2, white, blendType='easeInOut'), LerpColorInterval(button, 2, rgba, blendType='easeInOut'))
-        self.__clarabelleFlash.loop()
-        self.__clarabelleFlash.pause()
+            newPos = (shopkeeperXPos - 0.1, 1.0, -0.55)
+        self.__shopkeeperButton = DirectButton(relief=None, image=circle, text='', text_fg=(1, 1, 1, 1), text_shadow=(0, 0, 0, 1), text_scale=0.1, text_pos=(-1.06, 1.06), text_font=ToontownGlobals.getInterfaceFont(), pos=newPos, scale=newScale, command=self.__handleShopkeeperButton)
+        self.__shopkeeperButton.reparentTo(base.a2dTopRight, DGG.BACKGROUND_SORT_INDEX - 1)
+        button = self.__shopkeeperButton.stateNodePath[0]
+        self.__shopkeeperFlash = Sequence(LerpColorInterval(button, 2, white, blendType='easeInOut'), LerpColorInterval(button, 2, rgba, blendType='easeInOut'))
+        self.__shopkeeperFlash.loop()
+        self.__shopkeeperFlash.pause()
         return
 
-    def showClarabelleGui(self, mailboxItems):
-        self.loadClarabelleGui()
+    def showShopkeeperGui(self, mailboxItems):
+        self.loadShopkeeperGui()
         if mailboxItems:
-            self.__clarabelleButton['text'] = ['', TTLocalizer.CatalogNewDeliveryButton, TTLocalizer.CatalogNewDeliveryButton]
+            self.__shopkeeperButton['text'] = ['', TTLocalizer.CatalogNewDeliveryButton, TTLocalizer.CatalogNewDeliveryButton]
         else:
-            self.__clarabelleButton['text'] = ['', TTLocalizer.CatalogNewCatalogButton, TTLocalizer.CatalogNewCatalogButton]
+            self.__shopkeeperButton['text'] = ['', TTLocalizer.CatalogNewCatalogButton, TTLocalizer.CatalogNewCatalogButton]
         if not self.mailboxNotify and not self.awardNotify and self.catalogNotify == ToontownGlobals.OldItems and (self.simpleMailNotify != ToontownGlobals.NoItems or self.inviteMailNotify != ToontownGlobals.NoItems):
-            self.__clarabelleButton['text'] = ['', TTLocalizer.MailNewMailButton, TTLocalizer.MailNewMailButton]
+            self.__shopkeeperButton['text'] = ['', TTLocalizer.MailNewMailButton, TTLocalizer.MailNewMailButton]
         if self.newsButtonMgr.isNewIssueButtonShown():
-            self.clarabelleNewsPageCollision(True)
-        self.__clarabelleButton.show()
-        self.__clarabelleFlash.resume()
+            self.shopkeeperNewsPageCollision(True)
+        self.__shopkeeperButton.show()
+        self.__shopkeeperFlash.resume()
 
-    def hideClarabelleGui(self):
-        if self.__clarabelleButton:
-            self.__clarabelleButton.hide()
-            self.__clarabelleFlash.pause()
+    def hideShopkeeperGui(self):
+        if self.__shopkeeperButton:
+            self.__shopkeeperButton.hide()
+            self.__shopkeeperFlash.pause()
 
-    def __handleClarabelleButton(self):
+    def __handleShopkeeperButton(self):
         self.stopMoveFurniture()
         place = base.cr.playGame.getPlace()
         if place == None:
@@ -1152,33 +1153,33 @@ class LocalToon(DistributedToon.DistributedToon, LocalAvatar.LocalAvatar):
         self.moveFurnitureButtonObscured += increment
         self.refreshOnscreenButtons()
 
-    def obscureClarabelleButton(self, increment):
-        self.clarabelleButtonObscured += increment
+    def obscureShopkeeperButton(self, increment):
+        self.shopkeeperButtonObscured += increment
         self.refreshOnscreenButtons()
 
     def refreshOnscreenButtons(self):
         self.bFriendsList.hide()
         self.hideFurnitureGui()
-        self.hideClarabelleGui()
-        clarabelleHidden = 1
+        self.hideShopkeeperGui()
+        shopkeeperHidden = 1
         self.ignore(ToontownGlobals.FriendsListHotkey)
         if self.friendsListButtonActive and self.friendsListButtonObscured <= 0:
             self.bFriendsList.show()
             self.accept(ToontownGlobals.FriendsListHotkey, self.sendFriendsListEvent)
-            if self.clarabelleButtonObscured <= 0 and self.isTeleportAllowed():
+            if self.shopkeeperButtonObscured <= 0 and self.isTeleportAllowed():
                 if self.catalogNotify == ToontownGlobals.NewItems or self.mailboxNotify == ToontownGlobals.NewItems or self.simpleMailNotify == ToontownGlobals.NewItems or self.inviteMailNotify == ToontownGlobals.NewItems or self.awardNotify == ToontownGlobals.NewItems:
-                    showClarabelle = not launcher or launcher.getPhaseComplete(5.5)
+                    showShopkeeper = not launcher or launcher.getPhaseComplete(5.5)
                     for quest in self.quests:
-                        if quest[0] in Quests.PreClarabelleQuestIds and self.mailboxNotify != ToontownGlobals.NewItems and self.awardNotify != ToontownGlobals.NewItems:
-                            showClarabelle = 0
+                        if quest[0] in Quests.PreShopkeeperQuestIds and self.mailboxNotify != ToontownGlobals.NewItems and self.awardNotify != ToontownGlobals.NewItems:
+                            showShopkeeper = 0
 
                     if base.cr.playGame.getPlace().getState() == 'stickerBook':
-                        showClarabelle = 0
-                    if showClarabelle:
+                        showShopkeeper = 0
+                    if showShopkeeper:
                         newItemsInMailbox = self.mailboxNotify == ToontownGlobals.NewItems or self.awardNotify == ToontownGlobals.NewItems
-                        self.showClarabelleGui(newItemsInMailbox)
-                        clarabelleHidden = 0
-        if clarabelleHidden:
+                        self.showShopkeeperGui(newItemsInMailbox)
+                        shopkeeperHidden = 0
+        if shopkeeperHidden:
             if self.__catalogNotifyDialog:
                 self.__catalogNotifyDialog.cleanup()
                 self.__catalogNotifyDialog = None
