@@ -56,7 +56,7 @@ class DistributedBossElevatorAI(DistributedElevatorExtAI.DistributedElevatorExtA
         dept = ToontownGlobals.cogHQZoneId2deptIndex(self.zone)
         if av.hp < self.minLaff:
             return REJECT_MINLAFF
-        if not av.readyForPromotion(dept):
+        if not getattr(av, 'isBot', False) and not av.readyForPromotion(dept):
             return REJECT_PROMOTION
         return 0
 

@@ -51,6 +51,8 @@ class DistributedSuitInteriorAI(DistributedObjectAI.DistributedObjectAI):
             if toonId != None:
                 self.__addToon(toonId)
 
+        self.bldg.planner.fitGroup(len(self.toons))
+
         self.savedByMap = {}
         self.fsm = ClassicFSM.ClassicFSM('DistributedSuitInteriorAI', [State.State('WaitForAllToonsInside', self.enterWaitForAllToonsInside, self.exitWaitForAllToonsInside, ['Elevator']),
          State.State('Elevator', self.enterElevator, self.exitElevator, ['Battle']),
@@ -115,7 +117,8 @@ class DistributedSuitInteriorAI(DistributedObjectAI.DistributedObjectAI):
     def __resetResponses(self):
         self.responses = {}
         for toon in self.toons:
-            self.responses[toon] = 0
+            # Bot Toons have no game that has to load or show anything.
+            self.responses[toon] = int(getattr(self.air.doId2do.get(toon), 'isBot', False))
 
         self.ignoreResponses = 0
 
@@ -309,11 +312,11 @@ class DistributedSuitInteriorAI(DistributedObjectAI.DistributedObjectAI):
         for suit in deadSuits:
             self.activeSuits.remove(suit)
 
-        if len(self.reserveSuits) > 0 and len(self.activeSuits) < 4:
+        if len(self.reserveSuits) > 0 and len(self.activeSuits) < self.bldg.planner.mostActive:
             self.joinedReserves = []
             hpPercent = 100 - totalHp / totalMaxHp * 100.0
             for info in self.reserveSuits:
-                if info[1] <= hpPercent and len(self.activeSuits) < 4:
+                if info[1] <= hpPercent and len(self.activeSuits) < self.bldg.planner.mostActive:
                     self.suits.append(info[0])
                     self.activeSuits.append(info[0])
                     self.joinedReserves.append(info)

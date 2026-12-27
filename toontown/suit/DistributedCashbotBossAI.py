@@ -65,7 +65,7 @@ class DistributedCashbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
         activeSuits = cogs['activeSuits'] + skelecogs['activeSuits']
         reserveSuits = cogs['reserveSuits'] + skelecogs['reserveSuits']
         random.shuffle(activeSuits)
-        while len(activeSuits) > 4:
+        while len(activeSuits) > self.getGroup()[1]:
             suit = activeSuits.pop()
             reserveSuits.append((suit, 100))
 
@@ -356,7 +356,7 @@ class DistributedCashbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
             return
         if self.state != 'BattleThree':
             return
-        self.b_setBossDamage(self.bossDamage + damage)
+        self.b_setBossDamage(min(self.bossDamage + self.getHit(damage), self.bossMaxDamage))
         if self.bossDamage >= self.bossMaxDamage:
             self.b_setState('Victory')
         elif self.attackCode != ToontownGlobals.BossCogDizzy:
@@ -367,6 +367,9 @@ class DistributedCashbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
                 self.b_setAttackCode(ToontownGlobals.BossCogNoAttack)
                 self.stopHelmets()
                 self.waitForNextHelmet()
+
+    def getBossDamage(self):
+        return self.bossDamage
 
     def b_setBossDamage(self, bossDamage):
         self.d_setBossDamage(bossDamage)
@@ -425,6 +428,8 @@ class DistributedCashbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
         self.__makeBattleThreeObjects()
         self.__resetBattleThreeObjects()
         self.reportToonHealth()
+        # Only players work the cranes, so only they count here.
+        self.groupSize = max(1, len(self.withoutBots(self.involvedToons)))
         self.toonsToAttack = self.involvedToons[:]
         random.shuffle(self.toonsToAttack)
         self.b_setBossDamage(0)

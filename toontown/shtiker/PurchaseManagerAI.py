@@ -274,6 +274,9 @@ class PurchaseManagerAI(DistributedObjectAI.DistributedObjectAI):
         self.isShutdown = 1
         from toontown.minigame import MinigameCreatorAI
         playAgainNum = self.getNumPlayAgain()
+        if not any(self.air.botToons.isPlayer(avId) for avId in self.getPlayAgainList()):
+            # Bot Toons do not go on without players.
+            playAgainNum = 0
         if playAgainNum > 0:
             playAgainList = self.getPlayAgainList()
             newVotesArray = self.getVotesArrayMatchingPlayAgainList(playAgainList)

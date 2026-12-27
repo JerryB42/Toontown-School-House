@@ -15,6 +15,7 @@ class FactoryManagerAI(DirectObject.DirectObject):
         return 0
 
     def createFactory(self, factoryId, entranceId, players):
+        players = self.air.botToons.withoutBots(players)
         factoryZone = self.air.allocateZone()
         if FactoryManagerAI.factoryId is not None:
             factoryId = FactoryManagerAI.factoryId

@@ -1542,8 +1542,6 @@ class LocalToon(DistributedToon.DistributedToon, LocalAvatar.LocalAvatar):
         return
 
     def setPlantToWater(self, plantId):
-        import pdb
-        pdb.set_trace()
         if self.plantToWater == None:
             self.plantToWater = plantId
             self.notify.debug('setting plant to water %s' % plantId)

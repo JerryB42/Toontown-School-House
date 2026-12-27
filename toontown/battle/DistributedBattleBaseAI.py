@@ -95,6 +95,13 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
         self.adjustingTimer = Timer()
         return
 
+    def isBot(self, toonId):
+        """Bot Toons have no game that watches the fight, so nothing waits for them except picking a gag."""
+        return getattr(self.air.doId2do.get(toonId), 'isBot', False)
+
+    def onlyBots(self):
+        return all(self.isBot(toonId) for toonId in self.toons)
+
     def clearAttacks(self):
         self.toonAttacks = {}
         self.suitAttacks = getDefaultSuitAttacks()
@@ -438,7 +445,7 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
 
     def __joinSuit(self, suit):
         self.joiningSuits.append(suit)
-        toPendingTime = MAX_JOIN_T + SERVER_BUFFER_TIME
+        toPendingTime = (BOTS_JOIN_T if self.onlyBots() else MAX_JOIN_T) + SERVER_BUFFER_TIME
         taskName = self.taskName('to-pending-av-%d' % suit.doId)
         self.__addJoinResponse(suit.doId, taskName)
         self.taskNames.append(taskName)
@@ -518,7 +525,7 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
             self.responses[avId] = 1
         else:
             self.responses[avId] = 0
-        self.adjustingResponses[avId] = 0
+        self.adjustingResponses[avId] = int(self.isBot(avId))
         if avId not in self.toonExp:
             p = []
             for t in Tracks:
@@ -544,7 +551,7 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
 
     def __joinToon(self, avId, pos):
         self.joiningToons.append(avId)
-        toPendingTime = MAX_JOIN_T + SERVER_BUFFER_TIME
+        toPendingTime = (BOTS_JOIN_T if self.onlyBots() else MAX_JOIN_T) + SERVER_BUFFER_TIME
         taskName = self.taskName('to-pending-av-%d' % avId)
         self.__addJoinResponse(avId, taskName, toon=1)
         taskMgr.doMethodLater(toPendingTime, self.__serverJoinDone, taskName, extraArgs=(avId, taskName))
@@ -781,10 +788,10 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
         self.notify.debug('network: denyLocalToonJoin(%d)' % toonId)
         self.sendUpdateToAvatarId(toonId, 'denyLocalToonJoin', [])
 
-    def resetResponses(self):
+    def resetResponses(self, watching=False):
         self.responses = {}
         for t in self.toons:
-            self.responses[t] = 0
+            self.responses[t] = int(watching and self.isBot(t))
 
         self.ignoreResponses = 0
 
@@ -832,7 +839,7 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
     def __resetAdjustingResponses(self):
         self.adjustingResponses = {}
         for t in self.toons:
-            self.adjustingResponses[t] = 0
+            self.adjustingResponses[t] = int(self.isBot(t))
 
         self.ignoreAdjustingResponses = 0
 
@@ -854,11 +861,11 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
     def __addJoinResponse(self, avId, taskName, toon = 0):
         if toon == 1:
             for jr in list(self.joinResponses.values()):
-                jr[avId] = 0
+                jr[avId] = int(self.isBot(avId))
 
         self.joinResponses[avId] = {}
         for t in self.toons:
-            self.joinResponses[avId][t] = 0
+            self.joinResponses[avId][t] = int(self.isBot(t))
 
         self.joinResponses[avId]['taskName'] = taskName
 
@@ -1304,8 +1311,10 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
         self.notify.debug('enterPlayMovie()')
         self.joinableFsm.request('Joinable')
         self.runableFsm.request('Unrunable')
-        self.resetResponses()
+        self.resetResponses(watching=True)
         movieTime = TOON_ATTACK_TIME * (len(self.activeToons) + self.numNPCAttacks) + SUIT_ATTACK_TIME * len(self.activeSuits) + SERVER_BUFFER_TIME
+        if self.onlyBots():
+            movieTime = BOTS_ATTACK_TIME * (len(self.activeToons) + len(self.activeSuits)) + SERVER_BUFFER_TIME
         self.numNPCAttacks = 0
         self.notify.debug('estimated upper bound of movie time: %f' % movieTime)
         self.timer.startCallback(movieTime, self.__serverMovieDone)

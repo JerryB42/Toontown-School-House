@@ -577,10 +577,6 @@ class DistributedCogThiefGame(DistributedMinigame):
                 timestamp = globalClockDelta.localToNetworkTime(globalClock.getFrameTime(), bits=32)
                 if cog.suit:
                     cogPos = cog.suit.getPos()
-                    collisionPos = colEntry.getContactPos(render)
-                    if (cogPos - collisionPos).length() > 4:
-                        import pdb
-                        pdb.set_trace()
                     self.sendUpdate('cogHitBarrel', [timestamp,
                      cogIndex,
                      barrelIndex,

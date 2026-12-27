@@ -3,6 +3,7 @@ from panda3d.core import Point3
 from toontown.toonbase import ToontownGlobals
 InputTimeout = 15
 TireMovieTimeout = 120
+EndingTimeout = 30
 MinWall = (-20.0, -15.0)
 MaxWall = (20.0, 15.0)
 TireRadius = 1.5

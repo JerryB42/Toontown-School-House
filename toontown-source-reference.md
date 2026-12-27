@@ -991,3 +991,28 @@ Compared with the live tree at 8:32:10 PM on 2026-12-25: 18 files changed, 1 new
 | `toontown/uberdog/DataStore.py` | Bytes mode, `dbm` and `maketrans` fixes |
 
 **One of these edits looks broken.** Line 83 of `toontown/uberdog/DataStore.py` now reads `outfile = outfile = open(self.filepath, 'wb').dump(self.data, outfile)`. A file object has no `dump`; the original two lines were `outfile = open(...)` and `pickle.dump(self.data, outfile)`. It only runs when `want-ds-anydbm` is off (default on), so it will not show up in normal play.
+
+## 14. The fun update (2026-12-27)
+
+This changes statements above, mainly in 2.2, 2.7, 4, 5.2 to 5.5, 7, 9.1 and 11.
+
+- `toontown/toonbase/GameBalance.py` holds every number of this update. The server and the game both read it.
+- `ai/TownEventsAI.py` starts random invasions and the dated holidays (Toontown Time, US Pacific).
+- Fish Bingo (`fishing/DistributedPondBingoManagerAI.py`) and the Silly Meter (`ai/DistributedSillyMeterMgrAI.py`, `ai/DistributedPhaseEventMgrAI.py`) have server code now.
+- Tasks: large Dreamland amounts are cut by `GameBalance.cutTask`; there are tasks for the C.J., the C.E.O. and field offices. Boss and rescue tasks are counted, which they never were before.
+- Small groups: `buildingGroup` and `bossGroup` in `GameBalance.py`.
+- Fight speed: `battle/Movie.py` plays the movies faster for that player only. The server waits until everybody is done, so mixed speeds stay in step.
+- Bot Toons are `DistributedToonAI` objects without an account. Players get them as an ordinary `DistributedToon`. Test with `getattr(toon, 'isBot', False)`. `air.actingAs(doId)` lets a bot use code that asks who sent a message.
+  - `ai/BotToonsAI.py` decides who comes, where and when. Each area has its own 300 characters with more laff and gags the later the area comes. The chosen level and who met whom are in `backups/bot-toons.json`.
+  - `toon/BotToonAI.py` is the body of one bot (running, turning, jumping, talking). `toon/BotMindAI.py` is what it wants, written as generators that run a little each tick (`BotTimeAI.py` has the waiting). `battle/BotFighterAI.py` picks gags, on streets and in buildings.
+  - `toon/BotBuildingAI.py`: bots ride the elevator of a Cog building with a player and fight floor by floor. They never start a building on their own, and they stay out of field offices.
+  - `ai/BotFriendsAI.py`: a bot says yes when a player wants to be friends. Friends are online about 72% of the time in slots of 40 minutes, wait in the quiet zone while they are not around, answer whispers, come when they are called (whisper, "Help!", the SOS button in a fight), can be visited, go along to the next street, and gain 1 Laff for every 2 fights won together (at most `BOT_FRIEND_GROWS`). A bot always has the same number: `BOT_FIRST_ID` (90000000, below the numbers of the database) plus its place in the cast. The district owns the bot objects, so messages for an owner reach `BotToonAI`. The friends list goes through the UberDOG with the messages `botFriends`, `botFriendsFound` and `botFriendTold`.
+  - `toon/BotPlaygroundAI.py`: healing up, treasures, fishing (half of the spots stay free), Gag Shop, sitting around.
+  - `toon/BotTrolleyAI.py` and `toon/BotGamesAI.py`: they fill empty trolley seats and play every trolley game, each bot with its own skill. The plan of a game is a generator in `GAMES`; `Player` holds what all of them need.
+  - `toon/BotMoreGamesAI.py`: the maze, diving, the slingshot, the vines, Cog Thief, photos, and the board of Trolley Tracks. `toon/BotTwoDGameAI.py`: the platform game, for which the server builds the level like the player's game does, and works out jumps, falls and hits by itself.
+  - `toon/BotHeadquartersAI.py`: they walk around the Cog HQs, ride along into the factory, the mints, the offices and the golf courses, run after the player there (`Trail` repeats the player's own way, because the server does not know the walls), fight in every room, and come out with the player.
+  - `toon/BotBossAI.py`: they ride along to all four bosses, one class for each (`VicePresident`, `ChiefFinancialOfficer`, `ChiefJustice`, `ChiefExecutiveOfficer`), one method for each state of the boss (`inBattleOne` and so on). They do at most half of the damage (`SHARE`) and never the last hit. In a boss elevator they leave three seats for players, in the small ones one.
+  - `toon/BotCraneAI.py`: bots at the CFO's cranes. A player's game does the physics of the crane it works, so for bots the server does it: a magnet on a cable, throws that must hit the head, goons and safes. At most two bots work cranes, only when more cranes are free than there are players on foot, and they get off when a player comes over. The rules in `ChiefFinancialOfficer` for damage hold here, too.
+  - `toon/BotGroupAI.py`: Boarding Groups. A bot that has nothing to do says yes, stays near the leader, boards when the leader does, and goes along when the leader presses Go. It leaves after 10 minutes in a group that goes nowhere. The hooks are in `building/DistributedBoardingPartyAI.py`.
+  - `ai/StreetMap.py` finds ways. `ai/streetmaps/<zone>.json` holds every open spot of a street or playground with its height and zone (2 ft apart), its doors, tunnels and trolley seats, made by walking the client's collision shapes. A place needs such a map before it can go into `BOT_STREETS` or `BOT_PLAYGROUNDS`.
+  - During an invasion more of them come out and more of them fight (`BOT_INVASION`).

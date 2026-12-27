@@ -49,9 +49,9 @@ class DistributedPondBingoManager(DistributedObject.DistributedObject, FSM.FSM):
         self.notify.debug('generate: DistributedPondBingoManager')
 
     def delete(self):
-        del self.pond.pondBingoMgr
-        self.pond.pondBingoMgr = None
-        del self.pond
+        self.ignoreAll()
+        if self.pond:
+            self.pond.pondBingoMgr = None
         self.pond = None
         FSM.FSM.cleanup(self)
         self.card.destroy()
@@ -149,12 +149,20 @@ class DistributedPondBingoManager(DistributedObject.DistributedObject, FSM.FSM):
         self.card.setBingo(DGG.NORMAL, self.checkForBingo)
 
     def setPondDoId(self, pondId):
-        self.pond = base.cr.doId2do[pondId]
+        pond = self.cr.doId2do.get(pondId)
+        if pond:
+            self.setPond(pond)
+        else:
+            self.acceptOnce('generate-%s' % pondId, self.setPond)
+
+    def setPond(self, pond):
+        self.pond = pond
         self.pond.setPondBingoManager(self)
 
     def setState(self, state, timeStamp):
         self.notify.debug('State change: %s -> %s' % (self.state, state))
-        self.request(state, timeStamp)
+        if self.pond:
+            self.request(state, timeStamp)
 
     def setLastCatch(self, catch):
         self.lastCatch = catch
@@ -170,7 +178,7 @@ class DistributedPondBingoManager(DistributedObject.DistributedObject, FSM.FSM):
     def setJackpot(self, jackpot):
         self.jackpot = jackpot
 
-    def enterOff(self):
+    def enterOff(self, args = None):
         self.notify.debug('enterOff: Enter Off State')
         del self.spot
         self.spot = None

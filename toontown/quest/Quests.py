@@ -1,4 +1,5 @@
 from otp.otpbase import OTPGlobals
+from toontown.toonbase import GameBalance
 from toontown.toonbase import ToontownBattleGlobals
 from toontown.toonbase import ToontownGlobals
 from toontown.battle import SuitBattleGlobals
@@ -845,6 +846,20 @@ class VPQuest(CogQuest):
         return self.isLocationMatch(zoneId)
 
 
+class CJQuest(VPQuest):
+    """Its location is Lawbot HQ, so only the boss there counts."""
+
+    def getCogNameString(self):
+        return TTLocalizer.ACogCJ if self.getNumCogs() == 1 else TTLocalizer.CogCJs
+
+
+class CEOQuest(VPQuest):
+    """Its location is Bossbot HQ, so only the boss there counts."""
+
+    def getCogNameString(self):
+        return TTLocalizer.ACogCEO if self.getNumCogs() == 1 else TTLocalizer.CogCEOs
+
+
 class VPNewbieQuest(VPQuest, NewbieQuest):
     def __init__(self, id, quest):
         VPQuest.__init__(self, id, quest)
@@ -1098,6 +1113,26 @@ class BuildingQuest(CogQuest):
         return 0
 
     def doesBuildingCount(self, avId, avList):
+        return 1
+
+
+class CogdoQuest(BuildingQuest):
+    """Field offices."""
+
+    def getObjectiveStrings(self):
+        count = self.getNumBuildings()
+        return ((TTLocalizer.QuestsCogdoQuestDesc if count == 1 else TTLocalizer.QuestsCogdoQuestDescC) % {'count': count},)
+
+    def getSCStrings(self, toNpcId, progress):
+        if progress >= self.getNumBuildings():
+            return getFinishToonTaskSCStrings(toNpcId)
+        objective = TTLocalizer.QuestsCogdoQuestDesc if self.getNumBuildings() == 1 else TTLocalizer.QuestsCogdoQuestDescI
+        return TTLocalizer.QuestsBuildingQuestSCString % {'objective': objective, 'location': self.getLocationName()}
+
+    def doesBuildingCount(self, avId, avList):
+        return 0
+
+    def doesCogdoCount(self, avId, avList):
         return 1
 
 
@@ -1743,7 +1778,8 @@ class TrackChoiceQuest(Quest):
 
 class FriendQuest(Quest):
     def filterFunc(avatar):
-        if len(avatar.getFriendsList()) == 0:
+        # With nobody else around there is no one to make friends with.
+        if len(avatar.getFriendsList()) == 0 and simbase.air.getNumPlayers() > 1:
             return 1
         else:
             return 0
@@ -17669,6 +17705,27 @@ QuestDict = {
          NA,
          TTLocalizer.QuestDialogDict[12032])}
 
+# More tasks for the bosses and field offices: the id, tier and what to do.
+for questId, tier, questDesc in (
+        (6401, 14, (CogdoQuest, Anywhere, 1, Any, 1)),
+        (7401, 15, (CogdoQuest, Anywhere, 1, Any, 1)),
+        (7402, 15, (CogdoQuest, Anywhere, 2, Any, 1)),
+        (8401, 16, (CogdoQuest, Anywhere, 2, Any, 1)),
+        (9401, 17, (CogdoQuest, Anywhere, 2, Any, 1)),
+        (9402, 17, (CogdoQuest, Anywhere, 3, Any, 1)),
+        (10150, ELDER_TIER, (CogdoQuest, Anywhere, 3, Any, 1)),
+        (10151, ELDER_TIER, (CJQuest, ToontownGlobals.LawbotHQ, 1)),
+        (10152, ELDER_TIER, (CJQuest, ToontownGlobals.LawbotHQ, 1)),
+        (10153, ELDER_TIER, (CEOQuest, ToontownGlobals.BossbotHQ, 1)),
+        (10154, ELDER_TIER, (CEOQuest, ToontownGlobals.BossbotHQ, 1))):
+    assert questId not in QuestDict, questId
+    QuestDict[questId] = (tier, Start, questDesc, Any, ToonHQ, Any, NA, DefaultDialog)
+
+# These were switched off, which left Dreamland with little more than long lists of Cogs to defeat.
+for questId, questDesc in list(QuestDict.items()):
+    if questDesc[0] >= 14 and questDesc[1] == OBSOLETE and questDesc[2][0] in (FactoryQuest, ForemanQuest, VPQuest, RescueQuest, BuildingQuest, MintQuest, SupervisorQuest):
+        QuestDict[questId] = (questDesc[0], Start) + questDesc[2:]
+
 Tier2QuestsDict = {}
 for questId, questDesc in list(QuestDict.items()):
     if questDesc[QuestDictStartIndex] == Start:
@@ -17734,6 +17791,25 @@ def findFinalRewardId(questId):
 
 for questId in list(QuestDict.keys()):
     findFinalRewardId(questId)
+
+# Which of a ToonTask's numbers says how many, by the kind of task.
+TaskKinds = (('bosses', (VPQuest, CFOQuest, RescueQuest, SupervisorQuest, ForemanQuest)), ('buildings', (BuildingQuest,)), ('places', (FactoryQuest, MintQuest)), ('cogs', (CogQuest,)))
+
+
+def __easeTasks():
+    """Makes the biggest ToonTasks smaller. The rest of the task stays as it was."""
+    for questId, questDesc in list(QuestDict.items()):
+        quest = questDesc[QuestDictDescIndex]
+        for kind, questClasses in TaskKinds:
+            if issubclass(quest[0], questClasses):
+                amount = GameBalance.cutTask(kind, quest[2], questDesc[QuestDictTierIndex])
+                if amount != quest[2]:
+                    QuestDict[questId] = questDesc[:QuestDictDescIndex] + (quest[:2] + (amount,) + quest[3:],) + questDesc[QuestDictDescIndex + 1:]
+                break
+
+
+__easeTasks()
+
 
 def getStartingQuests(tier = None):
     startingQuests = []
@@ -17809,6 +17885,14 @@ def getNextQuest(id, currentNpc, av):
     return (nextQuest, nextToNpcId)
 
 
+def hasSuitForQuest(av, questId):
+    questClass = getQuestClass(questId)
+    for bossClass, dept in ((CEOQuest, 0), (CJQuest, 1), (CFOQuest, 2), (VPQuest, 3)):
+        if issubclass(questClass, bossClass):
+            return CogDisguiseGlobals.isSuitComplete(av.getCogParts(), dept)
+    return True
+
+
 def filterQuests(entireQuestPool, currentNpc, av):
     if notify.getDebug():
         notify.debug('filterQuests: entireQuestPool: %s' % entireQuestPool)
@@ -17853,6 +17937,12 @@ def filterQuests(entireQuestPool, currentNpc, av):
                 break
 
     finalQuestPool = [key for key in list(validQuestPool.keys()) if validQuestPool[key]]
+    # The bosses only see Toons in a full Cog suit.
+    finalQuestPool = [questId for questId in finalQuestPool if hasSuitForQuest(av, questId)]
+    # Tasks to help a new Toon are only for when there is one.
+    withoutNewbies = [questId for questId in finalQuestPool if not issubclass(getQuestClass(questId), NewbieQuest) or simbase.air.isNewbieAround(av.doId, getQuest(questId).getNewbieLevel())]
+    if withoutNewbies:
+        finalQuestPool = withoutNewbies
     if notify.getDebug():
         notify.debug('filterQuests: finalQuestPool: %s' % finalQuestPool)
     return finalQuestPool
@@ -17993,6 +18083,27 @@ def transformReward(baseRewardId, av):
         return baseRewardId
 
 
+def getTaskKind(questId):
+    for kind, questClasses in TaskKinds:
+        if issubclass(getQuestClass(questId), questClasses):
+            return kind
+    return 'other'
+
+
+def chooseDifferentQuest(tier, validQuestPool, takenKinds, rewardId, npc, av):
+    """Offers a task of a kind that is not on offer yet, when there is one."""
+    if tier in GameBalance.TASK_CUTS and takenKinds:
+        otherPool = [questId for questId in validQuestPool if getTaskKind(questId) not in takenKinds]
+        matching = set()
+        for reward in (rewardId, Any):
+            matching = set(Tier2Reward2QuestsDict[tier].get(reward, [])).intersection(otherPool)
+            if matching:
+                break
+        if matching:
+            return chooseMatchingQuest(tier, otherPool, rewardId, npc, av)
+    return chooseMatchingQuest(tier, validQuestPool, rewardId, npc, av)
+
+
 def chooseBestQuests(tier, currentNpc, av):
     if isLoopingFinalTier(tier):
         rewardHistory = [questDesc[3] for questDesc in av.quests]
@@ -18022,7 +18133,7 @@ def chooseBestQuests(tier, currentNpc, av):
         if len(rewards) == 0:
             break
         rewardId = rewards.pop(0)
-        bestQuestId = chooseMatchingQuest(tier, validQuestPool, rewardId, currentNpc, av)
+        bestQuestId = chooseDifferentQuest(tier, validQuestPool, [getTaskKind(quest[0]) for quest in bestQuests], rewardId, currentNpc, av)
         if bestQuestId is None:
             continue
         validQuestPool.remove(bestQuestId)

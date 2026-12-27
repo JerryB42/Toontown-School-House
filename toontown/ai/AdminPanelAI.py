@@ -35,6 +35,8 @@ class AdminPanelAI(DirectObject):
             'startFireworks': self.onTown(WorldActions.startFireworks),
             'stopFireworks': self.onTown(WorldActions.stopFireworks),
             'buildings': self.onTown(WorldActions.buildings),
+            'bots': self.onTown(WorldActions.bots),
+            'setBots': self.onTown(WorldActions.setBots),
             'takeBuilding': self.onTown(WorldActions.takeBuilding),
             'freeBuilding': self.onTown(WorldActions.freeBuilding),
         })

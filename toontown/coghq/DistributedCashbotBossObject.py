@@ -34,6 +34,10 @@ class DistributedCashbotBossObject(DistributedSmoothNode.DistributedSmoothNode, 
         self.lerpInterval = None
         return
 
+    def d_suggestResync(self, avId, timestampA, timestampB, serverTime, uncertainty):
+        # These objects have no such message. Without this, a clock that is a little off ends the whole game.
+        pass
+
     def disable(self):
         self.cleanup()
         self.stopSmooth()

@@ -4,6 +4,7 @@ something returns a sentence that says what happened.
 """
 from otp.ai.AdminLink import AdminError
 
+from toontown.ai.BotToonsAI import LEVELS
 from toontown.ai.HolidayManagerAI import HOLIDAYS
 from toontown.battle import SuitBattleGlobals
 from toontown.building import SuitBuildingGlobals
@@ -11,7 +12,7 @@ from toontown.building.DistributedBuildingAI import DistributedBuildingAI
 from toontown.parties import PartyGlobals
 from toontown.suit import SuitDNA
 from toontown.toon import NPCToons
-from toontown.toonbase import ToontownGlobals, TTLocalizer
+from toontown.toonbase import GameBalance, ToontownGlobals, TTLocalizer
 
 FEWEST_COGS, MOST_COGS = 10, 25000
 SHOWS = {
@@ -102,6 +103,18 @@ def stopFireworks(air, zoneId):
     if not air.fireworkManager.stopShow(zoneId):
         raise AdminError('There are no fireworks in %s.' % hoodName(zoneId))
     return 'Stopped the fireworks in %s.' % hoodName(zoneId)
+
+
+def bots(air):
+    """The bot Toons that are out right now, and how many there may be."""
+    return dict(air.botToons.describe(), levels=[[level, GameBalance.BOT_TOONS[level]] for level in LEVELS])
+
+
+def setBots(air, level):
+    if level not in LEVELS:
+        raise AdminError('Pick Off, Few, Normal or Many.')
+    air.botToons.setLevel(level)
+    return 'Bot Toons: %s.' % level
 
 
 # ---- Cog buildings

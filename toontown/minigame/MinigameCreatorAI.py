@@ -21,6 +21,7 @@ from . import DistributedCogThiefGameAI
 from . import DistributedTwoDGameAI
 from . import DistributedTravelGameAI
 from . import TravelGameGlobals
+from toontown.toon import BotGamesAI
 ALLOW_TEMP_MINIGAMES = simbase.config.GetBool('allow-temp-minigames', False)
 if ALLOW_TEMP_MINIGAMES:
     from toontown.minigame.TempMinigameAI import *
@@ -32,6 +33,7 @@ def createMinigame(air, playerArray, trolleyZone, minigameZone = None, previousG
     if minigameZone == None:
         minigameZone = air.allocateZone()
     acquireMinigameZone(minigameZone)
+    botIds = [avId for avId in playerArray if air.botToons.isBot(avId)]
     mgId = None
     mgDiff = None
     mgSzId = None
@@ -63,12 +65,20 @@ def createMinigame(air, playerArray, trolleyZone, minigameZone = None, previousG
             if randomList.count(previousGameId) != 0:
                 randomList.remove(previousGameId)
         randomList = removeUnreleasedMinigames(randomList, True)
+        if botIds:
+            randomList = [gameId for gameId in randomList if gameId in BotGamesAI.GAMES] or randomList
         mgId = random.choice(randomList)
         if metagameRound > -1:
             if metagameRound % 2 == 0:
                 mgId = ToontownGlobals.TravelGameId
             elif desiredNextGame:
                 mgId = desiredNextGame
+    if botIds and mgId not in BotGamesAI.GAMES:
+        # Bot Toons do not know this game, so the players go without them.
+        if startingVotes != None:
+            startingVotes = [votes for avId, votes in zip(playerArray, startingVotes) if avId not in botIds]
+        playerArray = [avId for avId in playerArray if avId not in botIds]
+        botIds = []
     mgCtors = {ToontownGlobals.RaceGameId: DistributedRaceGameAI.DistributedRaceGameAI,
      ToontownGlobals.CannonGameId: DistributedCannonGameAI.DistributedCannonGameAI,
      ToontownGlobals.TagGameId: DistributedTagGameAI.DistributedTagGameAI,
@@ -116,6 +126,8 @@ def createMinigame(air, playerArray, trolleyZone, minigameZone = None, previousG
 
     mg.setMetagameRound(metagameRound)
     mg.generateWithRequired(minigameZone)
+    if botIds:
+        air.botToons.playGame(mg, botIds)
     toons = []
     for id in playerArray:
         toon = simbase.air.doId2do.get(id)

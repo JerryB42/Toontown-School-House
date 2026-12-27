@@ -194,6 +194,7 @@ class DistributedGolfSpot(DistributedObject.DistributedObject, FSM.FSM):
             return
         self.enableControlKey()
         self.toon = toon
+        self.accept(toon.uniqueName('disable'), self.toonGone)
         self.grabTrack = self.makeToonGrabInterval(toon)
         if avId == localAvatar.doId:
             self.boss.toCraneMode()
@@ -207,9 +208,16 @@ class DistributedGolfSpot(DistributedObject.DistributedObject, FSM.FSM):
             self.accept('exitCrane', self.gotBossZapped)
         self.grabTrack.start()
 
+    def toonGone(self):
+        # The Toon left the game. Nothing may move it any more.
+        for track in (self.grabTrack, self.releaseTrack):
+            if track:
+                track.finish()
+
     def exitControlled(self):
-        self.grabTrack.finish()
-        del self.grabTrack
+        if self.grabTrack:
+            self.grabTrack.finish()
+            self.grabTrack = None
         if self.swingInterval:
             self.swingInterval.finish()
             self.swingInterval = None
@@ -220,7 +228,10 @@ class DistributedGolfSpot(DistributedObject.DistributedObject, FSM.FSM):
                 self.notify.debug('ball is showing scale=%s' % self.ballModel.getScale())
         if self.toon and not self.toon.isDisabled():
             self.toon.startSmooth()
-        self.releaseTrack = self.makeToonReleaseInterval(self.toon)
+        if self.toon and not self.toon.isDisabled():
+            self.releaseTrack = self.makeToonReleaseInterval(self.toon)
+        else:
+            self.releaseTrack = None
         self.stopPosHprBroadcast()
         self.stopSmooth()
         if self.avId == localAvatar.doId:
@@ -230,7 +241,8 @@ class DistributedGolfSpot(DistributedObject.DistributedObject, FSM.FSM):
                 camera.setPos(base.localAvatar.cameraPositions[0][0])
                 camera.setHpr(0, 0, 0)
         self.stopAdjustClubTask()
-        self.releaseTrack.start()
+        if self.releaseTrack:
+            self.releaseTrack.start()
         self.enableControlKey()
         return
 

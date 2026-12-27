@@ -96,6 +96,7 @@ class DistributedLawbotBossSuitAI(DistributedSuitBaseAI.DistributedSuitBaseAI):
             dirVector.normalize()
             dirVector *= 200
             destPos = Point3(lawyerPos[0] + dirVector[0], lawyerPos[1] + dirVector[1], lawyerPos[2] + dirVector[2] + 1.3)
+            lawbotBoss.aimedAt[toonToAttackId] = globalClock.getFrameTime()
             self.d_doAttack(lawyerPos[0], lawyerPos[1], lawyerPos[2], destPos[0], destPos[1], destPos[2])
 
     def doProsecute(self):

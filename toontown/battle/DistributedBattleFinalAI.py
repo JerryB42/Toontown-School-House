@@ -11,6 +11,9 @@ from direct.showbase.PythonUtil import addListsByValue
 import random
 import types
 
+BOTS_JOIN_SECONDS = 6
+
+
 class DistributedBattleFinalAI(DistributedBattleBaseAI.DistributedBattleBaseAI):
     notify = DirectNotifyGlobal.directNotify.newCategory('DistributedBattleFinalAI')
 
@@ -102,15 +105,22 @@ class DistributedBattleFinalAI(DistributedBattleBaseAI.DistributedBattleBaseAI):
         self.resumeLastActiveSuitDied = 0
 
     def enterReservesJoining(self, ts = 0):
-        self.beginBarrier('ReservesJoining', self.toons, 15, self.__doneReservesJoining)
+        players = [toonId for toonId in self.toons if not self.isBot(toonId)]
+        if players or not self.toons:
+            self.beginBarrier('ReservesJoining', players, 15, self.__doneReservesJoining)
+        else:
+            # Only bot Toons on this side: the others see the Cogs come out, too.
+            self.timer.startCallback(BOTS_JOIN_SECONDS, lambda: self.__doneReservesJoining([]))
 
     def __doneReservesJoining(self, avIds):
         self.b_setState('WaitForJoin')
 
     def exitReservesJoining(self, ts = 0):
+        self.timer.stop()
         return None
 
     def enterReward(self):
+        self.resetResponses(watching=True)
         self.timer.startCallback(FLOOR_REWARD_TIMEOUT + 5, self.serverRewardDone)
         return None
 

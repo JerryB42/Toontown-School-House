@@ -44,7 +44,7 @@ class DistributedCountryClubBattleAI(DistributedLevelBattleAI.DistributedLevelBa
     def enterCountryClubReward(self):
         self.joinableFsm.request('Unjoinable')
         self.runableFsm.request('Unrunable')
-        self.resetResponses()
+        self.resetResponses(watching=True)
         self.assignRewards()
         self.bossDefeated = 1
         self.level.setVictors(self.activeToons[:])

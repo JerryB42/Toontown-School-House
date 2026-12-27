@@ -39,6 +39,8 @@ class DistributedBossbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
         self.numGolfSpots = 4
         self.golfSpots = []
         self.toonFoodStatus = {}
+        self.takenFood = set()
+        self.toonupsSince = 0
         self.bossMaxDamage = ToontownGlobals.BossbotBossMaxDamage
         self.threatDict = {}
         self.keyStates.append('BattleFour')
@@ -114,9 +116,9 @@ class DistributedBossbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
         suits = DistributedBossCogAI.DistributedBossCogAI.invokeSuitPlanner(self, buildingCode, skelecog)
         activeSuits = suits['activeSuits'][:]
         reserveSuits = suits['reserveSuits'][:]
-        if len(activeSuits) + len(reserveSuits) >= 4:
-            while len(activeSuits) < 4:
-                activeSuits.append(reserveSuits.pop()[0])
+        mostActive = self.getGroup()[1]
+        while reserveSuits and len(activeSuits) < mostActive:
+            activeSuits.append(reserveSuits.pop()[0])
 
         retval = {'activeSuits': activeSuits,
          'reserveSuits': reserveSuits}
@@ -232,7 +234,7 @@ class DistributedBossbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
         self.calcAndSetBattleDifficulty()
         diffInfo = ToontownGlobals.BossbotBossDifficultySettings[self.battleDifficulty]
         self.diffInfo = diffInfo
-        self.numTables = diffInfo[0]
+        self.numTables = max(3, int(round(diffInfo[0] * self.getGroup()[0])))
         self.numDinersPerTable = diffInfo[1]
         dinerLevel = diffInfo[2]
         for i in range(self.numTables):
@@ -281,6 +283,7 @@ class DistributedBossbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
                 grantRequest = True
         if grantRequest:
             self.toonFoodStatus[avId] = (beltIndex, foodNum)
+            self.takenFood.add((beltIndex, foodNum))
             self.sendUpdate('toonGotFood', [avId,
              beltIndex,
              foodIndex,
@@ -458,6 +461,8 @@ class DistributedBossbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
         for belt in self.foodBelts:
             belt.goToonup()
 
+        self.toonupsSince = globalClock.getFrameTime()
+
         self.battleFourSetup = True
 
     def hitBoss(self, bossDamage):
@@ -470,7 +475,7 @@ class DistributedBossbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
         currState = self.getCurrentOrNextState()
         if currState != 'BattleFour':
             return
-        bossDamage *= 2
+        bossDamage = self.getHit(bossDamage * 2)
         bossDamage = min(self.getBossDamage() + bossDamage, self.bossMaxDamage)
         self.b_setBossDamage(bossDamage, 0, 0)
         if self.bossDamage >= self.bossMaxDamage:
@@ -659,8 +664,6 @@ class DistributedBossbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
         t = max(t0, t1)
         progVal = fromValue + (toValue - fromValue) * min(t, 1)
         self.notify.debug('progVal=%s' % progVal)
-        import pdb
-        pdb.set_trace()
         return progVal
 
     def __doDirectedAttack(self):

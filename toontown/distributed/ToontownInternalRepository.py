@@ -50,6 +50,9 @@ class ToontownInternalRepository(AstronInternalRepository):
                 do.dclass.receiveUpdate(do, di)
             else:
                 self.notify.debug('Received update for unknown object %d' % doId)
+        elif self.getMsgType() in (STATESERVER_OBJECT_CHANGING_OWNER, STATESERVER_OBJECT_ENTER_OWNER_WITH_REQUIRED,
+                                   STATESERVER_OBJECT_ENTER_OWNER_WITH_REQUIRED_OTHER):
+            pass  # The server owns the bot Toons, and it knows them already.
         else:
             AstronInternalRepository.handleDatagram(self, di)
 
@@ -60,6 +63,11 @@ class ToontownInternalRepository(AstronInternalRepository):
         self.netMessenger.register(3, 'accountRankChanged')
         self.netMessenger.register(4, 'nameJudged')
         self.netMessenger.register(5, 'nameUsed')
+        self.netMessenger.register(6, 'botDetails')
+        self.netMessenger.register(7, 'botDetailsFound')
+        self.netMessenger.register(8, 'botFriends')
+        self.netMessenger.register(9, 'botFriendsFound')
+        self.netMessenger.register(10, 'botFriendTold')
 
     def getAvatarIdFromSender(self):
         return self.getMsgSender() & 0xFFFFFFFF

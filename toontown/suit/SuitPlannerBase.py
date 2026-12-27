@@ -3,6 +3,7 @@ from panda3d.toontown import *
 import random
 import string
 from direct.directnotify import DirectNotifyGlobal
+from toontown.toonbase import GameBalance
 from toontown.hood import ZoneUtil
 from toontown.toonbase import ToontownGlobals
 from toontown.toonbase import ToontownBattleGlobals
@@ -445,6 +446,12 @@ class SuitPlannerBase:
     SUIT_HOOD_INFO_TRACK = 8
     SUIT_HOOD_INFO_LVL = 9
     SUIT_HOOD_INFO_HEIGHTS = 10
+    # The streets of the playgrounds are never nearly empty. Cog HQs keep their own numbers.
+    for currHoodInfo in SuitHoodInfo:
+        if currHoodInfo[0] < 10000:
+            currHoodInfo[1] = max(currHoodInfo[1], GameBalance.STREET_FEWEST_COGS)
+            currHoodInfo[2] = max(currHoodInfo[2], GameBalance.STREET_MOST_COGS)
+
     TOTAL_BWEIGHT = 0
     TOTAL_BWEIGHT_PER_TRACK = [0,
      0,

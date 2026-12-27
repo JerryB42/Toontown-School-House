@@ -13,6 +13,7 @@ class DistributedFishingPondAI(DistributedObjectAI):
         self.area = None
         self.targets = {}
         self.spots = {}
+        self.bingoManager = None
 
     def setArea(self, area):
         self.area = area

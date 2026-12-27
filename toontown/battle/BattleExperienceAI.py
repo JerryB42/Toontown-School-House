@@ -157,6 +157,9 @@ def assignRewards(activeToons, toonSkillPtsGained, suitsKilled, zoneId, helpfulT
         if toon != None:
             activeToonList.append(toon)
 
+    if activeToonList:
+        simbase.air.SillyMeterMgr.cogsDefeated(len(suitsKilled))
+
     for toon in activeToonList:
         for i in range(len(ToontownBattleGlobals.Tracks)):
             uberIndex = ToontownBattleGlobals.LAST_REGULAR_GAG_LEVEL + 1

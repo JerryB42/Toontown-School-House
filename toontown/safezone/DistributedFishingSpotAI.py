@@ -72,6 +72,10 @@ class DistributedFishingSpotAI(DistributedObjectAI):
         self.lastFish = [None, None, None]
         self.cast = False
 
+        pond = self.air.doId2do.get(self.pondDoId)
+        if pond and pond.bingoManager:
+            pond.bingoManager.toonSatDown(avId)
+
     def requestExit(self):
         avId = self.air.getAvatarIdFromSender()
         if not avId:

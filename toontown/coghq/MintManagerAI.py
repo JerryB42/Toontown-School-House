@@ -17,6 +17,7 @@ class MintManagerAI(DirectObject.DirectObject):
         return 0
 
     def createMint(self, mintId, players):
+        players = self.air.botToons.withoutBots(players)
         for avId in players:
             if bboard.has('mintId-%s' % avId):
                 mintId = bboard.get('mintId-%s' % avId)

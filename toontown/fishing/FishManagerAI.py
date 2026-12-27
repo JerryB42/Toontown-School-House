@@ -2,6 +2,8 @@ import random
 
 from direct.directnotify import DirectNotifyGlobal
 
+from toontown.fishing.DistributedPondBingoManagerAI import DistributedPondBingoManagerAI
+from toontown.toonbase import ToontownGlobals
 from toontown.fishing import FishGlobals
 from toontown.fishing.DistributedFishingPondAI import DistributedFishingPondAI
 from toontown.fishing.FishBase import FishBase
@@ -14,6 +16,18 @@ class FishManagerAI:
     def __init__(self, air):
         self.air = air
         self.requestedFish = {}
+
+    def updateBingo(self):
+        """Fish Bingo runs at the ponds of every playground and street while its holiday is on."""
+        on = self.air.holidayManager.isOn(ToontownGlobals.FISH_BINGO_NIGHT)
+        for hood in self.air.hoods:
+            for pond in getattr(hood, 'fishingPonds', []):
+                if pond.bingoManager:
+                    pond.bingoManager.closing = not on
+                elif on:
+                    bingoManager = DistributedPondBingoManagerAI(self.air, pond)
+                    bingoManager.generateWithRequired(pond.zoneId)
+                    bingoManager.start()
 
     def generatePond(self, area, zoneId):
         # Generate our fishing pond.

@@ -35,6 +35,13 @@ class DistributedBattleBldgAI(DistributedBattleBaseAI.DistributedBattleBaseAI):
 
         self.fsm.request('FaceOff')
 
+    def generate(self):
+        DistributedBattleBaseAI.DistributedBattleBaseAI.generate(self)
+        # They were added before this fight had a number, and bot Toons look for their fight by its number.
+        for toonId in self.toons:
+            if self.isBot(toonId):
+                self.getToon(toonId).b_setBattleId(self.doId)
+
     def delete(self):
         del self.roundCallback
         DistributedBattleBaseAI.DistributedBattleBaseAI.delete(self)
@@ -63,6 +70,8 @@ class DistributedBattleBldgAI(DistributedBattleBaseAI.DistributedBattleBaseAI):
         self.notify.debug('enterFaceOff()')
         self.joinableFsm.request('Joinable')
         self.runableFsm.request('Unrunable')
+        for toonId in self.toons:
+            self.responses[toonId] = int(self.isBot(toonId))
         self.timer.startCallback(self.calcToonMoveTime(self.pos, self.elevatorPos) + FACEOFF_TAUNT_T + SERVER_BUFFER_TIME, self.__serverFaceOffDone)
         return None
 
@@ -155,7 +164,7 @@ class DistributedBattleBldgAI(DistributedBattleBaseAI.DistributedBattleBaseAI):
         return None
 
     def enterBuildingReward(self):
-        self.resetResponses()
+        self.resetResponses(watching=True)
         self.assignRewards()
         self.timer.startCallback(BUILDING_REWARD_TIMEOUT, self.serverRewardDone)
         return None

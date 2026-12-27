@@ -163,7 +163,8 @@ class DistributedPartyManagerAI(DistributedObjectAI):
             if ToontownGlobals.VICTORY_PARTY_HOLIDAY not in simbase.air.holidayManager.currentHolidays:
                 if inviteTheme == PartyGlobals.InviteTheme.VictoryParty:
                     return (False, "Invalid inviteTheme %s" % inviteTheme)
-            if ToontownGlobals.WINTER_DECORATIONS not in simbase.air.holidayManager.currentHolidays:
+            if ToontownGlobals.WINTER_DECORATIONS not in simbase.air.holidayManager.currentHolidays and \
+                    ToontownGlobals.WACKY_WINTER_DECORATIONS not in simbase.air.holidayManager.currentHolidays:
                 if inviteTheme == PartyGlobals.InviteTheme.Winter:
                     return (False, "Invalid inviteTheme %s" % inviteTheme)
 
@@ -187,7 +188,7 @@ class DistributedPartyManagerAI(DistributedObjectAI):
 
             # Check for winter
             if activityId in PartyGlobals.WinterPartyActivityIds:
-                if not simbase.air.holidayManager.isHolidayRunning(ToontownGlobals.WINTER_DECORATIONS) or not simbase.air.holidayManager.isHolidayRunning(ToontownGlobals.WACKY_WINTER_DECORATIONS):
+                if not simbase.air.holidayManager.isHolidayRunning(ToontownGlobals.WINTER_DECORATIONS) and not simbase.air.holidayManager.isHolidayRunning(ToontownGlobals.WACKY_WINTER_DECORATIONS):
                     return (False, "Can't add activity %s not during Winter Party " % activityId)
             if activityId in PartyGlobals.WinterPartyReplacementActivityIds:
                 if simbase.air.holidayManager.isHolidayRunning(ToontownGlobals.WINTER_DECORATIONS) or simbase.air.holidayManager.isHolidayRunning(ToontownGlobals.WACKY_WINTER_DECORATIONS):

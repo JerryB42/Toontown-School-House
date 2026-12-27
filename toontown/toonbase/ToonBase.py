@@ -12,6 +12,7 @@ from libotp import *
 import sys
 import os
 import math
+from toontown.toonbase import GameBalance
 from toontown.toonbase import ToontownAccess
 from toontown.toonbase import TTLocalizer
 from toontown.toonbase import ToontownBattleGlobals
@@ -43,6 +44,7 @@ class ToonBase(OTPBase.OTPBase):
         self.addCullBins()
         base.debugRunningMultiplier /= OTPGlobals.ToonSpeedFactor
         self.toonChatSounds = self.config.GetBool('toon-chat-sounds', 1)
+        self.fightSpeed = max(0, min(len(GameBalance.FIGHT_SPEEDS) - 1, self.settings.getInt('game', 'fight-speed', 0) if self.settings else 0))
         self.placeBeforeObjects = config.GetBool('place-before-objects', 1)
         self.endlessQuietZone = False
         self.wantDynamicShadows = 0

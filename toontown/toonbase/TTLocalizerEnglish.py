@@ -174,6 +174,12 @@ ACogVP = ACog + ' V.P.'
 Supervisor = 'Mint Supervisor'
 SupervisorP = 'Mint Supervisors'
 ASupervisor = 'a Mint Supervisor'
+CogCJ = Cog + ' C.J.'
+CogCJs = "Cog C.J.'s"
+ACogCJ = ACog + ' C.J.'
+CogCEO = Cog + ' C.E.O.'
+CogCEOs = "Cog C.E.O.'s"
+ACogCEO = ACog + ' C.E.O.'
 CogCFO = Cog + ' C.F.O.'
 CogCFOs = "Cog C.F.O.'s"
 ACogCFO = ACog + ' C.F.O.'
@@ -303,6 +309,9 @@ QuestsFactoryQuestDesc = 'a %(type)s Factory'
 QuestsFactoryQuestDescC = '%(count)s %(type)s Factories'
 QuestsFactoryQuestDescI = 'some %(type)s Factories'
 QuestMintQuestMint = 'Mint'
+QuestsCogdoQuestDesc = 'a Cog Field Office'
+QuestsCogdoQuestDescC = '%(count)s Cog Field Offices'
+QuestsCogdoQuestDescI = 'some Cog Field Offices'
 QuestsMintQuestMints = 'Mints'
 QuestsMintQuestHeadline = 'DEFEAT'
 QuestsMintQuestProgressString = '%(progress)s of %(num)s defeated'
@@ -3246,18 +3255,18 @@ toontownDialogues = {BoringTopic: {(1, 2018): ['Hello Albert', 'It looks like th
                (2, 2019): ['Hello Newton', 'Yes I wonder how much the parties are contributing to all this'],
                (3, 2020): ['Why hello there Albert and Newton', 'Halloween was pretty silly too!']},
  AprilToonsPhasePreTopTopic: {(1, 2020): ['Gadzooks! The Silly Meter has come back to life!',
-                                          "It's rising every day, and will reach the top soon!",
-                                          'When it does, something silly is sure to happen!',
+                                          "It's rising with every Cog you defeat!",
+                                          'When it hits the top, your gags will teach you twice as much!',
                                           'So get ready to get ridiculous!']},
  AprilToonsPhaseTopTopic: {(1, 2020): ['The Silly Meter has hit the top!',
-                                       'Doodles are talking, Estates are bouncy!',
-                                       "There's only one thing to say\xe2\x80\xa6",
-                                       'HAPPY APRIL TOONS!']},
- AprilToonsExtPhaseTopTopic: {(1, 2020): ['The Silly Meter has hit the top!', 'Doodles are talking, Estates are bouncy!']},
- AprilToonsPhasePostTopTopic: {(1, 2020): ['April Toons is over!',
-                                           "It's time for us to return to our lab.",
-                                           'But when things get REALLY crazy again\xe2\x80\xa6',
-                                           'The Silly Meter will return!']},
+                                       'Your gags teach you twice as much right now!',
+                                       "There's only one thing to say...",
+                                       'GET OUT THERE AND GET SILLY!']},
+ AprilToonsExtPhaseTopTopic: {(1, 2020): ['The Silly Meter has hit the top!', 'Your gags teach you twice as much right now!']},
+ AprilToonsPhasePostTopTopic: {(1, 2020): ['What a silly time that was!',
+                                           'The Silly Meter needs a little rest now.',
+                                           'But when you defeat more Cogs...',
+                                           'It will climb right back up!']},
  EmceeDialoguePhase1Topic: {(1, 2020): ['Fellow Toons, this is the Silly Meter!',
                                         "It is tracking Toontown's rising silly levels...",
                                         'Which are causing objects on the street to animate!',
@@ -3965,6 +3974,7 @@ OptionsPageSelect = 'Select'
 OptionsPageToggleOn = 'Turn On'
 OptionsPageToggleOff = 'Turn Off'
 OptionsPageChange = 'Change'
+OptionsPageFightSpeedLabels = ('Fight speed: normal', 'Fight speed: fast', 'Fight speed: very fast')
 OptionsPageDisplaySettings = 'Display: %(screensize)s, %(api)s'
 OptionsPageDisplaySettingsNoApi = 'Display: %(screensize)s'
 OptionsPageExitConfirm = 'Exit Toontown?'
@@ -8743,9 +8753,9 @@ GolfTimeTieBreakWinner = '%(name)s wins the total aiming time tie breaker!!!'
 RoamingTrialerWeekendStart = 'Tour Toontown is starting! Free players may now enter any neighborhood!'
 RoamingTrialerWeekendOngoing = 'Welcome to Tour Toontown! Free players may now enter any neighborhood!'
 RoamingTrialerWeekendEnd = "That's all for Tour Toontown."
-MoreXpHolidayStart = 'Good news! Exclusive Test Toon double gag experience time has started.'
-MoreXpHolidayOngoing = 'Welcome! Exclusive Test Toon double gag experience time is currently ongoing.'
-MoreXpHolidayEnd = 'Exclusive Test Toon double gag experience time has ended. Thanks for helping us Test things!'
+MoreXpHolidayStart = 'Good news! Double gag experience time has started.'
+MoreXpHolidayOngoing = 'Welcome! Double gag experience time is on right now.'
+MoreXpHolidayEnd = 'Double gag experience time has ended.'
 JellybeanDayHolidayStart = "It's Jellybean Day! Get Double Jellybean rewards at Parties!"
 JellybeanDayHolidayEnd = "That's all for Jellybean Day. See you next year."
 PartyRewardDoubledJellybean = 'Double Jellybeans!'

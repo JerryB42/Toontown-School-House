@@ -589,9 +589,17 @@ class DistributedSuitPlannerAI(DistributedObjectAI.DistributedObjectAI, SuitPlan
 
     def upkeepSuitPopulation(self, task):
         targetFlyInNum = self.calcDesiredNumFlyInSuits()
+        # Bot Toons must not empty the street for the players: others come for the Cogs that they fight.
+        bots = getattr(self.air, 'botToons', None)
+        if bots:
+            targetFlyInNum += bots.cogsTaken(self)
         targetFlyInNum = min(targetFlyInNum, self.TOTAL_MAX_SUITS - self.numBuildingSuits)
         streetPoints = self.streetPointList[:]
         flyInDeficit = (targetFlyInNum - self.numFlyInSuits + 3) // 4
+        if bots and self.numFlyInSuits < targetFlyInNum + 4:
+            for points in bots.placesForCogs(self):
+                if self.createNewSuit([], points):
+                    flyInDeficit = max(0, flyInDeficit - 1)
         while flyInDeficit > 0:
             if not self.createNewSuit([], streetPoints):
                 break

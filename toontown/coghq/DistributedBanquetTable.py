@@ -516,6 +516,7 @@ class DistributedBanquetTable(DistributedObject.DistributedObject, FSM.FSM, Banq
         if not toon:
             return
         self.toon = toon
+        self.accept(toon.uniqueName('disable'), self.toonGone)
         self.grabTrack = self.makeToonGrabInterval(toon)
         self.notify.debug('grabTrack=%s' % self.grabTrack)
         self.pitcherCamPos = Point3(0, -50, 40)
@@ -533,6 +534,12 @@ class DistributedBanquetTable(DistributedObject.DistributedObject, FSM.FSM, Banq
             toon.stopSmooth()
         self.grabTrack.start()
 
+    def toonGone(self):
+        # The Toon left the game. Nothing may move it any more.
+        for track in (self.grabTrack, self.releaseTrack):
+            if track:
+                track.finish()
+
     def exitControlled(self):
         self.ignore('exitCrane')
         if self.grabTrack:
@@ -549,7 +556,10 @@ class DistributedBanquetTable(DistributedObject.DistributedObject, FSM.FSM, Banq
             if self.toon and not self.toon.isDisabled():
                 self.toon.loop('neutral')
                 self.toon.startSmooth()
-            self.releaseTrack = self.makeToonReleaseInterval(self.toon)
+            if self.toon and not self.toon.isDisabled():
+                self.releaseTrack = self.makeToonReleaseInterval(self.toon)
+            else:
+                self.releaseTrack = None
             self.stopPosHprBroadcast()
             self.stopSmooth()
             if self.avId == localAvatar.doId:
@@ -564,7 +574,8 @@ class DistributedBanquetTable(DistributedObject.DistributedObject, FSM.FSM, Banq
                 toon = base.cr.doId2do.get(self.avId)
                 if toon:
                     toon.wrtReparentTo(render)
-            self.releaseTrack.start()
+            if self.releaseTrack:
+                self.releaseTrack.start()
         return
 
     def safeBossToFinalBattleMode(self):

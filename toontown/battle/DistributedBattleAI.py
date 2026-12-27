@@ -108,12 +108,12 @@ class DistributedBattleAI(DistributedBattleBaseAI.DistributedBattleBaseAI):
         self.notify.debug('enterReward()')
         self.joinableFsm.request('Unjoinable')
         self.runableFsm.request('Unrunable')
-        self.resetResponses()
+        self.resetResponses(watching=True)
         self.assignRewards()
         self.startRewardTimer()
 
     def startRewardTimer(self):
-        self.timer.startCallback(REWARD_TIMEOUT, self.serverRewardDone)
+        self.timer.startCallback(BOTS_REWARD_T if self.onlyBots() else REWARD_TIMEOUT, self.serverRewardDone)
 
     def exitReward(self):
         return None

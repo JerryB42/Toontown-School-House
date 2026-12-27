@@ -42,7 +42,12 @@ class DistributedBankAI(DistributedFurnitureItemAI):
 
         bankMoney = av.getBankMoney()
         money = av.getMoney()
-        if amount < 0 and amount < av.getMaxMoney():
+        # Beans that do not fit where they are going stay where they are.
+        if amount > 0:
+            amount = min(amount, max(0, av.getMaxBankMoney() - bankMoney))
+        elif amount < 0:
+            amount = -min(-amount, max(0, av.getMaxMoney() - money))
+        if amount < 0:
             if bankMoney + amount < 0:
                 self.air.writeServerEvent('suspicious', avId, 'av tried to withdraw more money than they have')
                 return
@@ -50,7 +55,7 @@ class DistributedBankAI(DistributedFurnitureItemAI):
             av.b_setMoney(money - amount)
             av.b_setBankMoney(bankMoney + amount)
             self.d_setMovie(BankGlobals.BANK_MOVIE_WITHDRAW, avId)
-        elif amount > 0 and money < av.getMaxBankMoney():
+        elif amount > 0:
             if money < amount:
                 self.air.writeServerEvent('suspicious', avId, 'av tried to deposit more money than they have')
                 return

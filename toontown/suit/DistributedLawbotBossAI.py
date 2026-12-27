@@ -93,7 +93,7 @@ class DistributedLawbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FSM
                 bossDamage = newWeight
         if self.bonusState and bossDamage <= 12:
             bossDamage *= ToontownGlobals.LawbotBossBonusWeightMultiplier
-        bossDamage = min(self.getBossDamage() + bossDamage, self.bossMaxDamage)
+        bossDamage = min(self.getBossDamage() + self.getHit(bossDamage), self.bossMaxDamage)
         self.b_setBossDamage(bossDamage, 0, 0)
         if self.bossDamage >= self.bossMaxDamage:
             self.b_setState('Victory')
@@ -501,6 +501,7 @@ class DistributedLawbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FSM
         self.b_setBossDamage(ToontownGlobals.LawbotBossInitialDamage + dmgAdjust, 0, 0)
         if simbase.config.GetBool('lawbot-boss-cheat', 0):
             self.b_setBossDamage(ToontownGlobals.LawbotBossMaxDamage - 1, 0, 0)
+        self.startDamage, self.botDamage = self.bossDamage, 0
         self.battleThreeStart = globalClock.getFrameTime()
         for toonId in self.involvedToons:
             toon = simbase.air.doId2do.get(toonId)

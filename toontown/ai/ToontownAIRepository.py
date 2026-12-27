@@ -11,11 +11,17 @@ from otp.ai.TimeManagerAI import TimeManagerAI
 from otp.distributed.OtpDoGlobals import *
 from otp.friends.FriendManagerAI import FriendManagerAI
 from otp.otpbase import OTPGlobals
+from contextlib import contextmanager
+
 from toontown.ai.AdminPanelAI import AdminPanelAI
+from toontown.ai.BotToonsAI import BotToonsAI
 from toontown.ai.DistributedPolarPlaceEffectMgrAI import DistributedPolarPlaceEffectMgrAI
 from toontown.ai.DistributedResistanceEmoteMgrAI import DistributedResistanceEmoteMgrAI
+from toontown.ai.DialogueManagerAI import DialogueManagerAI
+from toontown.ai.DistributedSillyMeterMgrAI import DistributedSillyMeterMgrAI
 from toontown.ai.HolidayManagerAI import HolidayManagerAI
 from toontown.ai.NewsManagerAI import NewsManagerAI
+from toontown.ai.TownEventsAI import TownEventsAI
 from toontown.ai.WelcomeValleyManagerAI import WelcomeValleyManagerAI
 from toontown.ai.ToontownAIMsgTypes import PARTY_MANAGER_UD_TO_ALL_AI
 from toontown.building.DistributedTrophyMgrAI import DistributedTrophyMgrAI
@@ -63,6 +69,7 @@ from toontown.shtiker.CogPageManagerAI import CogPageManagerAI
 from toontown.spellbook.TTOffMagicWordManagerAI import TTOffMagicWordManagerAI
 from toontown.suit.SuitInvasionManagerAI import SuitInvasionManagerAI
 from toontown.toon import NPCToons
+from toontown.toon.DistributedToonAI import DistributedToonAI
 from toontown.toonbase import ToontownGlobals, TTLocalizer
 from toontown.tutorial.TutorialManagerAI import TutorialManagerAI
 from toontown.uberdog.DistributedInGameNewsMgrAI import DistributedInGameNewsMgrAI
@@ -100,6 +107,7 @@ class ToontownAIRepository(ToontownInternalRepository):
         self.hoods = []
         self.buildingManagers = {}
         self.suitPlanners = {}
+        self.actingAvatar = None
         self.suitInvasionManager = None
         self.zoneAllocator = None
         self.zoneId2owner = {}
@@ -157,6 +165,15 @@ class ToontownAIRepository(ToontownInternalRepository):
         self.notify.info('Creating zones (Playgrounds and Cog HQs)...')
         self.createZones()
 
+        # Start the calendar and the Cog invasions...
+        self.fishManager.updateBingo()
+        self.townEvents = TownEventsAI(self)
+        self.townEvents.start()
+
+        # Let the bot Toons come out...
+        self.botToons = BotToonsAI(self)
+        self.botToons.start()
+
         # Make our district available, and we're done.
         self.notify.info('Making district available...')
         self.district.b_setAvailable(1)
@@ -188,6 +205,9 @@ class ToontownAIRepository(ToontownInternalRepository):
 
         # Create our quest manager...
         self.questManager = QuestManagerAI(self)
+
+        # Create our dialogue manager...
+        self.dialogueManager = DialogueManagerAI(self)
 
         # Create our Cog page manager...
         self.cogPageManager = CogPageManagerAI(self)
@@ -235,6 +255,10 @@ class ToontownAIRepository(ToontownInternalRepository):
         # Generate our time manager...
         self.timeManager = TimeManagerAI(self)
         self.timeManager.generateWithRequired(OTP_ZONE_ID_MANAGEMENT)
+
+        # Generate our Silly Meter...
+        self.SillyMeterMgr = DistributedSillyMeterMgrAI(self)
+        self.SillyMeterMgr.generateWithRequired(OTP_ZONE_ID_MANAGEMENT)
 
         # Generate our news manager...
         self.newsManager = NewsManagerAI(self)
@@ -421,6 +445,29 @@ class ToontownAIRepository(ToontownInternalRepository):
 
     def decrementPopulation(self):
         self.districtStats.b_setAvatarCount(self.districtStats.getAvatarCount() - 1)
+
+    @contextmanager
+    def actingAs(self, avId):
+        """Meanwhile, everything that asks who sent a message gets this Toon. Bot Toons play through this."""
+        before, self.actingAvatar = self.actingAvatar, avId
+        try:
+            yield
+        finally:
+            self.actingAvatar = before
+
+    def getAvatarIdFromSender(self):
+        return self.actingAvatar or ToontownInternalRepository.getAvatarIdFromSender(self)
+
+    def getPlayers(self):
+        """The Toons of real players on this district."""
+        return [do for do in list(self.doId2do.values()) if isinstance(do, DistributedToonAI) and do.isPlayerControlled()]
+
+    def getNumPlayers(self):
+        return len(self.getPlayers())
+
+    def isNewbieAround(self, avId, maxLaff):
+        """Whether another Toon with at most this much laff is on the district."""
+        return any(isinstance(do, DistributedToonAI) and do.doId != avId and do.getMaxHp() <= maxLaff and (do.isPlayerControlled() or getattr(do, 'isBot', False)) for do in list(self.doId2do.values()))
 
     def getAvatarExitEvent(self, avId):
         return 'distObjDelete-%d' % avId

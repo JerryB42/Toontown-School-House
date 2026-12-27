@@ -44,7 +44,14 @@ class DistributedElevatorExtAI(DistributedElevatorAI.DistributedElevatorAI):
             self.clearEmptyNow(seatIndex)
             if self.countFullSeats() == 0:
                 self.fsm.request('waitEmpty')
+            elif self.hasOnlyBots():
+                self.resetCountdown()
         return
+
+    def hasOnlyBots(self):
+        """Bot Toons get off when the last player does. That takes them a moment."""
+        toons = [self.air.doId2do.get(avId) for avId in self.seats if avId]
+        return bool(toons) and all(getattr(toon, 'isBot', False) for toon in toons)
 
     def acceptExiter(self, avId):
         seatIndex = self.findAvatar(avId)
@@ -65,7 +72,7 @@ class DistributedElevatorExtAI(DistributedElevatorAI.DistributedElevatorAI):
                 self.sendUpdate('emptySlot' + str(seatIndex), [
                  avId, 1, globalClockDelta.getRealNetworkTime(), timeToSend])
             else:
-                if self.anyToonsBailed == 0:
+                if self.anyToonsBailed == 0 or self.hasOnlyBots():
                     bailFlag = 1
                     self.resetCountdown()
                     self.anyToonsBailed = 1

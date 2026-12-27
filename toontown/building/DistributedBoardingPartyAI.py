@@ -10,6 +10,7 @@ from direct.task import Task
 from direct.directnotify import DirectNotifyGlobal
 from toontown.building import BoardingPartyBase
 from toontown.toonbase import ToontownAccessAI
+from toontown.toon import BotGroupAI
 GROUPMEMBER = 0
 GROUPINVITE = 1
 
@@ -162,6 +163,7 @@ class DistributedBoardingPartyAI(DistributedObjectAI.DistributedObjectAI, Boardi
                         self.air.writeServerEvent('suspicious: inviter', inviterId, ' tried to invite %s who already exists in the avIdDict.' % inviteeId)
                     self.avIdDict[inviteeId] = leaderId
                     self.sendUpdateToAvatarId(inviteeId, 'postInvite', [leaderId, inviterId])
+                    self.__askBot(inviteeId, leaderId, inviterId)
                     for memberId in groupList[0]:
                         if not memberId == inviterId:
                             self.sendUpdateToAvatarId(memberId, 'postMessageInvited', [inviteeId, inviterId])
@@ -179,6 +181,12 @@ class DistributedBoardingPartyAI(DistributedObjectAI.DistributedObjectAI, Boardi
             self.groupListDict[leaderId] = [[leaderId], [inviteeId], []]
             self.addWacthAvStatus(leaderId)
             self.sendUpdateToAvatarId(inviteeId, 'postInvite', [leaderId, inviterId])
+            self.__askBot(inviteeId, leaderId, inviterId)
+
+    def __askBot(self, inviteeId, leaderId, inviterId):
+        invitee = self.air.doId2do.get(inviteeId)
+        if getattr(invitee, 'isBot', False):
+            BotGroupAI.invited(invitee.mind, self, leaderId, inviterId)
 
     def requestCancelInvite(self, inviteeId):
         inviterId = self.air.getAvatarIdFromSender()
@@ -349,6 +357,7 @@ class DistributedBoardingPartyAI(DistributedObjectAI.DistributedObjectAI, Boardi
         if self.testGoButtonRequirements(callerId, elevatorId):
             for avId in avList:
                 self.sendUpdateToAvatarId(avId, 'acceptGoToSecondTime', [elevatorId])
+            BotGroupAI.goesNow(self.air.botToons, avList)
 
             THREE_SECONDS = 3.0
             taskMgr.doMethodLater(THREE_SECONDS, self.sendAvatarsToDestinationTask, self.uniqueName('sendAvatarsToDestinationTask'), extraArgs=[elevatorId, avList], appendTask=True)
@@ -370,6 +379,7 @@ class DistributedBoardingPartyAI(DistributedObjectAI.DistributedObjectAI, Boardi
 
                     self.air.writeServerEvent('boarding_go', self.zoneId, '%s; Sending avatars %s' % (elevatorId, avList))
                     elevator.sendAvatarsToDestination(avList)
+                    BotGroupAI.sentAway(self.air.botToons, elevator, avList)
         return Task.done
 
     def handleAvatarDisco(self, avId):

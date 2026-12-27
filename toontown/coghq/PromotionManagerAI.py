@@ -4,9 +4,10 @@ from direct.directnotify import DirectNotifyGlobal
 import random
 from toontown.suit import SuitDNA
 from . import CogDisguiseGlobals
+from toontown.toonbase import GameBalance
 from toontown.toonbase.ToontownBattleGlobals import getInvasionMultiplier
 from functools import reduce
-MeritMultiplier = 0.5
+MeritMultiplier = 0.5 * GameBalance.MERIT_BONUS
 
 class PromotionManagerAI:
     notify = DirectNotifyGlobal.directNotify.newCategory('PromotionManagerAI')

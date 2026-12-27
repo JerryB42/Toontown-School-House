@@ -3,6 +3,7 @@ from otp.avatar import DistributedAvatarAI
 from toontown.battle import BattleExperienceAI
 from toontown.toonbase import ToontownGlobals
 from toontown.toonbase import ToontownBattleGlobals
+from toontown.toonbase import GameBalance
 from toontown.toon import InventoryBase
 from toontown.battle import DistributedBattleFinalAI
 from toontown.building import SuitPlannerInteriorAI
@@ -41,10 +42,16 @@ class DistributedBossCogAI(DistributedAvatarAI.DistributedAvatarAI):
         self.battleThreeDuration = 1800
         self.attackCode = None
         self.attackAvId = 0
+        self.attackedAt = 0
+        self.startDamage = 0
+        self.botDamage = 0  # How much of the damage came from bot Toons.
+        self.botAtDoor = 0
+        self.aimedAt = {}  # The Toons that a Cog of the court just threw something at.
         self.hitCount = 0
         self.nerfed = False
         self.numRentalDiguises = 0
         self.numNormalDiguises = 0
+        self.groupSize = 0
         AllBossCogs.append(self)
         return
 
@@ -121,7 +128,7 @@ class DistributedBossCogAI(DistributedAvatarAI.DistributedAvatarAI):
 
         event = self.air.getAvatarExitEvent(avId)
         self.ignore(event)
-        if not self.hasToons():
+        if not self.hasToons() and not taskMgr.hasTaskNamed(self.uniqueName('BossDone')):
             taskMgr.doMethodLater(10, self.__bossDone, self.uniqueName('BossDone'))
 
     def __bossDone(self, task):
@@ -132,7 +139,15 @@ class DistributedBossCogAI(DistributedAvatarAI.DistributedAvatarAI):
         self.ignoreAll()
 
     def hasToons(self):
-        return self.looseToons or self.involvedToons
+        """Whether players are here. Bot Toons do not stay without them."""
+        return self.withoutBots(self.looseToons + self.involvedToons)
+
+    def withoutBots(self, toonIds):
+        return [toonId for toonId in toonIds if not GameBalance.isBotId(toonId)]
+
+    def beginBarrier(self, name, avIds, timeout, callback):
+        """Waits until the games of these players are ready. Bot Toons have none."""
+        return DistributedAvatarAI.DistributedAvatarAI.beginBarrier(self, name, self.withoutBots(avIds), timeout, callback)
 
     def hasToonsAlive(self):
         alive = 0
@@ -151,6 +166,8 @@ class DistributedBossCogAI(DistributedAvatarAI.DistributedAvatarAI):
     def isToonWearingRentalSuit(self, toonId):
         if not self.isToonKnown(toonId):
             self.notify.warning('isToonWearingRentalSuit: unknown toonId %s' % toonId)
+            return False
+        if GameBalance.isBotId(toonId):
             return False
         toon = self.air.doId2do.get(toonId)
         if toon:
@@ -200,7 +217,9 @@ class DistributedBossCogAI(DistributedAvatarAI.DistributedAvatarAI):
         self.sendUpdate('setBattleExperience', self.getBattleExperience())
 
     def getBattleExperience(self):
-        result = BattleExperienceAI.getBattleExperience(8, self.involvedToons, self.toonExp, self.toonSkillPtsGained, self.toonOrigQuests, self.toonItems, self.toonOrigMerits, self.toonMerits, self.toonParts, self.suitsKilled, self.helpfulToons)
+        # Nobody wants to watch what the bot Toons learned.
+        toonIds = [0 if GameBalance.isBotId(toonId) else toonId for toonId in self.involvedToons]
+        result = BattleExperienceAI.getBattleExperience(8, toonIds, self.toonExp, self.toonSkillPtsGained, self.toonOrigQuests, self.toonItems, self.toonOrigMerits, self.toonMerits, self.toonParts, self.suitsKilled, self.helpfulToons)
         return result
 
     def b_setArenaSide(self, arenaSide):
@@ -438,6 +457,9 @@ class DistributedBossCogAI(DistributedAvatarAI.DistributedAvatarAI):
             else:
                 self.looseToons.append(toonId)
 
+        # A bot Toon helps about half as much as a player.
+        players = len(self.withoutBots(self.involvedToons))
+        self.groupSize = max(self.groupSize, players + (len(self.involvedToons) - players + 1) // 2)
         for avId in self.involvedToons:
             toon = self.air.doId2do.get(avId)
             if toon:
@@ -549,7 +571,7 @@ class DistributedBossCogAI(DistributedAvatarAI.DistributedAvatarAI):
         return
 
     def invokeSuitPlanner(self, buildingCode, skelecog):
-        planner = SuitPlannerInteriorAI.SuitPlannerInteriorAI(1, buildingCode, self.dna.dept, self.zoneId)
+        planner = SuitPlannerInteriorAI.SuitPlannerInteriorAI(1, buildingCode, self.dna.dept, self.zoneId, group=self.getGroup()[:2])
         planner.respectInvasions = 0
         suits = planner.genFloorSuits(0)
         if skelecog:
@@ -574,10 +596,11 @@ class DistributedBossCogAI(DistributedAvatarAI.DistributedAvatarAI):
             activeSuits.remove(suit)
 
         joinedReserves = []
-        if len(self.reserveSuits) > 0 and len(activeSuits) < 4:
+        mostActive = self.getGroup()[1]
+        if len(self.reserveSuits) > 0 and len(activeSuits) < mostActive:
             hpPercent = 100 - totalHp / totalMaxHp * 100.0
             for info in self.reserveSuits:
-                if info[1] <= hpPercent and len(activeSuits) < 4:
+                if info[1] <= hpPercent and len(activeSuits) < mostActive:
                     suits.append(info[0])
                     activeSuits.append(info[0])
                     joinedReserves.append(info)
@@ -616,6 +639,13 @@ class DistributedBossCogAI(DistributedAvatarAI.DistributedAvatarAI):
 
             self.notify.debug('%s.toons = %s' % (self.doId, str[2:]))
 
+    def getGroup(self):
+        """What changes for a small group: see BOSS_GROUPS in GameBalance."""
+        return GameBalance.bossGroup(self.groupSize)
+
+    def getHit(self, damage):
+        return int(round(damage * self.getGroup()[2]))
+
     def getDamageMultiplier(self):
         return 1.0
 
@@ -633,7 +663,7 @@ class DistributedBossCogAI(DistributedAvatarAI.DistributedAvatarAI):
             if damage == None:
                 self.notify.warning('No damage listed for attack code %s' % attackCode)
                 damage = 5
-            damage *= self.getDamageMultiplier()
+            damage *= self.getDamageMultiplier() * self.getGroup()[3]
             damage = max(int(damage), 1)
             self.damageToon(toon, damage)
             currState = self.getCurrentOrNextState()
@@ -655,6 +685,7 @@ class DistributedBossCogAI(DistributedAvatarAI.DistributedAvatarAI):
     def setAttackCode(self, attackCode, avId=0):
         self.attackCode = attackCode
         self.attackAvId = avId
+        self.attackedAt = globalClock.getFrameTime()
         if attackCode == ToontownGlobals.BossCogDizzy or attackCode == ToontownGlobals.BossCogDizzyNow:
             delayTime = self.progressValue(20, 5)
             self.hitCount = 0

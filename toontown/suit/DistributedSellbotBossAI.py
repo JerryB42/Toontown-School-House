@@ -38,6 +38,7 @@ class DistributedSellbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
             self.hitCountDamage = SellbotBossGlobals.HitCountDamage
         self.recoverRate = 0
         self.recoverStartTime = 0
+        self.strafedAt = self.strafeSide = 0
 
     def generateWithRequired(self, zoneId):
         self.numRentalDiguises, self.numNormalDiguises = self.countDisguises()
@@ -85,7 +86,7 @@ class DistributedSellbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
             return
         if self.attackCode != ToontownGlobals.BossCogDizzyNow:
             return
-        bossDamage = min(self.getBossDamage() + bossDamage, self.bossMaxDamage)
+        bossDamage = min(self.getBossDamage() + self.getHit(bossDamage), self.bossMaxDamage)
         self.b_setBossDamage(bossDamage, 0, 0)
         if self.bossDamage >= self.bossMaxDamage:
             self.setState('NearVictory')
@@ -198,6 +199,7 @@ class DistributedSellbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
         if self.attackCode != ToontownGlobals.BossCogDizzyNow:
             side = random.choice([0, 1])
             direction = random.choice([0, 1])
+            self.strafedAt, self.strafeSide = globalClock.getFrameTime(), side
             self.sendUpdate('doStrafe', [side, direction])
         delayTime = 9
         self.waitForNextStrafe(delayTime)
@@ -370,7 +372,7 @@ class DistributedSellbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
         BattleExperienceAI.assignRewards(self.involvedToons, self.toonSkillPtsGained, self.suitsKilled, ToontownGlobals.dept2cogHQ(self.dept), self.helpfulToons)
         for toonId in self.involvedToons:
             toon = self.air.doId2do.get(toonId)
-            if toon:
+            if toon and toonId in self.withoutBots([toonId]):
                 configMax = simbase.config.GetInt('max-sos-cards', 16)
                 if configMax == 8:
                     maxNumCalls = 1

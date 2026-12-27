@@ -22,6 +22,7 @@ class LawOfficeManagerAI(DirectObject.DirectObject):
         return 0
 
     def createLawOffice(self, StageId, entranceId, players):
+        players = self.air.botToons.withoutBots(players)
         for avId in players:
             if bboard.has('StageId-%s' % avId):
                 StageId = bboard.get('StageId-%s' % avId)

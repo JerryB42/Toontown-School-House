@@ -8,6 +8,13 @@ from direct.distributed.DistributedObjectGlobalUD import DistributedObjectGlobal
 from direct.distributed.PyDatagram import *
 from direct.fsm.FSM import FSM
 
+from toontown.toonbase import GameBalance
+
+
+def isBotToon(toonId):
+    """Bot Toons are not in the database. Their district knows about them."""
+    return GameBalance.BOT_FIRST_ID <= toonId < GameBalance.BOT_FIRST_ID + 1000 * len(GameBalance.BOT_LAFF)
+
 
 class GetAvatarInfoOperation(FSM):
 
@@ -47,7 +54,7 @@ class GetAvatarInfoOperation(FSM):
 
     def enterFailure(self, reason):
         self.mgr.notify.warning(reason)
-        self.callback(success=False, avId=None, fields=None, isPet=False)
+        self.callback(success=False, avId=self.senderId, fields={'avId': self.avId}, isPet=False)
 
 
 class GetFriendsListOperation(FSM):
@@ -77,7 +84,7 @@ class GetFriendsListOperation(FSM):
             self.demand('Failure', 'Invalid dclass for avId %d' % self.avId)
             return
 
-        self.friendsList = fields['setFriendsList'][0]
+        self.friendsList = [friend for friend in fields['setFriendsList'][0] if not isBotToon(friend[0])]
         self.demand('GetFriendDetails')
 
     def enterGetFriendDetails(self):
@@ -205,6 +212,24 @@ class TTOffFriendsManagerUD(DistributedObjectGlobalUD):
         DistributedObjectGlobalUD.__init__(self, air)
         self.operations = {}
         self.avBasicInfoCache = {}
+        air.netMessenger.accept('botDetailsFound', self, self.__gotBotDetails)
+        air.netMessenger.accept('botFriendsFound', self, self.__gotBotFriends)
+        air.netMessenger.accept('botFriendTold', self, self.__gotBotOnline)
+
+    def __gotBotDetails(self, avId, botId, details):
+        self.sendUpdateToAvatarId(avId, 'avatarDetailsResp', [botId, details])
+
+    def __gotBotFriends(self, avId, details, online):
+        self.sendUpdateToAvatarId(avId, 'friendsListRequestResp', [
+            [[botId, name, bytes.fromhex(dna), 0] for botId, name, dna in json.loads(details)]])
+        for botId in online:
+            self.sendUpdateToAvatarId(avId, 'friendOnline', [botId, 0, 0])
+
+    def __gotBotOnline(self, avId, botId, isOnline):
+        if isOnline:
+            self.sendUpdateToAvatarId(avId, 'friendOnline', [botId, 0, 0])
+        else:
+            self.sendUpdateToAvatarId(avId, 'friendOffline', [botId])
 
     def deleteOperation(self, avId):
         operation = self.operations.get(avId)
@@ -225,6 +250,7 @@ class TTOffFriendsManagerUD(DistributedObjectGlobalUD):
         if avId in self.operations:
             return
 
+        self.air.netMessenger.send('botFriends', [avId])
         newOperation = GetFriendsListOperation(self, avId, self.__gotFriendsList)
         newOperation.start()
         self.operations[avId] = newOperation
@@ -253,6 +279,8 @@ class TTOffFriendsManagerUD(DistributedObjectGlobalUD):
     def __gotAvatarDetails(self, success, avId, fields, isPet):
         self.deleteOperation(avId)
         if not success:
+            # Not a saved Toon. If it is a bot Toon, its district knows about it.
+            self.air.netMessenger.send('botDetails', [avId, fields['avId']])
             return
 
         if isPet:
@@ -344,6 +372,9 @@ class TTOffFriendsManagerUD(DistributedObjectGlobalUD):
     def __handleFriendRemoved(self, success, avId, online=False, friendId=None, final=False):
         self.deleteOperation(avId)
         if not (success and friendId):
+            return
+
+        if isBotToon(friendId):
             return
 
         if not final:

@@ -115,7 +115,7 @@ class DistributedIceGameAI(DistributedMinigameAI.DistributedMinigameAI):
         if self.curRound == 0:
             self.takenTreasuresTable = [0] * self.numTreasures
             self.takenPenaltiesTable = [0] * self.numPenalties
-        taskMgr.doMethodLater(IceGameGlobals.InputTimeout, self.waitClientsChoicesTimeout, self.taskName('endingPositionsTimeout'))
+        taskMgr.doMethodLater(IceGameGlobals.EndingTimeout, self.endingPositionsTimeout, self.taskName('endingPositionsTimeout'))
         self.avatarEndingPositions = {}
 
     def exitWaitEndingPositions(self):
@@ -288,7 +288,8 @@ class DistributedIceGameAI(DistributedMinigameAI.DistributedMinigameAI):
             self.gameFSM.request('processEndingPositions')
 
     def allAvatarsSentEndingPositions(self):
-        if len(self.avatarEndingPositions) == len(self.avIdList):
+        # Only the games of players work out how the tires slide.
+        if len(self.avatarEndingPositions) == sum(self.air.botToons.isPlayer(avId) for avId in self.avIdList):
             return True
         return False
 

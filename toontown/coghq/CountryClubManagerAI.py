@@ -20,6 +20,7 @@ class CountryClubManagerAI(DirectObject.DirectObject):
         return 0
 
     def createCountryClub(self, countryClubId, players):
+        players = self.air.botToons.withoutBots(players)
         for avId in players:
             if bboard.has('countryClubId-%s' % avId):
                 countryClubId = bboard.get('countryClubId-%s' % avId)

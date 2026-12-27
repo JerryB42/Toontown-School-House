@@ -19,7 +19,8 @@ class DistributedFactorySuitAI(DistributedSuitBaseAI.DistributedSuitBaseAI):
         self.factoryGone = 1
 
     def delete(self):
-        if not self.factoryGone:
+        # When the last player quits in a fight, the planner is already gone.
+        if not self.factoryGone and hasattr(self.sp, 'battleMgr'):
             self.setBattleCellIndex(None)
         del self.blocker
         self.ignoreAll()

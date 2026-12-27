@@ -22,6 +22,7 @@ class DistributedTrolleyAI(DistributedObjectAI.DistributedObjectAI):
          None,
          None]
         self.accepting = 0
+        self.leavesAt = 0
         self.trolleyCountdownTime = simbase.config.GetFloat('trolley-countdown-time', TROLLEY_COUNTDOWN_TIME)
         self.fsm = ClassicFSM.ClassicFSM('DistributedTrolleyAI', [State.State('off', self.enterOff, self.exitOff, ['entering']),
          State.State('entering', self.enterEntering, self.exitEntering, ['waitEmpty']),
@@ -216,6 +217,7 @@ class DistributedTrolleyAI(DistributedObjectAI.DistributedObjectAI):
     def enterWaitCountdown(self):
         self.d_setState('waitCountdown')
         self.accepting = 1
+        self.leavesAt = globalClock.getFrameTime() + self.trolleyCountdownTime
         taskMgr.doMethodLater(self.trolleyCountdownTime, self.timeToGoTask, self.uniqueName('countdown-timer'))
 
     def timeToGoTask(self, task):
@@ -265,7 +267,13 @@ class DistributedTrolleyAI(DistributedObjectAI.DistributedObjectAI):
 
     def trolleyLeft(self):
         numPlayers = self.countFullSeats()
-        if numPlayers > 0:
+        if numPlayers > 0 and not any(self.air.botToons.isPlayer(avId) for avId in self.seats):
+            # Only bot Toons are on board. They do not play when nobody sees it.
+            for seatIndex in range(len(self.seats)):
+                if self.seats[seatIndex]:
+                    self.clearFullNow(seatIndex)
+
+        elif numPlayers > 0:
             newbieIds = []
             for avId in self.seats:
                 if avId:

@@ -3,6 +3,7 @@ from panda3d.core import *
 from otp.otpbase import OTPGlobals
 from direct.directnotify import DirectNotifyGlobal
 from . import ToonDNA
+from toontown.toonbase import GameBalance
 from toontown.suit import SuitDNA
 from . import InventoryBase
 from . import Experience
@@ -2585,7 +2586,7 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
         taskMgr.doMethodLater(self.healFrequency, self.toonUpTask, self.uniqueName('safeZoneToonUp'))
 
     def toonUpTask(self, task):
-        self.toonUp(1)
+        self.toonUp(GameBalance.healAmount(self.maxHp))
         self.__waitForNextToonUp()
         return Task.done
 

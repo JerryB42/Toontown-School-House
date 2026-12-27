@@ -32,7 +32,7 @@ class BingoCardGui(DirectFrame):
         self.initialiseoptions(BingoCardGui)
         self.game = None
         self.cellGuiList = []
-        self.parent = parent
+        self.cardParent = parent
         self.load()
         self.hide()
         self.taskNameFlashFish = 'flashMatchingFishTask'
@@ -126,7 +126,7 @@ class BingoCardGui(DirectFrame):
         self.gameType.hide()
         self.jpText = DirectLabel(parent=self, pos=(BG.GridXOffset, 0, 0.22), relief=None, state=DGG.NORMAL, text='', text_scale=TTLocalizer.BCGjpText, text_pos=(0, 0, 0), text_fg=(1, 1, 1, 1), text_shadow=(0, 0, 0, 1), text_font=ToontownGlobals.getInterfaceFont(), text_wordwrap=TTLocalizer.BCGjpTextWordwrap)
         self.gameOver = DirectLabel(parent=self, pos=(BG.GridXOffset, 0, 0), relief=None, state=DGG.NORMAL, text='', text_scale=textScale, text_fg=(1, 1, 1, 1), text_font=ToontownGlobals.getSignFont())
-        self.jpSign = DirectFrame(parent=self.parent, relief=None, state=DGG.NORMAL, pos=BG.CardPosition, scale=(0.035, 0.035, 0.035), text=TTLocalizer.FishBingoJackpot, text_scale=2, text_pos=(-1.5, 18.6), text_fg=(1, 1, 1, 1), image=self.model.find('**/jackpot'), image_pos=(0, 0, 0), image_hpr=(0, 90, 0), sortOrder=DGG.BACKGROUND_SORT_INDEX)
+        self.jpSign = DirectFrame(parent=self.cardParent, relief=None, state=DGG.NORMAL, pos=BG.CardPosition, scale=(0.035, 0.035, 0.035), text=TTLocalizer.FishBingoJackpot, text_scale=2, text_pos=(-1.5, 18.6), text_fg=(1, 1, 1, 1), image=self.model.find('**/jackpot'), image_pos=(0, 0, 0), image_hpr=(0, 90, 0), sortOrder=DGG.BACKGROUND_SORT_INDEX)
         self.makeJackpotLights(self.jpSign)
         self.hideJackpot()
         self.makeTutorial()
@@ -151,7 +151,7 @@ class BingoCardGui(DirectFrame):
         cardSize = self.game.getCardSize()
         for index in range(cardSize):
             self.cellGuiList[index].generateLogo()
-            if index == cardSize / 2:
+            if index == cardSize // 2:
                 self.cellGuiList[index].generateMarkedLogo()
             elif self.game.getGameState() & 1 << index:
                 self.cellGuiList[index].disable()
@@ -165,7 +165,7 @@ class BingoCardGui(DirectFrame):
         self.notify.info('enable Bingo card')
         self.stopCellBlinking()
         for index in range(len(self.cellGuiList)):
-            if index != self.game.getCardSize() / 2:
+            if index != self.game.getCardSize() // 2:
                 self.cellGuiList[index].enable(callback)
 
     def generateCard(self, tileSeed, zoneId):
@@ -194,7 +194,7 @@ class BingoCardGui(DirectFrame):
         for i in range(rowSize):
             for j in range(self.game.getColSize()):
                 color = self.getCellColor(i * rowSize + j)
-                if i * rowSize + j == self.game.getCardSize() / 2:
+                if i * rowSize + j == self.game.getCardSize() // 2:
                     tmpFish = 'Free'
                 else:
                     choice = rng.randrange(0, len(fishList))
@@ -379,9 +379,9 @@ class BingoCardGui(DirectFrame):
             self.lightSwitch(self.Off)
             self.lightSwitch(self.On, nTimeIndex)
             self.lightSwitch(self.On, self.NumLights - nTimeIndex)
-            self.lightSwitch(self.On, self.NumLights / 2 + nTimeIndex)
-            self.lightSwitch(self.On, self.NumLights / 2 - nTimeIndex)
-            nTimeIndex = (nTimeIndex + 1) % (self.NumLights / 2)
+            self.lightSwitch(self.On, self.NumLights // 2 + nTimeIndex)
+            self.lightSwitch(self.On, self.NumLights // 2 - nTimeIndex)
+            nTimeIndex = (nTimeIndex + 1) % (self.NumLights // 2)
             delay = 0.05
         elif flashMode == 1:
             if nTimeIndex:

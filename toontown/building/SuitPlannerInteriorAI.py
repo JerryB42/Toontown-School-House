@@ -4,17 +4,22 @@ from toontown.suit import SuitDNA
 from direct.directnotify import DirectNotifyGlobal
 from toontown.suit import DistributedSuitAI
 from . import SuitBuildingGlobals
+from toontown.toonbase import GameBalance
 import types
 
 class SuitPlannerInteriorAI:
     notify = DirectNotifyGlobal.directNotify.newCategory('SuitPlannerInteriorAI')
 
-    def __init__(self, numFloors, bldgLevel, bldgTrack, zone, respectInvasions=1):
+    def __init__(self, numFloors, bldgLevel, bldgTrack, zone, respectInvasions=1, group=(1, 4)):
         self.dbg_nSuits1stRound = config.GetBool('n-suits-1st-round', 0)
         self.dbg_4SuitsPerFloor = config.GetBool('4-suits-per-floor', 0)
         self.dbg_1SuitPerFloor = config.GetBool('1-suit-per-floor', 0)
         self.zoneId = zone
         self.numFloors = numFloors
+        self.bldgLevel = int(bldgLevel)
+        self.bldgTrack = bldgTrack
+        # How much of the usual Cogs there are, and how many fight at once. See GameBalance.
+        self.share, self.mostActive = group
         self.respectInvasions = respectInvasions
         dbg_defaultSuitName = simbase.config.GetString('suit-type', 'random')
         if dbg_defaultSuitName == 'random':
@@ -26,6 +31,11 @@ class SuitPlannerInteriorAI:
             bldgLevel = int(bldgLevel)
         self._genSuitInfos(numFloors, bldgLevel, bldgTrack)
         return
+
+    def fitGroup(self, numToons):
+        """The Toons are in: pick the Cogs again, for a group this size."""
+        self.share, self.mostActive = GameBalance.buildingGroup(numToons)
+        self._genSuitInfos(self.numFloors, self.bldgLevel, self.bldgTrack)
 
     def __genJoinChances(self, num):
         joinChances = []
@@ -42,7 +52,7 @@ class SuitPlannerInteriorAI:
             infoDict = {}
             lvls = self.__genLevelList(bldgLevel, currFloor, numFloors)
             activeDicts = []
-            maxActive = min(4, len(lvls))
+            maxActive = min(self.mostActive, len(lvls))
             if self.dbg_nSuits1stRound:
                 numActive = min(self.dbg_nSuits1stRound, maxActive)
             else:
@@ -110,6 +120,7 @@ class SuitPlannerInteriorAI:
         lvlPool = random.randint(int(lvlPoolMin), int(lvlPoolMax))
         lvlMin = bldgInfo[SuitBuildingGlobals.SUIT_BLDG_INFO_SUIT_LVLS][0]
         lvlMax = bldgInfo[SuitBuildingGlobals.SUIT_BLDG_INFO_SUIT_LVLS][1]
+        lvlPool = max(lvlMin, int(round(lvlPool * self.share)))
         self.notify.debug('Level Pool: ' + str(lvlPool))
         lvlList = []
         while lvlPool >= lvlMin:

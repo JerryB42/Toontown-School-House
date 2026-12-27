@@ -33,6 +33,13 @@ class FriendManagerAI(DistributedObjectAI):
             self.air.writeServerEvent('suspicious', avId, 'Player tried to friend a player that does not exist!')
             return
 
+        if getattr(self.air.doId2do[inviteeId], 'isBot', False):
+            context = self.currentContext
+            self.requests[context] = [[avId, inviteeId], 'friendQuery']
+            self.currentContext += 1
+            self.air.botToons.friends.ask(self, av, self.air.doId2do[inviteeId], context)
+            return
+
         context = self.currentContext
         self.requests[context] = [[avId, inviteeId], 'friendQuery']
         self.currentContext += 1

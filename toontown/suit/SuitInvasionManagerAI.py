@@ -17,9 +17,12 @@ class SuitInvasionManagerAI:
         self.invadingCog = (suitName, skeleton)
 
     def getInvadingCog(self):
-        self.suits += 1
-        self._checkInvasionStatus()
-        return self.invadingCog
+        # Only Cogs of a running invasion count, or the next one would end at once.
+        invadingCog = self.invadingCog
+        if self.invading:
+            self.suits += 1
+            self._checkInvasionStatus()
+        return invadingCog
 
     def getInvading(self):
         return self.invading
@@ -54,6 +57,7 @@ class SuitInvasionManagerAI:
             return False
 
         self.numSuits = numCogs
+        self.suits = 0
         self.setInvadingCog(cogType, skeleton)
         self.invading = True
         self.air.newsManager.d_setInvasionStatus(ToontownGlobals.SuitInvasionBegin, self.invadingCog[0], self.numSuits,

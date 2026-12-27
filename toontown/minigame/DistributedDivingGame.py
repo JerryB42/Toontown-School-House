@@ -369,31 +369,7 @@ class DistributedDivingGame(DistributedMinigame):
         if DistributedMinigame.setGameReady(self):
             return
         self.dead = 0
-        self.difficultyPatterns = {ToontownGlobals.ToontownCentral: [1,
-                                           1.5,
-                                           65,
-                                           3],
-         ToontownGlobals.MoonlightDock: [1,
-                                       1.3,
-                                       65,
-                                       1],
-         ToontownGlobals.BlossomGardens: [2,
-                                        1.2,
-                                        65,
-                                        1],
-         ToontownGlobals.Melodyland: [2,
-                                             1.0,
-                                             65,
-                                             1],
-         ToontownGlobals.TheBrrrgh: [3,
-                                     1.0,
-                                     65,
-                                     1],
-         ToontownGlobals.Dreamland: [3,
-                                            1.0,
-                                            65,
-                                            1]}
-        pattern = self.difficultyPatterns[self.getSafezoneId()]
+        pattern = DivingGameGlobals.PATTERNS[self.getSafezoneId()]
         self.NUMCRABS = pattern[0]
         self.SPEEDMULT = pattern[1]
         self.TIME = pattern[2]

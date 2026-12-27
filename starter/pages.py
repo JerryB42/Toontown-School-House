@@ -1,7 +1,7 @@
 """The Names, Commands and World pages of the admin panel."""
 from .window import BROWN, GOLD, INKY, RED, SOFT, TYPEWRITER, WHITE
 
-NAME_ROWS, WORD_ROWS, BUILDING_ROWS, SUGGESTIONS = 7, 11, 8, 6
+NAME_ROWS, WORD_ROWS, BUILDING_ROWS, SUGGESTIONS, BOT_ROWS = 7, 11, 8, 6, 9
 EVERYTHING = 'All groups'
 CORPS = [('c', 'Bossbots'), ('l', 'Lawbots'), ('m', 'Cashbots'), ('s', 'Sellbots')]
 BUILDINGS = {'toon': 'Toon building', 'cogs': '%s building, %s', 'office': '%s Field Office, %s', 'changing': 'Changing right now'}
@@ -34,10 +34,11 @@ class Pages:
         self.corp = 's'
         self.skelecog = False
         self.buildings = []
+        self.bots = {}
 
     def askPages(self):
         if not self.link.isConnected('district'):
-            self.world, self.buildings = {}, []
+            self.world, self.buildings, self.bots = {}, [], {}
             return
         if not self.words_ and self.every('commands', 5):
             self.link.request('district', 'commands', self.gotCommands)
@@ -48,6 +49,12 @@ class Pages:
                 street = self.street
                 self.link.request('district', 'buildings', lambda *answer: self.gotBuildings(street, *answer),
                                   streetId=street)
+            elif self.side == 'Bots':
+                self.link.request('district', 'bots', self.gotBots)
+
+    def gotBots(self, result, error):
+        if result:
+            self.bots = result
 
     def gotCommands(self, result, error):
         if result:
@@ -344,9 +351,9 @@ class Pages:
         self.text('Message everyone', 352, 666, 24, BROWN)
         self.entry('everyone', 352, 684, 332, 'Everyone in the game sees it', self.askAnnounce)
         self.button('Send', 352, 731, 332, self.askAnnounce, 'btn-blue', enabled=bool(self.players), key='send everyone')
-        for name, x in (('Holidays', 738), ('Buildings', 914)):
+        for name, x in (('Holidays', 734), ('Buildings', 854), ('Bots', 974)):
             on = name == self.side
-            self.button(name, x, 244, 168, lambda name=name: self.turnTo(name), 'btn-bad' if on else 'btn', key='side ' + name)
+            self.button(name, x, 244, 112, lambda name=name: self.turnTo(name), 'btn-bad' if on else 'btn', key='side ' + name)
         getattr(self, 'paint' + self.side)()
 
     def turnTo(self, side):
@@ -441,6 +448,26 @@ class Pages:
         self.button('Field Office', 916, 716, 166,
                     lambda: self.onBuilding('takeBuilding', 'Field Office in', corp=self.corp, office=True), 'btn-bad',
                     enabled=kind == 'toon' and self.corp in 'sl')
+
+    def paintBots(self):
+        if not self.bots:
+            self.text('Counting...', 910, 460, 17, SOFT, anchor='center')
+            return
+        self.text('Bot Toons near a player', 738, 310, 21, BROWN)
+        for i, (level, amount) in enumerate(self.bots['levels']):
+            on = level == self.bots['level']
+            self.button(level, 734 + i * 89, 328, 85, lambda level=level: self.onTown('setBots', 'Bot Toons', level, level=level),
+                        'btn-go' if on else 'btn', key='bots ' + level)
+            self.text(str(amount) if amount else 'none', 776 + i * 89, 380, 13, SOFT, anchor='center')
+        out = self.bots['out']
+        self.text('%s out right now' % (plural(len(out), 'bot Toon') if out else 'No bot Toons'), 738, 414, 19, BROWN)
+        for row, bot in enumerate(out[:BOT_ROWS]):
+            y = 444 + row * 32
+            self.text(bot['name'], 742, y, 16, BROWN, fit=196)
+            self.text('%d of %d laff' % (bot['hp'], bot['maxHp']), 1084, y - 6, 12.5, SOFT, anchor='e')
+            self.text(bot['doing'], 1084, y + 8, 12.5, SOFT, anchor='e')
+        if not out:
+            self.text('They come out on every street and in\nthe playgrounds while a player is there.', 742, 456, 15, SOFT)
 
     def goToStreet(self, street):
         self.street, self.block, self.buildings, self.firstBuilding = street, None, [], 0

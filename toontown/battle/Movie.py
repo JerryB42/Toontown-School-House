@@ -29,12 +29,19 @@ from toontown.toonbase import ToontownGlobals
 from toontown.toontowngui import TTDialog
 import copy
 from toontown.toonbase import TTLocalizer
+from toontown.toonbase import GameBalance
 from toontown.toon import NPCToons
 from libotp import *
 import functools
 camPos = Point3(14, 0, 10)
 camHpr = Vec3(89, -30, 0)
 randomBattleTimestamp = base.config.GetBool('random-battle-timestamp', 0)
+
+
+def getFightSpeed():
+    """How fast this player likes to watch fights. The next round starts once everybody is done watching."""
+    return GameBalance.FIGHT_SPEEDS[base.fightSpeed]
+
 
 class Movie(DirectObject.DirectObject):
     notify = DirectNotifyGlobal.directNotify.newCategory('Movie')
@@ -260,7 +267,8 @@ class Movie(DirectObject.DirectObject):
         for toon in self.battle.toons:
             self.track.delayDeletes.append(DelayDelete.DelayDelete(toon, 'Movie.play'))
 
-        self.track.start(ts)
+        speed = getFightSpeed()
+        self.track.start(ts * speed, playRate=speed)
         return None
 
     def finish(self):
@@ -289,7 +297,8 @@ class Movie(DirectObject.DirectObject):
 
         skipper.setIvals((self.track,), 0.0)
         skipper.setBattle(self.battle)
-        self.track.start(ts)
+        speed = getFightSpeed()
+        self.track.start(ts * speed, playRate=speed)
         return None
 
     def playTutorialReward(self, ts, name, callback):

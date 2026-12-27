@@ -1,3 +1,4 @@
+from toontown.toonbase import GameBalance
 from toontown.suit import SuitDNA
 import types
 from toontown.toonbase import TTLocalizer
@@ -429,6 +430,8 @@ PartsQueryNames = ({1: PartNameStrings[0],
   16384: PartNameStrings[14],
   32768: PartNameStrings[15],
   65536: PartNameStrings[15]})
+# The eighth suit of each department has far more levels than the others.
+MeritsPerLevel = tuple([tuple([int(cost * GameBalance.TOP_SUIT_COST) for cost in costs]) if len(costs) > 5 else costs for costs in MeritsPerLevel])
 suitTypes = PythonUtil.Enum(('NoSuit', 'NoMerits', 'FullSuit'))
 
 def getNextPart(parts, partIndex, dept):

@@ -5,6 +5,7 @@ from datetime import datetime
 from direct.directnotify import DirectNotifyGlobal
 from direct.distributed.ClockDelta import globalClockDelta
 
+from toontown.toonbase import GameBalance
 from toontown.catalog import CatalogItem
 from toontown.catalog.CatalogInvalidItem import CatalogInvalidItem
 from toontown.catalog.CatalogItemList import CatalogItemList
@@ -230,7 +231,7 @@ class DistributedPhoneAI(DistributedFurnitureItemAI):
                 # Do we want instant delivery?
                 deliveryTime = int(time.time() / 60) + 1
             else:
-                deliveryTime = int(time.time() / 60) + item.getDeliveryTime()
+                deliveryTime = int(time.time() / 60) + GameBalance.deliveryMinutes(item.getDeliveryTime())
 
             # Place the item for order:
             if deliveryTime:
@@ -350,5 +351,5 @@ class DistributedPhoneAI(DistributedFurnitureItemAI):
 
         retCode = ToontownGlobals.P_ItemOnOrder
         av.takeMoney(optional[2])
-        recipient.addToGiftSchedule(avId, targetId, item, item.getDeliveryTime())
+        recipient.addToGiftSchedule(avId, targetId, item, GameBalance.deliveryMinutes(item.getDeliveryTime()))
         self.sendUpdateToAvatarId(avId, 'requestGiftPurchaseResponse', [context, retCode])

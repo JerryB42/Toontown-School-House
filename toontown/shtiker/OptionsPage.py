@@ -169,7 +169,7 @@ class OptionsTabPage(DirectFrame):
         gui = loader.loadModel('phase_3.5/models/gui/friendslist_gui')
         titleHeight = 0.61
         textStartHeight = 0.45
-        textRowHeight = 0.145
+        textRowHeight = 0.128
         leftMargin = -0.72
         buttonbase_xcoord = 0.35
         buttonbase_ycoord = 0.45
@@ -204,6 +204,8 @@ class OptionsTabPage(DirectFrame):
                                                                                          guiButton.find('**/QuitBtn_RLVR'),
                                                                                          guiButton.find('**/QuitBtn_UP')), image3_color=Vec4(0.5, 0.5, 0.5, 0.5), image_scale=button_image_scale, text='', text3_fg=(0.5, 0.5, 0.5, 0.75), text_scale=options_text_scale, text_pos=button_textpos, pos=(buttonbase_xcoord, 0.0, buttonbase_ycoord - textRowHeight * 2 + 0.025), command=self.__doToggleToonChatSounds)
         self.ToonChatSounds_toggleButton.setScale(0.8)
+        self.FightSpeed_Label = DirectLabel(parent=self, relief=None, text='', text_align=TextNode.ALeft, text_scale=options_text_scale, text_wordwrap=16, pos=(leftMargin, 0, textStartHeight - 7 * textRowHeight))
+        self.FightSpeed_toggleButton = DirectButton(parent=self, relief=None, image=(guiButton.find('**/QuitBtn_UP'), guiButton.find('**/QuitBtn_DN'), guiButton.find('**/QuitBtn_RLVR')), image_scale=button_image_scale, text=TTLocalizer.OptionsPageChange, text_scale=options_text_scale, text_pos=button_textpos, pos=(buttonbase_xcoord, 0.0, buttonbase_ycoord - textRowHeight * 7), command=self.__doFightSpeed)
         self.speedChatStyleText = SpeedChat.SpeedChat(name='OptionsPageStyleText', structure=[2000], backgroundModelName='phase_3/models/gui/ChatPanel', guiModelName='phase_3.5/models/gui/speedChatGui')
         self.speedChatStyleText.setScale(self.speed_chat_scale)
         self.speedChatStyleText.setPos(0.37, 0, buttonbase_ycoord - textRowHeight * 6 + 0.03)
@@ -223,6 +225,7 @@ class OptionsTabPage(DirectFrame):
         self.__setAcceptWhispersButton()
         self.__setDisplaySettings()
         self.__setToonChatSoundsButton()
+        self.__setFightSpeedLabel()
         self.speedChatStyleText.enter()
         self.speedChatStyleIndex = base.localAvatar.getSpeedChatStyleIndex()
         self.updateSpeedChatStyle()
@@ -250,6 +253,7 @@ class OptionsTabPage(DirectFrame):
         self.SoundFX_toggleButton.destroy()
         self.Friends_toggleButton.destroy()
         self.Whispers_toggleButton.destroy()
+        self.FightSpeed_toggleButton.destroy()
         self.DisplaySettingsButton.destroy()
         self.speedChatStyleLeftArrow.destroy()
         self.speedChatStyleRightArrow.destroy()
@@ -258,6 +262,8 @@ class OptionsTabPage(DirectFrame):
         del self.Music_Label
         del self.Friends_Label
         del self.Whispers_Label
+        del self.FightSpeed_Label
+        del self.FightSpeed_toggleButton
         del self.SpeedChatStyle_Label
         del self.SoundFX_toggleButton
         del self.Music_toggleButton
@@ -334,6 +340,16 @@ class OptionsTabPage(DirectFrame):
         else:
             self.ToonChatSounds_Label.setColorScale(0.5, 0.5, 0.5, 0.5)
             self.ToonChatSounds_toggleButton['state'] = DGG.DISABLED
+
+    def __doFightSpeed(self):
+        messenger.send('wakeup')
+        base.fightSpeed = (base.fightSpeed + 1) % len(TTLocalizer.OptionsPageFightSpeedLabels)
+        base.settings.updateSetting('game', 'fight-speed', base.fightSpeed)
+        self.settingsChanged = 1
+        self.__setFightSpeedLabel()
+
+    def __setFightSpeedLabel(self):
+        self.FightSpeed_Label['text'] = TTLocalizer.OptionsPageFightSpeedLabels[base.fightSpeed]
 
     def __doToggleAcceptFriends(self):
         messenger.send('wakeup')

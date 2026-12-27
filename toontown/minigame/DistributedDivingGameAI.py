@@ -6,8 +6,6 @@ from direct.fsm import State
 from direct.actor import Actor
 from . import DivingGameGlobals
 import random
-import random
-import types
 
 class DistributedDivingGameAI(DistributedMinigameAI):
     fishProportions = []
@@ -269,6 +267,13 @@ class DistributedDivingGameAI(DistributedMinigameAI):
         self.proportion = self.difficultyPatternsAI[self.getSafezoneId()][1]
         self.REWARDMOD = self.difficultyPatternsAI[self.getSafezoneId()][2]
         DistributedMinigameAI.setGameReady(self)
+        # What the players' games show, for the bots.
+        self.chests = [{'number': i, 'x': -15.0 + 10 * i, 'z': DivingGameGlobals.CHEST_Z, 'holder': 0, 'since': 0,
+                        'freeAt': 0} for i in range(self.numPlayers)]
+        self.fish = []
+        self.lastSpawn = {}
+        self.fishNumbers = [0] * DivingGameGlobals.NUM_SPAWNERS
+        self.crabs = {}
         self.spawnings = []
         for i in range(DivingGameGlobals.NUM_SPAWNERS):
             self.spawnings.append(Sequence(Func(self.spawnFish, i), Wait(self.SPAWNTIME + random.random()), Func(self.spawnFish, i), Wait(self.SPAWNTIME - 0.5 + random.random())))
@@ -290,6 +295,11 @@ class DistributedDivingGameAI(DistributedMinigameAI):
         timestamp = globalClockDelta.getFrameNetworkTime()
         rand1 = int(random.random() * 10)
         rand2 = int(random.random() * 10)
+        if crabId in range(3) and hasattr(self, 'crabs'):
+            middle = sum(self.chestPos(chest)[0] for chest in self.chests) / len(self.chests)
+            goal = int(middle + dir * (rand1 / 10.0) * 12 + 4.0)
+            self.crabs[crabId] = (globalClock.getFrameTime(), rand1 / 10.0, rand2 / 10.0, crabX,
+                                  20 if abs(goal) > 20 else goal)
         self.sendUpdate('setCrabMoving', [crabId,
          timestamp,
          rand1,
@@ -313,6 +323,10 @@ class DistributedDivingGameAI(DistributedMinigameAI):
             self.scoreDict[someAvId] += 10 * (self.REWARDMOD * 0.75 / float(len(list(self.scoreDict.keys()))))
 
         self.sendUpdate('incrementScore', [avId, newSpot, timestamp])
+        for chest in self.chests:
+            if chest['holder'] == avId:
+                chest.update(x=newSpot - 15.0, z=DivingGameGlobals.CHEST_Z, holder=0, since=0,
+                             freeAt=globalClock.getFrameTime() + 4.5)
 
     def hasScoreMult(self):
         return 0
@@ -391,6 +405,39 @@ class DistributedDivingGameAI(DistributedMinigameAI):
             return
         self.scoreTracking[avId][2] += 1
         self.sendUpdate('setTreasureGrabbed', [avId, chestId])
+        if 0 <= chestId < len(self.chests) and not any(chest['holder'] == avId for chest in self.chests):
+            self.chests[chestId]['holder'] = avId
+
+    def getSpeedMult(self):
+        """How slow the fish are here."""
+        return DivingGameGlobals.PATTERNS[self.getSafezoneId()][1]
+
+    def chestPos(self, chest):
+        toon = self.air.doId2do.get(chest['holder']) if chest['holder'] else None
+        if toon:
+            return max(-20, min(20, toon.getX())), toon.getZ()
+        fell = globalClock.getFrameTime() - chest['since']
+        lasts = 10 * (chest['z'] - DivingGameGlobals.CHEST_Z) / 72.0
+        part = min(1, fell / lasts) if lasts > 0 else 1
+        return chest['x'], chest['z'] + (DivingGameGlobals.CHEST_Z - chest['z']) * part * part * (3 - part) / 2
+
+    def crabPos(self, number):
+        """The crab waits, runs along the ground, jumps and comes down."""
+        start, rand1, rand2, x, goal = self.crabs[number]
+        seconds = globalClock.getFrameTime() - start - (rand1 + rand2 + 1)
+        runs, jumps = 1 + rand1 * 2, 0.5 + rand2
+        if seconds < runs:
+            part = max(0, seconds / runs)
+            return x + (goal - x) * part * part * (3 - part) / 2, -39
+        part = (seconds - runs) / jumps
+        return goal, -39 + (5 + 5 * rand2) * max(0, part if part < 1 else 2 - part)
+
+    def __dropChest(self, avId):
+        for chest in self.chests:
+            if chest['holder'] == avId:
+                x, z = self.chestPos(chest)
+                now = globalClock.getFrameTime()
+                chest.update(x=x, z=max(DivingGameGlobals.CHEST_Z, z), holder=0, since=now, freeAt=now + 1)
 
     def spawnFish(self, spawnerId):
         timestamp = globalClockDelta.getFrameNetworkTime()
@@ -406,6 +453,15 @@ class DistributedDivingGameAI(DistributedMinigameAI):
                  i,
                  spawnerId,
                  offset])
+                now = globalClock.getFrameTime()
+                # Two fish from the same place within this time are only one in the players' games.
+                if now - self.lastSpawn.get(spawnerId, -9) >= 1.5:
+                    self.lastSpawn[spawnerId] = now
+                    self.fish = [fish for fish in self.fish if now - fish['time'] < 26]
+                    number = self.fishNumbers[spawnerId]
+                    self.fishNumbers[spawnerId] += 1
+                    self.fish.append({'id': (spawnerId, number), 'number': number, 'spawner': spawnerId, 'kind': i,
+                                      'offset': offset, 'time': now, 'gone': False, 'noticed': {}})
                 return
 
     def handleCrabCollision(self, avId, status):
@@ -413,6 +469,7 @@ class DistributedDivingGameAI(DistributedMinigameAI):
             self.air.writeServerEvent('suspicious', avId, 'DivingGameAI.handleCrabCollision: invalid avId')
             return
         timestamp = globalClockDelta.getFrameNetworkTime()
+        self.__dropChest(avId)
         self.sendUpdate('setTreasureDropped', [avId, timestamp])
         self.scoreTracking[avId][1] += 1
         if status == 'normal' or status == 'treasure':
@@ -426,6 +483,10 @@ class DistributedDivingGameAI(DistributedMinigameAI):
             self.air.writeServerEvent('suspicious', avId, 'DivingGameAI.handleFishCollision: invalid avId')
             return
         timestamp = globalClockDelta.getFrameNetworkTime()
+        self.__dropChest(avId)
+        for fish in self.fish:
+            if fish['id'] == (spawnerId, spawnId) and fish['kind'] not in (2, 4):
+                fish['gone'] = True
         self.sendUpdate('setTreasureDropped', [avId, timestamp])
         timestamp = globalClockDelta.getFrameNetworkTime()
         self.scoreTracking[avId][0] += 1

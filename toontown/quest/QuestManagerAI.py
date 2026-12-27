@@ -56,14 +56,28 @@ class QuestManagerAI:
         for index, quest in enumerate(self.__toonQuestsList2Quests(toon.quests)):
             if isinstance(quest, Quests.CogQuest):
                 for suit in suitsKilled:
-                    for _ in range(quest.doesCogCount(toon.getDoId(), suit, zoneId, activeToons)):
+                    # The same way the reward panel counts them. All bosses but the C.F.O. are marked as a V.P.; the
+                    # quest's location tells them apart.
+                    if suit['isVP']:
+                        count = quest.doesVPCount
+                    elif suit['isCFO']:
+                        count = quest.doesCFOCount
+                    else:
+                        count = quest.doesCogCount
+                    for _ in range(count(toon.getDoId(), suit, zoneId, activeToons)):
                         self.__incrementQuestProgress(toon.quests[index])
 
         if toon.quests:
             toon.d_setQuests(toon.getQuests())
 
     def toonKilledCogdo(self, toon, difficulty, numFloors, zoneId, activeToons):
-        pass
+        for index, quest in enumerate(self.__toonQuestsList2Quests(toon.quests)):
+            if isinstance(quest, Quests.CogdoQuest) and quest.isLocationMatch(zoneId) and numFloors >= quest.getNumFloors():
+                for _ in range(quest.doesCogdoCount(toon.getDoId(), activeToons)):
+                    self.__incrementQuestProgress(toon.quests[index])
+
+        if toon.quests:
+            toon.d_setQuests(toon.getQuests())
 
     def toonKilledBuilding(self, toon, track, difficulty, floors, zoneId, activeToons):
         # Thank you difficulty, very cool!

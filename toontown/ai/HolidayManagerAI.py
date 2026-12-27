@@ -11,6 +11,8 @@ HOLIDAYS = {
     ToontownGlobals.JELLYBEAN_FISHING_HOLIDAY: ('Double fishing beans', 'Fish sell for twice the jellybeans.',
                                                 (ToontownGlobals.JELLYBEAN_FISHING_HOLIDAY_MONTH,)),
     ToontownGlobals.JELLYBEAN_DAY: ('Double party beans', 'Party games pay twice the jellybeans.', ()),
+    ToontownGlobals.FISH_BINGO_NIGHT: ('Fish Bingo', 'Bingo at every fishing pond.',
+                                       (ToontownGlobals.SILLY_SATURDAY_BINGO,)),
     ToontownGlobals.CIRCUIT_RACING: ('Grand Prix', 'Three races in a row at Toontown Speedway.',
                                      (ToontownGlobals.CIRCUIT_RACING_EVENT, ToontownGlobals.SILLY_SATURDAY_CIRCUIT)),
     ToontownGlobals.SELLBOT_NERF_HOLIDAY: ('Storm Sellbot', 'An easier V.P., and no disguise needed.', ()),
@@ -49,6 +51,7 @@ class HolidayManagerAI:
         self.startHoliday(ToontownGlobals.HYDRANTS_BUFF_BATTLES)
         self.startHoliday(ToontownGlobals.MAILBOXES_BUFF_BATTLES)
         self.startHoliday(ToontownGlobals.TRASHCANS_BUFF_BATTLES)
+        self.startHoliday(ToontownGlobals.SILLYMETER_HOLIDAY)
 
     def isHolidayRunning(self, holidayId):
         return holidayId in self.currentHolidays
@@ -82,8 +85,9 @@ class HolidayManagerAI:
         if holidayId not in self.currentHolidays and self.chosen.get(holidayId, True):
             self.currentHolidays[holidayId] = True
             self.air.newsManager.d_setHolidayIdList(list(self.currentHolidays.keys()))
-            if holidayId == ToontownGlobals.SILLY_SATURDAY_BINGO:
+            if holidayId in (ToontownGlobals.FISH_BINGO_NIGHT, ToontownGlobals.SILLY_SATURDAY_BINGO):
                 self.air.newsManager.d_setBingoStart()
+                self.air.fishManager.updateBingo()
             elif holidayId in (ToontownGlobals.CIRCUIT_RACING, ToontownGlobals.SILLY_SATURDAY_CIRCUIT):
                 self.air.newsManager.d_setCircuitRaceStart()
 
@@ -94,7 +98,8 @@ class HolidayManagerAI:
         if holidayId in self.currentHolidays and not self.chosen.get(holidayId, False):
             del self.currentHolidays[holidayId]
             self.air.newsManager.d_setHolidayIdList(list(self.currentHolidays.keys()))
-            if holidayId == ToontownGlobals.SILLY_SATURDAY_BINGO:
+            if holidayId in (ToontownGlobals.FISH_BINGO_NIGHT, ToontownGlobals.SILLY_SATURDAY_BINGO):
                 self.air.newsManager.d_setBingoEnd()
+                self.air.fishManager.updateBingo()
             elif holidayId in (ToontownGlobals.CIRCUIT_RACING, ToontownGlobals.SILLY_SATURDAY_CIRCUIT):
                 self.air.newsManager.d_setCircuitRaceEnd()
