@@ -23,7 +23,7 @@ class ClerkPurchase(PurchaseBase):
         self.timer.reparentTo(self.frame)
         self.timer.posInTopRightCorner()
         purchaseModels.removeNode()
-        self.gagSets = GagSets(self.frame, self, (0.05, 0, -0.75))
+        self.gagSets = GagSets(self.frame, self)
         return
 
     def unload(self):
@@ -47,11 +47,10 @@ class ClerkPurchase(PurchaseBase):
         self.pointDisplay.reparentTo(self.toon.inventory.storePurchaseFrame)
         self.statusLabel.reparentTo(self.toon.inventory.storePurchaseFrame)
         self.timer.countdown(self.remain, self.__timerExpired)
-        self.gagSets.accept('boughtGag', self.gagSets.noteBought)
+        self.gagSets.enter()
 
     def exitPurchase(self):
-        self.gagSets.ignore('boughtGag')
-        self.gagSets.rememberUsual()
+        self.gagSets.exit()
         PurchaseBase.exitPurchase(self)
         self.backToPlayground.reparentTo(self.frame)
         self.pointDisplay.reparentTo(self.frame)
