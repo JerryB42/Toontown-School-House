@@ -1,7 +1,7 @@
 """CalendarGuiDay module: contains the CalendarGuiDay class"""
 import datetime
 import time
-from panda3d.core import TextNode, Vec3, Vec4, PlaneNode, Plane, \
+from panda3d.core import NodePath, TextNode, Vec3, Vec4, PlaneNode, Plane, \
     Point3
 from direct.gui.DirectGui import DirectFrame, DirectLabel, DirectButton, \
     DirectScrolledList, DGG
@@ -70,10 +70,16 @@ class CalendarGuiDay(DirectFrame):
         self.selectedLocator.setX(0.11)
         self.selectedLocator.setZ(-0.06)
 
+    models = {}  # A month has 42 days, and they all look the same.
+
+    def copyModel(self, path, parent):
+        if path not in self.models:
+            self.models[path] = loader.loadModel(path)
+        return self.models[path].copyTo(parent)
+
     def load(self):
         """Load the assets, and make sure locators are there."""
-        dayAsset = loader.loadModel('phase_4/models/parties/tt_m_gui_sbk_calendar_box')
-        dayAsset.reparentTo(self)
+        self.copyModel('phase_4/models/parties/tt_m_gui_sbk_calendar_box', self)
         self.dayButtonLocator = self.find('**/loc_origin')
         self.numberLocator = self.find('**/loc_number')
         self.scrollLocator = self.find('**/loc_topLeftList')
@@ -134,7 +140,7 @@ class CalendarGuiDay(DirectFrame):
         self.itemFrameXorigin = 0
         self.itemFrameZorigin = 0
         self.buttonXstart = self.itemFrameXorigin + 0.21
-        self.gui = loader.loadModel("phase_3.5/models/gui/friendslist_gui")
+        self.gui = self.copyModel("phase_3.5/models/gui/friendslist_gui", NodePath('gui'))
         buttonOffSet = -0.01
 
         # these settings put the arrow buttons on the top

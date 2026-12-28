@@ -160,6 +160,7 @@ class SuitPage(ShtikerPage.ShtikerPage):
 
     def __init__(self):
         ShtikerPage.ShtikerPage.__init__(self)
+        self.waitingHeads = []
 
     def load(self):
         ShtikerPage.ShtikerPage.load(self)
@@ -227,6 +228,8 @@ class SuitPage(ShtikerPage.ShtikerPage):
 
     def unload(self):
         self.ignoreAll()
+        taskMgr.remove('suit-page-heads')
+        self.waitingHeads = []
         self.title.destroy()
         self.corpRadarButton.destroy()
         self.legalRadarButton.destroy()
@@ -247,9 +250,12 @@ class SuitPage(ShtikerPage.ShtikerPage):
         self.bigPanel = None
         self.nextPanel = None
         ShtikerPage.ShtikerPage.enter(self)
+        taskMgr.remove('suit-page-heads')
+        taskMgr.doMethodLater(0.05, self.__nextHead, 'suit-page-heads')
         return
 
     def exit(self):
+        taskMgr.remove('suit-page-heads')
         taskMgr.remove('buildingListResponseTimeout-later')
         taskMgr.remove('suitListResponseTimeout-later')
         taskMgr.remove('showCogRadarLater')
@@ -368,6 +374,10 @@ class SuitPage(ShtikerPage.ShtikerPage):
         return
 
     def addSuitHead(self, panel, suitName):
+        # The page opens at once, and then the heads come in one by one.
+        if panel.shadow:
+            panel.shadow.show()
+            return
         panelIndex = self.panels.index(panel)
         shadow = panel.attachNewNode('shadow')
         shadowModel = self.shadowModels[panelIndex]
@@ -376,7 +386,17 @@ class SuitPage(ShtikerPage.ShtikerPage):
         shadow.setScale(coords[0])
         shadow.setPos(coords[1], coords[2], coords[3])
         panel.shadow = shadow
+        self.waitingHeads.append((panel, suitName))
+
+    def __nextHead(self, task):
+        if not self.waitingHeads:
+            return task.done if not self.book.entered else task.again
+        panel, suitName = self.waitingHeads.pop(0)
         panel.head = Suit.attachSuitHead(panel, suitName)
+        if panel.shadow.isHidden():
+            panel.head.hide()
+        task.delayTime = 0
+        return task.again
 
     def addCogRadarLabel(self, panel):
         cogRadarLabel = DirectLabel(parent=panel, pos=(0.0, 0.0, -0.215), relief=None, state=DGG.DISABLED, text='', text_scale=0.05, text_fg=(0, 0, 0, 1), text_font=ToontownGlobals.getSuitFont())

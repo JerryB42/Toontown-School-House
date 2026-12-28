@@ -59,6 +59,7 @@ class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.Dis
         self.cameraPositions = []
         self.animMultiplier = 1.0
         self.sprinting = False
+        self.sprintOn = False  # Only counts when the sprint key switches it on and off.
         self.runTimeout = 2.5
         self.customMessages = []
         self.chatMgr = chatMgr
@@ -434,6 +435,7 @@ class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.Dis
         self.setupAnimationEvents()
         self.controlManager.enable()
         base.controls.resumeWalking()
+        self.accept('sprint', self.__sprintPressed)
 
     def disableAvatarControls(self):
         if not self.avatarControlsEnabled:
@@ -441,13 +443,21 @@ class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.Dis
         self.avatarControlsEnabled = 0
         self.ignoreAnimationEvents()
         self.controlManager.disable()
+        self.ignore('sprint')
         self.mouseCamera.stopAutoRun()
         self.clearPageUpDown()
 
+    def __sprintPressed(self):
+        if base.comfort.sprintWay == 'toggle':
+            self.sprintOn = not self.sprintOn
+
     def wantsToSprint(self):
-        """The sprint key counts where a Toon walks around, not inside games that have their own speed."""
+        """Sprinting counts where a Toon walks around, not inside games that have their own speed."""
         controls, playGame = getattr(base, 'controls', None), getattr(base.cr, 'playGame', None)
-        if self.hp <= 0 or not controls or not controls.isDown('sprint'):
+        if self.hp <= 0 or not controls:
+            return False
+        way = base.comfort.sprintWay
+        if not (way == 'auto' or (self.sprintOn if way == 'toggle' else controls.isDown('sprint'))):
             return False
         place = playGame.getPlace() if playGame else None
         return bool(place) and place.getState() != 'activity'

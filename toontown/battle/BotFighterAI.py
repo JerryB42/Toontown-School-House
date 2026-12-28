@@ -71,8 +71,8 @@ class BotFighterAI:
                 battle.requestAttack(*self.pick)
 
     def __picksOf(self, battle, players):
-        """What the players picked so far, and what this Toon was asked to play."""
-        picks = [self.toon.gagAsk]
+        """What the players picked so far, and what this Toon was asked to play and to attack."""
+        picks = [self.toon.gagAsk, self.toon.cogAsk]
         for toonId in players:
             attack = battle.toonAttacks.get(toonId)
             if attack and 0 <= attack[TOON_TRACK_COL] <= DROP_TRACK:
@@ -124,7 +124,10 @@ class BotFighterAI:
 
     def choose(self, battle):
         track, asked = self.__trackFor(battle)
-        choice = self.__play(battle, track, True) if asked else None
+        cogId = self.__cogFor(battle)
+        choice = self.__play(battle, track, True, cogId) if asked else None
+        if choice is None and cogId:
+            choice = self.__hit(battle, track, cogId)
         if choice is None:
             choice = self.__heal(battle)
         if choice is None and track is not None and not asked:
@@ -139,6 +142,27 @@ class BotFighterAI:
         tracks = [self.playersTracks[toonId] for toonId in battle.activeToons if toonId in self.playersTracks]
         return (tracks[0] if tracks and self.playsAlong else None), False
 
+    def __cogFor(self, battle):
+        """The Cog that a player asked it to attack, as long as both are in the fight."""
+        if self.toon.cogAsk:
+            playerId, cogId = self.toon.cogAsk
+            if playerId in battle.activeToons and cogId in [cog.doId for cog in battle.activeSuits]:
+                return cogId
+        return None
+
+    def __hit(self, battle, track, cogId):
+        """A gag for this one Cog, of the kind that a player plays if that can be."""
+        tracks = [THROW_TRACK, SQUIRT_TRACK]
+        random.shuffle(tracks)
+        tracks.append(DROP_TRACK)
+        if track in tracks:
+            tracks.sort(key=lambda other: other != track)
+        for other in tracks:
+            choice = self.__play(battle, other, True, cogId)
+            if choice:
+                return choice
+        return None
+
     def __others(self, battle):
         """What the other Toons do in this round, as far as it can be seen."""
         attacks = []
@@ -148,8 +172,8 @@ class BotFighterAI:
                 attacks.append((toon, attack[TOON_TRACK_COL], attack[TOON_LVL_COL], attack[TOON_TGT_COL]))
         return attacks
 
-    def __play(self, battle, track, asked):
-        """A gag of this track. None when it has none, or when it would be wasted."""
+    def __play(self, battle, track, asked, cogId=None):
+        """A gag of this track, for this Cog if there is one. None when it has none, or when it would be wasted."""
         levels = self.gags(track) if track is not None else []
         cogs = [cog.doId for cog in battle.activeSuits]
         if not levels or not cogs:
@@ -161,14 +185,16 @@ class BotFighterAI:
         busy = {target for toon, other, level, target in others if other == track}
         if track == LURE_TRACK:
             free = [cogId for cogId in cogs if cogId not in lured and cogId not in busy]
-            if not free or [1 for toon, other, level, target in others if other == LURE_TRACK and attackAffectsGroup(other, level)]:
+            if not free or cogId and cogId not in free or [1 for toon, other, level, target in others if other == LURE_TRACK and attackAffectsGroup(other, level)]:
                 return None
             level = random.choice(levels[-2:])
-            return track, level, -1 if attackAffectsGroup(track, level) else max(free, key=left.get)
+            return track, level, -1 if attackAffectsGroup(track, level) else cogId or max(free, key=left.get)
         if track == TRAP_TRACK:
             free = [cogId for cogId in cogs if cogId not in lured and cogId not in busy
                     and battle.battleCalc.getSuitTrapType(cogId) == NO_TRAP]
-            return (track, levels[-1], max(free, key=left.get)) if free else None
+            if not free or cogId and cogId not in free:
+                return None
+            return track, levels[-1], cogId or max(free, key=left.get)
         if track == SOUND_TRACK:
             return None if lured and not asked else (track, levels[-1], -1)
         if track == DROP_TRACK:
@@ -176,13 +202,13 @@ class BotFighterAI:
                 return None
             luring = {target for toon, other, level, target in others if other == LURE_TRACK}
             cogs = [cogId for cogId in cogs if cogId not in lured and cogId not in luring]
-            if not cogs:
+            if not cogs or cogId and cogId not in cogs:
                 return None
         # Gags of the same kind on the same Cog do extra damage together.
         together = [target for toon, other, level, target in others
                     if other == track and target in cogs and left[target] > 0 and self.bots.isPlayer(toon.doId)]
         standing = [cogId for cogId in cogs if left[cogId] > 0]
-        target = together[0] if together else min(standing or cogs, key=left.get)
+        target = cogId or (together[0] if together else min(standing or cogs, key=left.get))
         return track, self.__levelFor(track, levels, max(left[target], 1)), target
 
     def __levelFor(self, track, levels, need):

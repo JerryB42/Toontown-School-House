@@ -348,6 +348,9 @@ class BotFriendsAI:
         if order in BotOrders.GAG_ORDERS:
             self.__askForGags(toon, player, order)
             return
+        if order in BotOrders.COG_ORDERS:
+            self.__askForCog(toon, player, order)
+            return
         self.bots.alone.pop(playerId, None)
         toon.mind.order = None
         self.__obey(toon, player, order)
@@ -366,6 +369,17 @@ class BotFriendsAI:
             toon.gagAsk = player.doId, track
             if not [level for level in range(LAST_REGULAR_GAG_LEVEL + 1) if toon.inventory.numItem(track, level) > 0]:
                 answer = BotOrders.OUT_OF_GAGS
+        self.__whisper(toon, player, (answer,), random.uniform(0.5, 1.2))
+
+    def __askForCog(self, toon, player, order):
+        """It attacks this Cog until the Cog is gone, with the kind of gag that it was asked for, if there is one."""
+        number = BotOrders.COG_ORDERS.index(order)
+        battle = self.air.doId2do.get(toon.getBattleId()) if toon.getBattleId() > 0 else None
+        cogs = battle.activeSuits if battle and player.doId in battle.activeToons else []
+        answer = BotOrders.NO_COG
+        if number < len(cogs):
+            toon.cogAsk = player.doId, cogs[number].doId
+            answer = BotOrders.GET_COG
         self.__whisper(toon, player, (answer,), random.uniform(0.5, 1.2))
 
     def __obeyLater(self):

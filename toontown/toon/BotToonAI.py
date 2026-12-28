@@ -95,6 +95,7 @@ class BotToonAI(DistributedToonAI):
         self.inventory = InventoryBase.InventoryBase(self)
         self.inventory.maxOutInv(1, 0)
         self.gagAsk = None  # The player who asked for a kind of gag, and its track.
+        self.cogAsk = None  # The player who asked to attack a Cog, and that Cog. It ends with the Cog.
         self.setTutorialAck(1)
         # Its Cog disguises, which only show in the lobbies of the bosses.
         rank = max(0, min(7, (who.laff - 45) // 11))

@@ -1286,7 +1286,7 @@ class InventoryNew(InventoryBase.InventoryBase, DirectFrame):
         self.tutText = DirectFrame(parent=self.battleFrame, relief=None, pos=(0.17, 0, -0.1133), scale=0.143, image=DGG.getDefaultDialogGeom(), image_scale=5.125, image_pos=(0, 0, -0.65), image_color=ToontownGlobals.GlobalDialogColor, text_scale=TTLocalizer.INclickToAttack, text=TTLocalizer.InventoryClickToAttack, textMayChange=1)
         self.tutText.hide()
         self.lockInButton = DirectButton(parent=self.battleFrame, relief=None, pos=(0.845, 0, -0.413), text=TTLocalizer.InventoryLockIn, text_scale=0.062, text_pos=(0, -0.021), text_font=getInterfaceFont(), text_fg=Vec4(1, 1, 1, 1), text_shadow=(0, 0.25, 0, 1), text3_fg=Vec4(1, 1, 1, 0.45), text3_shadow=(0, 0, 0, 0),
-                                         image=tuple(self.__widen(button, 2.32) for button in (self.upButton, self.downButton, self.rolloverButton, self.flatButton)), image_scale=(1, 1, 0.86), image_color=(0.1, 0.75, 0.15, 1), image3_color=(0.4, 0.4, 0.4, 0.8), command=self.__handleLockIn)
+                                         image=tuple(self.widen(button, 2.32) for button in (self.upButton, self.downButton, self.rolloverButton, self.flatButton)), image_scale=(1, 1, 0.86), image_color=(0.1, 0.75, 0.15, 1), image3_color=(0.4, 0.4, 0.4, 0.8), command=self.__handleLockIn)
         self.lockInButton['state'] = DGG.DISABLED
         self.tutArrows = BlinkingArrows.BlinkingArrows(parent=self.battleFrame)
         battleModels.removeNode()
@@ -1294,7 +1294,7 @@ class InventoryNew(InventoryBase.InventoryBase, DirectFrame):
         return
 
     @staticmethod
-    def __widen(button, times):
+    def widen(button, times):
         """The same button, but so many times as wide, with its round ends as they were."""
         wide = NodePath('wide')
         copy = button.copyTo(wide)

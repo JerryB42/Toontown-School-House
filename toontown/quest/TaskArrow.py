@@ -2,10 +2,10 @@
 import math
 
 from direct.gui.DirectGui import DirectFrame, DirectLabel
-from panda3d.core import (AmbientLight, AntialiasAttrib, CullFaceAttrib, DirectionalLight, Geom, GeomNode, GeomTriangles,
+from panda3d.core import (AmbientLight, AntialiasAttrib, DirectionalLight, Geom, GeomNode, GeomTriangles,
                           GeomVertexData, GeomVertexFormat, GeomVertexWriter, NodePath, TransparencyAttrib, Vec3, Vec4)
 
-from toontown.toonbase import ToontownGlobals
+from toontown.toonbase import TTLocalizer, ToontownGlobals
 
 # Half of the shape, seen from above, from the tip to the notch at the back.
 HALF = ((0, 1.0), (0.78, 0.02), (0.36, 0.02), (0.36, -0.86), (0, -0.7))
@@ -14,7 +14,6 @@ BEVEL = 0.07
 TILT = 48  # How far it leans towards the player.
 SIZE = 0.165
 GOLD = Vec4(1.0, 0.8, 0.12, 1)
-OUTLINE = Vec4(0.33, 0.14, 0.03, 1)
 
 
 def outline(grow=0.0):
@@ -57,7 +56,7 @@ def makeSolid(grow=0.0):
     high = THICK / 2 + grow
     low = high - BEVEL
     for z, turn in ((high, 1), (-high, -1)):
-        middle = (0, 0.02, z)
+        middle = (0, 0.3, z)  # From here every corner can be seen, so the triangles do not lie over each other.
         for i, (x, y) in enumerate(flat):
             nx, ny = flat[(i + 1) % len(flat)]
             face(middle, *(((x, y, z), (nx, ny, z)) if turn > 0 else ((nx, ny, z), (x, y, z))))
@@ -74,9 +73,22 @@ def makeSolid(grow=0.0):
     return NodePath(node)
 
 
+def makeMark():
+    """A small flat one that points to the left."""
+    mark = NodePath('mark')
+    shape = makeSolid()
+    shape.setColor(GOLD)
+    shape.setH(90)
+    shape.setSz(0.01)
+    shape.reparentTo(mark)
+    mark.setP(90)
+    mark.setScale(0.029)
+    return mark
+
+
 class TaskArrow(DirectFrame):
     def __init__(self):
-        DirectFrame.__init__(self, parent=base.a2dBottomCenter, relief=None, pos=(0, 0, 0.245))
+        DirectFrame.__init__(self, parent=base.a2dBottomCenter, relief=None, pos=(0, 0, 0.285))
         self.tilt = self.attachNewNode('tilt')
         self.tilt.setP(TILT)
         self.tilt.setScale(SIZE)
@@ -84,11 +96,6 @@ class TaskArrow(DirectFrame):
         solid = makeSolid()
         solid.reparentTo(self.turning)
         solid.setColor(GOLD)
-        rim = makeSolid(0.025)
-        rim.reparentTo(self.turning)
-        rim.setColor(OUTLINE)
-        rim.setLightOff(1)
-        rim.setAttrib(CullFaceAttrib.make(CullFaceAttrib.MCullCounterClockwise))
         for light, color, hpr in ((AmbientLight('arrow-all'), Vec4(0.5, 0.46, 0.5, 1), None), (DirectionalLight('arrow-sun'), Vec4(0.72, 0.72, 0.66, 1), (-30, -58, 0))):
             light.setColor(color)
             path = self.attachNewNode(light)
@@ -99,7 +106,9 @@ class TaskArrow(DirectFrame):
         self.tilt.setDepthWrite(True)
         self.tilt.setAntialias(AntialiasAttrib.MMultisample)
         self.text = DirectLabel(parent=self, relief=None, text='', text_scale=0.056, text_fg=(1, 1, 1, 1), text_shadow=(0, 0, 0, 1),
-                                text_font=ToontownGlobals.getInterfaceFont(), textMayChange=1, pos=(0, 0, -0.205))
+                                text_font=ToontownGlobals.getInterfaceFont(), textMayChange=1, pos=(0, 0, -0.2))
+        self.distance = DirectLabel(parent=self, relief=None, text='', text_scale=0.043, text_fg=(1, 0.9, 0.35, 1), text_shadow=(0, 0, 0, 1),
+                                    text_font=ToontownGlobals.getInterfaceFont(), textMayChange=1, pos=(0, 0, -0.25))
         self.angle = None
         self.hide()
 
@@ -110,6 +119,11 @@ class TaskArrow(DirectFrame):
             self.show()
             # Names and chat at the edge of the screen keep out of its place.
             base.setCellsAvailable([base.bottomCells[2]], 0)
+
+    def setDistance(self, feet):
+        text = TTLocalizer.TaskHelperFeet % round(feet)
+        if self.distance['text'] != text:
+            self.distance['text'] = text
 
     def giveBackPlace(self):
         base.setCellsAvailable([base.bottomCells[2]], 1)

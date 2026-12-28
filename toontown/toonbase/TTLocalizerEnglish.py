@@ -4009,7 +4009,12 @@ ExtrasSwitches = {'task-tracker': 'Pinned ToonTask on the screen',
  'cog-health': 'Cog health numbers',
  'gag-preview': 'Chance to hit on gags',
  'name-arrows': 'Names at the screen edge'}
-ExtrasHint = 'Hold %s to sprint. Hold %s to skip talking.'
+ExtrasSprint = 'Sprint'
+ExtrasSprintWays = {'hold': 'Hold', 'toggle': 'Toggle', 'auto': 'Auto'}
+ExtrasSprintHints = {'hold': 'Hold %(sprint)s to sprint.',
+ 'toggle': 'Press %(sprint)s to start or stop sprinting.',
+ 'auto': 'Your Toon always sprints.'}
+ExtrasHint = 'Hold %(jump)s to skip talking.'
 TalkSkipHint = 'Hold %s to skip'
 ControlsSections = {'moving': 'Moving',
  'camera': 'Camera',
@@ -4023,7 +4028,7 @@ ControlsActions = {'forward': 'Walk forward',
  'step-right': 'Step right',
  'jump': 'Jump, throw, fire',
  'auto-run': 'Keep running',
- 'sprint': 'Sprint (hold)',
+ 'sprint': 'Sprint',
  'camera-view': 'Next camera view',
  'look-up': 'Look up',
  'look-down': 'Look down',
@@ -4134,9 +4139,12 @@ TaskHelperTrolley = 'The Trolley'
 TaskHelperOutside = 'Outside'
 TaskHelperFishing = 'Fishing spot'
 TaskHelperCogBuilding = 'Cog Building'
-TaskTeleportHint = 'Click a ToonTask to teleport there. Pin one to keep it on your screen.'
+TaskHelperFeet = '%d ft'
+TaskHelperPoint = 'Point the arrow here'
+TaskTeleportHint = 'Click a ToonTask to teleport there. Pin the ones you want on your screen.'
 TaskPin = 'Pin'
 TaskPinned = 'Pinned'
+TaskUnpin = 'Unpin'
 TaskTeleportAsk = 'Teleport to %s for this ToonTask?'
 TaskTeleportNotYet = 'You can not teleport to %s yet.'
 TaskTeleportHere = 'You are already in the right place for this ToonTask.'
@@ -9302,6 +9310,13 @@ BotOrderWords = {30500: 'Follow me!',
  30547: "Okay, I'll play what you play!",
  30548: "Okay, I'll play what fits best!",
  30549: "I don't have that kind of gag, so I'll play something else.",
- 30550: "I'm all out of those, so I'll play something else for now."}
+ 30550: "I'm all out of those, so I'll play something else for now.",
+ 30560: 'Attack that Cog!',
+ 30561: 'Attack that Cog!',
+ 30562: 'Attack that Cog!',
+ 30563: 'Attack that Cog!'}
 BotGagMenu = 'GAGS TO PLAY'
+BotGagAsk = 'ASK'
+BotCogMenu = 'Attack Cog'
+BotCogLine = '%(name)s, %(level)s, %(hp)d/%(maxHp)d'
 OL.SpeedChatStaticText.update(BotOrderWords)

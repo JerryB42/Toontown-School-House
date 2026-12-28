@@ -468,6 +468,11 @@ def unloadDialog():
     NewAnimalDialogueArrays.clear()
 
 
+# How many times faster than drawn a Toon takes out the Shticker Book and puts it away.
+BOOK_OPEN_SPEED = 3
+BOOK_CLOSE_SPEED = 5
+
+
 class Toon(Avatar.Avatar, ToonHead):
     notify = DirectNotifyGlobal.directNotify.newCategory('Toon')
     afkTimeout = base.config.GetInt('afk-timeout', 600)
@@ -1728,11 +1733,11 @@ class Toon(Avatar.Avatar, ToonHead):
             trackName = self.uniqueName('openBook')
         else:
             trackName = 'openBook'
-        self.track = Sequence(Func(self.showBooks), bookTracks, Wait(0.1), name=trackName)
+        self.track = Sequence(Func(self.showBooks), bookTracks, name=trackName)
         if callback:
             self.track.setDoneEvent(self.track.getName())
             self.acceptOnce(self.track.getName(), callback, extraArgs)
-        self.track.start(ts)
+        self.track.start(ts, playRate=BOOK_OPEN_SPEED)
         self.setActiveShadow(0)
 
     def exitOpenBook(self):
@@ -1784,7 +1789,7 @@ class Toon(Avatar.Avatar, ToonHead):
         if callback:
             self.track.setDoneEvent(self.track.getName())
             self.acceptOnce(self.track.getName(), callback, extraArgs)
-        self.track.start(ts)
+        self.track.start(ts, playRate=BOOK_CLOSE_SPEED)
         self.setActiveShadow(0)
 
     def exitCloseBook(self):

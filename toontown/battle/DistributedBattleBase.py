@@ -1070,6 +1070,8 @@ class DistributedBattleBase(DistributedNode.DistributedNode, BattleBase):
         self.choseAttackAlready = 0
         if self.localToonActive():
             self.__enterLocalToonWaitForInput()
+            # The gag panel is there now. When somebody else joins it must not open again after LOCK-IN.
+            self.localToonJustJoined = 0
             self.startTimer(ts)
         if self.needAdjustTownBattle == 1:
             self.__adjustTownBattle()

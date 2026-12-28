@@ -7,6 +7,7 @@ from toontown.toon import LaffMeter
 from toontown.battle import BattleBase
 from direct.gui.DirectGui import *
 from toontown.toonbase import TTLocalizer
+from toontown.town.TownBattleGagAsk import TownBattleGagAsk
 
 class TownBattleToonPanel(DirectFrame):
     notify = DirectNotifyGlobal.directNotify.newCategory('TownBattleToonPanel')
@@ -38,12 +39,14 @@ class TownBattleToonPanel(DirectFrame):
         self.whichText = DirectLabel(parent=self, text='', pos=(0.1, 0, -0.08), text_scale=0.05)
         self.lockedText = DirectLabel(parent=self, relief=None, pos=(0, 0, 0.135), text=TTLocalizer.TownBattleLockedIn, text_scale=0.055, text_fg=(1, 1, 1, 1), text_shadow=(0, 0.35, 0, 1), text_font=ToontownGlobals.getInterfaceFont())
         self.lockedText.hide()
+        self.gagAsk = TownBattleGagAsk(self)
         self.hide()
         gui.removeNode()
         return
 
     def setLaffMeter(self, avatar):
         self.notify.debug('setLaffMeter: new avatar %s' % avatar.doId)
+        self.gagAsk.setToon(avatar)
         if self.avatar == avatar:
             messenger.send(self.avatar.uniqueName('hpChange'), [avatar.hp, avatar.maxHp, 1])
             return None
@@ -73,6 +76,7 @@ class TownBattleToonPanel(DirectFrame):
 
     def hide(self):
         DirectFrame.hide(self)
+        self.gagAsk.boxMoved()
         if self.laffMeter:
             self.laffMeter.stop()
 
@@ -129,6 +133,7 @@ class TownBattleToonPanel(DirectFrame):
             self.lockedText.show()
         else:
             self.lockedText.hide()
+        self.gagAsk.update(lockedIn)
 
     def determineWhichText(self, numTargets, targetIndex, localNum, index):
         returnStr = ''
@@ -154,6 +159,7 @@ class TownBattleToonPanel(DirectFrame):
 
     def cleanup(self):
         self.ignoreAll()
+        self.gagAsk.destroy()
         self.cleanupLaffMeter()
         if self.hasGag:
             self.gag.removeNode()

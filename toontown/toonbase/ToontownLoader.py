@@ -9,6 +9,9 @@ class ToontownLoader(Loader.Loader):
 
     def __init__(self, base):
         Loader.Loader.__init__(self, base)
+        # Looking for extra file types takes 3 ms, and without this it happens again for every model.
+        Loader.Loader._loadPythonFileTypes()
+        Loader.Loader._loadedPythonFileTypes = True
         self.inBulkBlock = None
         self.blockName = None
         self.loadingScreen = ToontownLoadingScreen.ToontownLoadingScreen()

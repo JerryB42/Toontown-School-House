@@ -147,23 +147,23 @@ class QuestPage(ShtikerPage.ShtikerPage):
         self.closeDialog()
         ShtikerPage.ShtikerPage.exit(self)
 
-    # ---- the task that stays on the screen
+    # ---- the tasks that stay on the screen
 
     def __pinTask(self, index):
         questDesc = self.quests[index]
         if questDesc and base.localAvatar.taskHelper:
-            base.localAvatar.taskHelper.pin(questDesc)
+            base.localAvatar.taskHelper.togglePin(questDesc)
 
     def __showPins(self):
         helper = base.localAvatar.taskHelper
-        pinned = helper.pinnedTask() if helper else None
+        pinned = [task[0] for task in helper.pinnedTasks()] if helper else []
         for i, button in enumerate(self.pinButtons):
             questDesc = self.quests[i]
-            if not pinned or not questDesc or self.onscreen or self.book.safeMode:
+            if not helper or not questDesc or self.onscreen or self.book.safeMode:
                 button.hide()
                 continue
-            isPinned = questDesc[0] == pinned[0]
-            button['text'] = TTLocalizer.TaskPinned if isPinned else TTLocalizer.TaskPin
+            isPinned = questDesc[0] in pinned
+            button['text'] = (TTLocalizer.TaskPinned, TTLocalizer.TaskUnpin, TTLocalizer.TaskUnpin) if isPinned else TTLocalizer.TaskPin
             button['image_color'] = (0.55, 1, 0.5, 1) if isPinned else (1, 1, 1, 1)
             button.show()
 

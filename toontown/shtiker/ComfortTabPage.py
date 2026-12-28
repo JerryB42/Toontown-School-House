@@ -10,7 +10,7 @@ class ComfortTabPage(DirectFrame):
     Ink = (0.2, 0.1, 0, 1)
     LeftMargin = -0.72
     FirstRow = 0.43
-    RowHeight = 0.128
+    RowHeight = 0.115
     ButtonX = 0.35
 
     def __init__(self, parent=aspect2d):
@@ -23,15 +23,19 @@ class ComfortTabPage(DirectFrame):
         image = (gui.find('**/QuitBtn_UP'), gui.find('**/QuitBtn_DN'), gui.find('**/QuitBtn_RLVR'))
         self.musicSlider, self.musicText = self.makeSlider(0, TTLocalizer.ExtrasMusic, image, self.musicMoved)
         self.soundSlider, self.soundText = self.makeSlider(1, TTLocalizer.ExtrasSounds, image, self.soundMoved)
-        for row, (name, usual) in enumerate(Comfort.SWITCHES, 2):
-            self.makeLabel(TTLocalizer.ExtrasSwitches[name], row)
-            self.switches[name] = DirectButton(parent=self, relief=None, image=image, image_scale=(0.7, 1, 1), text='', text_scale=0.052, text_pos=(0, -0.02), textMayChange=1,
-                                               pos=(self.ButtonX, 0, self.FirstRow - row * self.RowHeight), command=self.toggle, extraArgs=[name])
+        self.sprintButton = self.makeButton(TTLocalizer.ExtrasSprint, 2, image, self.nextSprintWay)
+        for row, (name, usual) in enumerate(Comfort.SWITCHES, 3):
+            self.switches[name] = self.makeButton(TTLocalizer.ExtrasSwitches[name], row, image, self.toggle, [name])
         self.hint = DirectLabel(parent=self, relief=None, text='', text_scale=0.044, text_fg=self.Ink, textMayChange=1, pos=(0, 0, -0.62))
         gui.removeNode()
 
     def makeLabel(self, text, row):
         return DirectLabel(parent=self, relief=None, text=text, text_scale=0.052, text_align=TextNode.ALeft, pos=(self.LeftMargin, 0, self.FirstRow - row * self.RowHeight - 0.014))
+
+    def makeButton(self, text, row, image, command, extraArgs=[]):
+        self.makeLabel(text, row)
+        return DirectButton(parent=self, relief=None, image=image, image_scale=(0.7, 1, 0.95), text='', text_scale=0.052, text_pos=(0, -0.02), textMayChange=1,
+                            pos=(self.ButtonX, 0, self.FirstRow - row * self.RowHeight), command=command, extraArgs=extraArgs)
 
     def makeSlider(self, row, text, image, command):
         self.makeLabel(text, row)
@@ -44,7 +48,6 @@ class ComfortTabPage(DirectFrame):
     def enter(self):
         self.musicSlider['value'] = round(base.comfort.musicVolume * 100)
         self.soundSlider['value'] = round(base.comfort.soundVolume * 100)
-        self.hint['text'] = TTLocalizer.ExtrasHint % (base.controls.getActionKeyName('sprint'), base.controls.getActionKeyName('jump'))
         self.show()
         self.refresh()
 
@@ -73,6 +76,15 @@ class ComfortTabPage(DirectFrame):
         base.comfort.turn(name, not base.comfort.isOn(name))
         self.refresh()
 
+    def nextSprintWay(self):
+        messenger.send('wakeup')
+        base.comfort.nextSprintWay()
+        self.refresh()
+
     def refresh(self):
+        way = base.comfort.sprintWay
+        self.sprintButton['text'] = TTLocalizer.ExtrasSprintWays[way]
+        keys = {'sprint': base.controls.getActionKeyName('sprint'), 'jump': base.controls.getActionKeyName('jump')}
+        self.hint['text'] = '%s %s' % (TTLocalizer.ExtrasSprintHints[way] % keys, TTLocalizer.ExtrasHint % keys)
         for name, button in self.switches.items():
             button['text'] = TTLocalizer.ControlsOn if base.comfort.isOn(name) else TTLocalizer.ControlsOff
