@@ -302,7 +302,8 @@ class Finder:
 
         if not fits(here):
             return self.__through(here, fits)
-        spots = [do.getPos(render) for do in base.cr.doId2do.values() if do.__class__.__name__ == 'DistributedFishingSpot']
+        # A fishing spot is not a node itself, it only has one.
+        spots = [do.nodePath.getPos(render) for do in base.cr.doId2do.values() if do.__class__.__name__ == 'DistributedFishingSpot' and do.nodePath]
         if not spots:
             mapped = QuestMapGlobals.FishingSpotPosTable.get('%s_%s_english' % (ToontownGlobals.dnaMap.get(ZoneUtil.getHoodId(here)), here))
             spots = [mapped] if mapped else []

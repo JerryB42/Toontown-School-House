@@ -1,5 +1,6 @@
 """The player's ToonTasks on the screen: the pinned tasks on scrolls in the corner, an arrow that shows the way, and a message when a task is done."""
 import math
+import traceback
 
 from direct.directnotify import DirectNotifyGlobal
 from direct.gui.DirectGui import DGG, DirectFrame, DirectLabel, DirectWaitBar
@@ -101,6 +102,7 @@ class TaskHelper(DirectObject):
         DirectObject.__init__(self)
         self.av = av
         self.finder = TaskGuide.Finder()
+        self.lost = set()  # The tasks whose place could not be found.
         # The tasks on the screen, each as [its id, its reward], or None if the player never chose. The reward stays the same when
         # a task goes on with its next part. The arrow leads to the first one.
         self.pinned = self.__savedPins()
@@ -272,7 +274,7 @@ class TaskHelper(DirectObject):
             self.frame.hide()
         self.spot = None
         if place and not atHome and first and comfort.isOn('task-arrow'):
-            self.spot = self.finder.find(TaskGuide.goalOf(self.av, first))
+            self.spot = self.__findSpot(first)
         distance = (self.spot[0] - self.av.getPos(render)).length() if self.spot is not None else 0
         if distance > 7:
             self.arrow.appear(self.spot[1])
@@ -292,6 +294,17 @@ class TaskHelper(DirectObject):
             task = self.messages.pop(0)
             if comfort.isOn('task-done') and any(task[0] == other[0] for other in tasks):
                 self.__showMessage(task)
+
+    def __findSpot(self, task):
+        """A task whose place can not be found only has no arrow. It must never stop the game."""
+        try:
+            return self.finder.find(TaskGuide.goalOf(self.av, task))
+        except Exception:
+            if task[0] not in self.lost:
+                self.lost.add(task[0])
+                self.notify.warning('No arrow for task %s in zone %s:' % (task, self.av.zoneId))
+                traceback.print_exc()
+            return None
 
     def __giveBackCells(self):
         if self.cellsTaken:
