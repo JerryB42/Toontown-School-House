@@ -1,4 +1,5 @@
 import math
+from panda3d.core import Mat3, headsUp, decomposeMatrix, CSDefault
 import random
 from panda3d.core import VBase3, CollisionPlane, CollisionNode, CollisionSphere, CollisionTube, NodePath, Plane, Vec3, Vec2, Point3, BitMask32, CollisionHandlerEvent, TextureStage, VBase4, BoundingSphere
 from libotp import NametagGroup, CFSpeech

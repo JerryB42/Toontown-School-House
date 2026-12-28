@@ -47,10 +47,11 @@ class DistributedMailboxAI(DistributedObjectAI):
         return self.fullIndicator
 
     def avatarEnter(self):
+        avId = self.air.getAvatarIdFromSender()
         if self.busy:
+            self.d_freeAvatar(avId)
             return
 
-        avId = self.air.getAvatarIdFromSender()
         if avId != self.house.avatarId:
             self.d_setMovie(MailboxGlobals.MAILBOX_MOVIE_NOT_OWNER, avId)
             self.resetMovie()
@@ -127,6 +128,12 @@ class DistributedMailboxAI(DistributedObjectAI):
             self.sendUpdateToAvatarId(avId, 'acceptItemResponse', [context, ToontownGlobals.P_InvalidIndex])
             return
 
+        retcode = item.recordPurchase(av, optional)
+        if retcode < 0:
+            # There is no room for it (or the like), so it stays in the mailbox.
+            self.sendUpdateToAvatarId(avId, 'acceptItemResponse', [context, retcode])
+            return
+
         if isAward:
             del av.awardMailboxContents[index]
             av.b_setAwardMailboxContents(av.awardMailboxContents)
@@ -134,7 +141,7 @@ class DistributedMailboxAI(DistributedObjectAI):
             del av.mailboxContents[adjustedMailboxContentsIndex]
             av.b_setMailboxContents(av.mailboxContents)
 
-        self.sendUpdateToAvatarId(avId, 'acceptItemResponse', [context, item.recordPurchase(av, optional)])
+        self.sendUpdateToAvatarId(avId, 'acceptItemResponse', [context, retcode])
 
     def discardItemMessage(self, context, item, index, optional):
         avId = self.air.getAvatarIdFromSender()

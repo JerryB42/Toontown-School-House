@@ -30,6 +30,7 @@ class TownBattleAttackPanel(StateData.StateData):
         if not AttackPanelHidden:
             base.localAvatar.inventory.show()
         self.accept('inventory-selection', self.__handleInventory)
+        self.accept('inventory-lock-in', self.__handleLockIn)
         self.accept('inventory-run', self.__handleRun)
         self.accept('inventory-sos', self.__handleSOS)
         self.accept('inventory-pass', self.__handlePass)
@@ -40,6 +41,7 @@ class TownBattleAttackPanel(StateData.StateData):
     def exit(self):
         StateData.StateData.exit(self)
         self.ignore('inventory-selection')
+        self.ignore('inventory-lock-in')
         self.ignore('inventory-run')
         self.ignore('inventory-sos')
         self.ignore('inventory-pass')
@@ -49,6 +51,9 @@ class TownBattleAttackPanel(StateData.StateData):
         if self._teaserPanel:
             self._teaserPanel.destroy()
             del self._teaserPanel
+
+    def __handleLockIn(self):
+        messenger.send(self.doneEvent, [{'mode': 'LockIn'}])
 
     def __handleRun(self):
         doneStatus = {'mode': 'Run'}

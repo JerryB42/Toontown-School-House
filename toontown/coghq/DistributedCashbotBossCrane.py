@@ -80,6 +80,7 @@ class DistributedCashbotBossCrane(DistributedObject.DistributedObject, FSM.FSM):
         self.magnetSoundInterval = Parallel(SoundInterval(self.magnetOnSfx), Sequence(Wait(0.5), Func(base.playSfx, self.magnetLoopSfx, looping=1)))
         self.craneMoveSfx = base.loader.loadSfx('phase_9/audio/sfx/CHQ_FACT_elevator_up_down.ogg')
         self.fadeTrack = None
+        self.grabTrack = None
         return
 
     def announceGenerate(self):
@@ -214,6 +215,10 @@ class DistributedCashbotBossCrane(DistributedObject.DistributedObject, FSM.FSM):
 
     def __handleUnexpectedExit(self, toonId):
         self.notify.warning('%s: unexpected exit for %s' % (self.doId, toonId))
+        if self.grabTrack and self.avId == toonId:
+            # The Toon left the game. Nothing may move it any more.
+            self.grabTrack.pause()
+            self.grabTrack = None
         if self.toon and self.toon.doId == toonId:
             self.stopWatchJoystick()
 
@@ -817,6 +822,7 @@ class DistributedCashbotBossCrane(DistributedObject.DistributedObject, FSM.FSM):
         toon = base.cr.doId2do.get(avId)
         if not toon:
             return
+        self.accept(toon.uniqueName('disable'), self.__handleUnexpectedExit, extraArgs=[toon.doId])
         self.grabTrack = self.makeToonGrabInterval(toon)
         if avId == localAvatar.doId:
             self.boss.toCraneMode()
@@ -838,8 +844,9 @@ class DistributedCashbotBossCrane(DistributedObject.DistributedObject, FSM.FSM):
 
     def exitControlled(self):
         self.ignore('exitCrane')
-        self.grabTrack.finish()
-        del self.grabTrack
+        if self.grabTrack:
+            self.grabTrack.finish()
+            self.grabTrack = None
         if self.toon and not self.toon.isDisabled():
             self.toon.loop('neutral')
             self.toon.startSmooth()

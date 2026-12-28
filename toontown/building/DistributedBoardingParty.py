@@ -114,7 +114,7 @@ class DistributedBoardingParty(DistributedObject.DistributedObject, BoardingPart
                 if not removedMember:
                     removedMember = base.cr.identifyFriend(removedMemberId)
                 if removedMember:
-                    removedMemberName = removedMember.name
+                    removedMemberName = removedMember.getName()
                     messageText = TTLocalizer.BoardingMessageLeftGroup % removedMemberName
                     localAvatar.setSystemMessage(0, messageText, WhisperPopup.WTToontownBoardingGroup)
 
@@ -185,7 +185,7 @@ class DistributedBoardingParty(DistributedObject.DistributedObject, BoardingPart
         else:
             avatar = base.cr.doId2do.get(avId)
             if avatar:
-                avatarNameText = avatar.name
+                avatarNameText = avatar.getName()
             else:
                 avatarNameText = ''
             if reason == BoardingPartyBase.BOARDCODE_MINLAFF:
@@ -227,10 +227,10 @@ class DistributedBoardingParty(DistributedObject.DistributedObject, BoardingPart
         inviteeName = ''
         inviter = base.cr.doId2do.get(inviterId)
         if inviter:
-            inviterName = inviter.name
+            inviterName = inviter.getName()
         invitee = base.cr.doId2do.get(inviteeId)
         if invitee:
-            inviteeName = invitee.name
+            inviteeName = invitee.getName()
         messageText = TTLocalizer.BoardingMessageInvited % (inviterName, inviteeName)
         localAvatar.setSystemMessage(0, messageText, WhisperPopup.WTToontownBoardingGroup)
 
@@ -238,7 +238,7 @@ class DistributedBoardingParty(DistributedObject.DistributedObject, BoardingPart
         inviterName = ''
         inviter = base.cr.doId2do.get(inviterId)
         if inviter:
-            inviterName = inviter.name
+            inviterName = inviter.getName()
         if self.invitationFailedMessageOk(inviterId):
             messageText = TTLocalizer.BoardingMessageInvitationFailed % inviterName
             localAvatar.setSystemMessage(0, messageText, WhisperPopup.WTToontownBoardingGroup)
@@ -248,7 +248,7 @@ class DistributedBoardingParty(DistributedObject.DistributedObject, BoardingPart
         messageText = ''
         invitee = base.cr.doId2do.get(inviteeId)
         if invitee:
-            inviteeName = invitee.name
+            inviteeName = invitee.getName()
         if reason == BoardingPartyBase.INVITE_ACCEPT_FAIL_GROUP_FULL:
             messageText = TTLocalizer.BoardingMessageGroupFull % inviteeName
         localAvatar.setSystemMessage(0, messageText, WhisperPopup.WTToontownBoardingGroup)
@@ -275,7 +275,7 @@ class DistributedBoardingParty(DistributedObject.DistributedObject, BoardingPart
             for avId in avIdList:
                 avatar = base.cr.doId2do.get(avId)
                 if avatar:
-                    nameList.append(avatar.name)
+                    nameList.append(avatar.getName())
 
             if len(nameList) > 0:
                 lastName = nameList.pop()
@@ -364,7 +364,7 @@ class DistributedBoardingParty(DistributedObject.DistributedObject, BoardingPart
                     if not localAvatar.doId == quitterId:
                         quitter = base.cr.doId2do.get(quitterId)
                         if quitter:
-                            quitterName = quitter.name
+                            quitterName = quitter.getName()
                             messageText = TTLocalizer.BoardingMessageLeftGroup % quitterName
                             localAvatar.setSystemMessage(0, messageText, WhisperPopup.WTToontownBoardingGroup)
                         else:
@@ -381,7 +381,7 @@ class DistributedBoardingParty(DistributedObject.DistributedObject, BoardingPart
                     if not self.isGroupLeader(localAvatar.doId):
                         avatar = base.cr.doId2do.get(inviteeId)
                         if avatar:
-                            avatarNameText = avatar.name
+                            avatarNameText = avatar.getName()
                         else:
                             avatarNameText = ''
                         rejectText = TTLocalizer.BoardingInviteeInKickOutList % avatarNameText

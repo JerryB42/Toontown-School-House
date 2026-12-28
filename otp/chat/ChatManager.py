@@ -1,4 +1,5 @@
 import string
+from libotp import CFSpeech, CFThought, CFTimeout
 import sys
 from direct.showbase import DirectObject
 from otp.otpbase import OTPGlobals

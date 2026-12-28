@@ -56,7 +56,7 @@ class DistributedPondBingoManagerAI(DistributedObjectAI):
     def __setState(self, state, seconds, then):
         self.state = state
         self.stateTime = globalClockDelta.getRealNetworkTime()
-        self.sendUpdate('setState', [state, self.stateTime])
+        self.tellFishers('setState', [state, self.stateTime])
         taskMgr.remove(self.uniqueName('bingo'))
         taskMgr.doMethodLater(seconds, then, self.uniqueName('bingo'))
 
@@ -68,7 +68,7 @@ class DistributedPondBingoManagerAI(DistributedObjectAI):
 
     def __play(self, task=None):
         self.__newCard()
-        self.sendUpdate('setCardState', self.__getCardState())
+        self.tellFishers('setCardState', self.__getCardState())
         self.__setState('Playing', BingoGlobals.getGameTime(self.typeId), self.__timeUp)
 
     def __timeUp(self, task=None):
@@ -121,6 +121,11 @@ class DistributedPondBingoManagerAI(DistributedObjectAI):
     def getFishers(self):
         return [self.air.doId2do[spot.avId] for spot in self.getSpots() if spot.avId in self.air.doId2do]
 
+    def tellFishers(self, field, args):
+        # These fields are not broadcast, so every Toon at the pond gets its own message.
+        for spot in self.getSpots():
+            self.sendUpdateToAvatarId(spot.avId, field, args)
+
     def toonSatDown(self, avId):
         """Shows the running game to a Toon that just took a spot."""
         if self.state in ('Off', 'Intro', 'CloseEvent'):
@@ -152,10 +157,9 @@ class DistributedPondBingoManagerAI(DistributedObjectAI):
         if not self.card.cellUpdateCheck(cellId, genus, species):
             return
         spot.lastFish = [None, None, None]
-        self.sendUpdate('updateGameState', [self.card.getGameState(), cellId])
+        self.tellFishers('updateGameState', [self.card.getGameState(), cellId])
         if self.card.checkForBingo():
-            for spot in self.getSpots():
-                self.sendUpdateToAvatarId(spot.avId, 'enableBingo', [])
+            self.tellFishers('enableBingo', [])
 
     def handleBingoCall(self, cardId):
         avId = self.air.getAvatarIdFromSender()

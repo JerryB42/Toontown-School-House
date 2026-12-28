@@ -45,8 +45,8 @@ class DistributedGolfSpotAI(DistributedObjectAI.DistributedObjectAI, FSM.FSM):
         self.request('Free', 0)
 
     def removeToon(self, avId):
-        if avId == self.avId:
-            self.request('Free')
+        if avId == self.avId and self.state == 'Controlled':
+            self.request('Free', 0)
 
     def __getGolfSpotId(self, avId):
         if self.boss and self.boss.golfSpots != None:

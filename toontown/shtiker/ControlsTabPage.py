@@ -6,9 +6,10 @@ from toontown.toonbase import Controls
 from toontown.toonbase import TTLocalizer
 
 SECTIONS = (
-    ('moving', ('forward', 'back', 'turn-left', 'turn-right', 'step-left', 'step-right', 'jump', 'auto-run')),
+    ('moving', ('forward', 'back', 'turn-left', 'turn-right', 'step-left', 'step-right', 'jump', 'sprint', 'auto-run')),
     ('camera', ('camera-view', 'look-up', 'look-down', 'camera-lock')),
     ('other', ('book', 'map', 'gags', 'tasks', 'friends', 'chat', 'pie', 'screenshot')),
+    ('pages', Controls.PAGE_ACTIONS),
 )
 
 
@@ -24,6 +25,9 @@ class ControlsTabPage(DirectFrame):
     FirstRow = 0.33
     RowHeight = 0.094
     KeyX = (0.2, 0.555)
+    LastRow = -0.335
+    # The pages have one key each, in two columns: where the words and the key are.
+    PageColumns = ((-0.76, -0.175), (0.05, 0.62))
 
     def __init__(self, parent=aspect2d):
         self._parent = parent
@@ -41,11 +45,15 @@ class ControlsTabPage(DirectFrame):
         self.buttonImage = (gui.find('**/QuitBtn_UP'), gui.find('**/QuitBtn_DN'), gui.find('**/QuitBtn_RLVR'), gui.find('**/QuitBtn_UP'))
         self.arrowImage = (arrows.find('**/Horiz_Arrow_UP'), arrows.find('**/Horiz_Arrow_DN'), arrows.find('**/Horiz_Arrow_Rllvr'), arrows.find('**/Horiz_Arrow_UP'))
         for i, (section, actions) in enumerate(SECTIONS):
-            self.sectionButtons[section] = self.makeButton(self, (-0.5 + 0.5 * i, 0, 0.455), 0.84, TTLocalizer.ControlsSections[section], self.setSection, [section], 0.052)
+            self.sectionButtons[section] = self.makeButton(self, (-0.585 + 0.39 * i, 0, 0.455), 0.78, TTLocalizer.ControlsSections[section], self.setSection, [section], 0.052)
             self.sectionButtons[section]['image3_color'] = (0.55, 1, 0.45, 1)
             frame = self.frames[section] = DirectFrame(parent=self, relief=None)
+            if section == 'pages':
+                self.loadPages(frame, actions)
+                continue
+            height = min(self.RowHeight, (self.FirstRow - self.LastRow) / max(1, len(actions) - 1))
             for row, action in enumerate(actions):
-                z = self.FirstRow - row * self.RowHeight
+                z = self.FirstRow - row * height
                 self.makeLabel(frame, TTLocalizer.ControlsActions[action], z)
                 for slot in range(2):
                     self.keyButtons[(action, slot)] = self.makeButton(frame, (self.KeyX[slot], 0, z), 0.72, '', self.askKey, [action, slot], 0.045)
@@ -55,6 +63,14 @@ class ControlsTabPage(DirectFrame):
         self.wasdButton = self.makeButton(self, (0.1, 0, -0.62), 0.95, TTLocalizer.ControlsWASD, self.useSet, [Controls.WASD, TTLocalizer.ControlsWASDDone], 0.05)
         gui.removeNode()
         arrows.removeNode()
+
+    def loadPages(self, frame, actions):
+        half = (len(actions) + 1) // 2
+        for i, action in enumerate(actions):
+            wordsX, keyX = self.PageColumns[i // half]
+            z = self.FirstRow - (i % half) * self.RowHeight
+            self.makeLabel(frame, TTLocalizer.ControlsActions[action], z).setX(wordsX)
+            self.keyButtons[(action, 0)] = self.makeButton(frame, (keyX, 0, z), 0.62, '', self.askKey, [action, 0], 0.045)
 
     def loadCamera(self, frame, row):
         z = self.FirstRow - row * self.RowHeight - 0.02
@@ -115,6 +131,8 @@ class ControlsTabPage(DirectFrame):
         if text is None:
             if self.section == 'camera':
                 text = TTLocalizer.ControlsMouseHelp if base.controls.mouseCamera else TTLocalizer.ControlsMouseOffHelp
+            elif self.section == 'pages':
+                text = TTLocalizer.ControlsPagesHelp
             elif not base.controls.typeToChat():
                 if any(base.controls.keys['chat']):
                     text = TTLocalizer.ControlsLettersUsed % base.controls.getActionKeyName('chat')

@@ -1,4 +1,5 @@
 from panda3d.core import *
+from libotp import WhisperPopup
 from direct.distributed.ClockDelta import *
 from direct.task.Task import Task
 from direct.interval.IntervalGlobal import *
@@ -117,7 +118,7 @@ class DistributedFindFour(DistributedNode.DistributedNode):
         from direct.fsm import ClassicFSM, State
         self.fsm = ClassicFSM.ClassicFSM('ChineseCheckers', [State.State('waitingToBegin', self.enterWaitingToBegin, self.exitWaitingToBegin, ['playing', 'gameOver']), State.State('playing', self.enterPlaying, self.exitPlaying, ['gameOver']), State.State('gameOver', self.enterGameOver, self.exitGameOver, ['waitingToBegin'])], 'waitingToBegin', 'waitingToBegin')
         startLoc = self.boardNode.find('**/locators')
-        self.locatorList = startLoc.getChildren()
+        self.locatorList = list(startLoc.getChildren())
         self.startingPositions = self.locatorList.pop(0)
         self.startingPositions = self.startingPositions.getChildren()
         instancePiece = self.boardNode.find('**/pieces')
@@ -523,7 +524,7 @@ class DistributedFindFour(DistributedNode.DistributedNode):
         return None
 
     def announceWinnerPosition(self, x, y, winDirection, playerNum):
-        self.isMyturn = False
+        self.isMyTurn = False
         if self.turnText:
             self.turnText.hide()
         self.clockNode.stop()
@@ -619,274 +620,28 @@ class DistributedFindFour(DistributedNode.DistributedNode):
     def doNothing(self):
         pass
 
+    def findLine(self, rVal, cVal, playerNum, steps):
+        for stepR, stepC in steps:
+            line = [[rVal + stepR * x, cVal + stepC * x] for x in range(1, 4)]
+            if all(0 <= r < 6 and 0 <= c < 7 and self.board[r][c] == playerNum for r, c in line):
+                return line
+
+        return []
+
     def checkHorizontal(self, rVal, cVal, playerNum):
-        if cVal == 3:
-            for x in range(1, 4):
-                if self.board[rVal][cVal - x] != playerNum:
-                    break
-                if self.board[rVal][cVal - x] == playerNum and x == 3:
-                    return True
-
-            for x in range(1, 4):
-                if self.board[rVal][cVal + x] != playerNum:
-                    break
-                if self.board[rVal][cVal + x] == playerNum and x == 3:
-                    return True
-
-            return False
-        elif cVal == 2:
-            for x in range(1, 4):
-                if self.board[rVal][cVal + x] != playerNum:
-                    break
-                if self.board[rVal][cVal + x] == playerNum and x == 3:
-                    return True
-
-            return False
-        elif cVal == 4:
-            for x in range(1, 4):
-                if self.board[rVal][cVal - x] != playerNum:
-                    break
-                if self.board[rVal][cVal - x] == playerNum and x == 3:
-                    return True
-
-            return False
-        else:
-            return False
+        return self.findLine(rVal, cVal, playerNum, ((0, 1), (0, -1))) != []
 
     def checkVertical(self, rVal, cVal, playerNum):
-        if rVal == 2:
-            for x in range(1, 4):
-                if self.board[rVal + x][cVal] != playerNum:
-                    break
-                if self.board[rVal + x][cVal] == playerNum and x == 3:
-                    return True
-
-            return False
-        elif rVal == 3:
-            for x in range(1, 4):
-                if self.board[rVal - x][cVal] != playerNum:
-                    break
-                if self.board[rVal - x][cVal] == playerNum and x == 3:
-                    return True
-
-            return False
-        else:
-            return False
+        return self.findLine(rVal, cVal, playerNum, ((1, 0), (-1, 0))) != []
 
     def checkDiagonal(self, rVal, cVal, playerNum):
-        if cVal <= 2:
-            if rVal == 2:
-                for x in range(1, 4):
-                    if self.board[rVal + x][cVal + x] != playerNum:
-                        break
-                    if self.board[rVal + x][cVal + x] == playerNum and x == 3:
-                        return True
-
-                return False
-            elif rVal == 3:
-                for x in range(1, 4):
-                    if self.board[rVal - x][cVal + x] != playerNum:
-                        break
-                    if self.board[rVal - x][cVal + x] == playerNum and x == 3:
-                        return True
-
-                return False
-        elif cVal >= 4:
-            if rVal == 2:
-                for x in range(1, 4):
-                    if self.board[rVal + x][cVal - x] != playerNum:
-                        break
-                    if self.board[rVal + x][cVal - x] == playerNum and x == 3:
-                        return True
-
-                return False
-            elif rVal == 3:
-                for x in range(1, 4):
-                    if self.board[rVal - x][cVal - x] != playerNum:
-                        break
-                    if self.board[rVal - x][cVal - x] == playerNum and x == 3:
-                        return True
-
-                return False
-        elif rVal == 3 or rVal == 4 or rVal == 5:
-            for x in range(1, 4):
-                if self.board[rVal - x][cVal - x] != playerNum:
-                    break
-                if self.board[rVal - x][cVal - x] == playerNum and x == 3:
-                    return True
-
-            for x in range(1, 4):
-                if self.board[rVal - x][cVal - x] != playerNum:
-                    break
-                if self.board[rVal - x][cVal - x] == playerNum and x == 3:
-                    return True
-
-            return False
-        elif rVal == 0 or rVal == 1 or rVal == 2:
-            for x in range(1, 4):
-                if self.board[rVal + x][cVal - x] != playerNum:
-                    break
-                if self.board[rVal + x][cVal - x] == playerNum and x == 3:
-                    return True
-
-            for x in range(1, 4):
-                if self.board[rVal + x][cVal + x] != playerNum:
-                    break
-                if self.board[rVal + x][cVal + x] == playerNum and x == 3:
-                    return True
-
-            return False
-        return False
+        return self.findLine(rVal, cVal, playerNum, ((1, 1), (1, -1), (-1, 1), (-1, -1))) != []
 
     def findHorizontal(self, rVal, cVal, playerNum):
-        if cVal == 3:
-            retList = []
-            for x in range(1, 4):
-                retList.append([rVal, cVal - x])
-                if self.board[rVal][cVal - x] != playerNum:
-                    retList = []
-                    break
-                if self.board[rVal][cVal - x] == playerNum and x == 3:
-                    return retList
-
-            for x in range(1, 4):
-                retList.append([rVal, cVal + x])
-                if self.board[rVal][cVal + x] != playerNum:
-                    retList = []
-                    break
-                if self.board[rVal][cVal + x] == playerNum and x == 3:
-                    return retList
-
-            return []
-        elif cVal == 2:
-            retList = []
-            for x in range(1, 4):
-                retList.append([rVal, cVal + x])
-                if self.board[rVal][cVal + x] != playerNum:
-                    retList = []
-                    break
-                if self.board[rVal][cVal + x] == playerNum and x == 3:
-                    return retList
-
-            return []
-        elif cVal == 4:
-            retList = []
-            for x in range(1, 4):
-                retList.append([rVal, cVal - x])
-                if self.board[rVal][cVal - x] != playerNum:
-                    retList = []
-                    break
-                if self.board[rVal][cVal - x] == playerNum and x == 3:
-                    return retList
-
-            return []
-        else:
-            return []
+        return self.findLine(rVal, cVal, playerNum, ((0, 1), (0, -1)))
 
     def findVertical(self, rVal, cVal, playerNum):
-        if rVal == 2:
-            retList = []
-            for x in range(1, 4):
-                retList.append([rVal + x, cVal])
-                if self.board[rVal + x][cVal] != playerNum:
-                    retList = []
-                    break
-                if self.board[rVal + x][cVal] == playerNum and x == 3:
-                    return retList
-
-            return []
-        elif rVal == 3:
-            retList = []
-            for x in range(1, 4):
-                retList.append([rVal - x, cVal])
-                if self.board[rVal - x][cVal] != playerNum:
-                    retList = []
-                    break
-                if self.board[rVal - x][cVal] == playerNum and x == 3:
-                    return retList
-
-            return []
-        else:
-            return []
+        return self.findLine(rVal, cVal, playerNum, ((1, 0), (-1, 0)))
 
     def findDiagonal(self, rVal, cVal, playerNum):
-        retList = []
-        if cVal <= 2:
-            if rVal == 2:
-                for x in range(1, 4):
-                    retList.append([rVal + x, cVal + x])
-                    if self.board[rVal + x][cVal + x] != playerNum:
-                        retList = []
-                        break
-                    if self.board[rVal + x][cVal + x] == playerNum and x == 3:
-                        return retList
-
-                return []
-            elif rVal == 3:
-                for x in range(1, 4):
-                    retList.append([rVal - x, cVal + x])
-                    if self.board[rVal - x][cVal + x] != playerNum:
-                        retList = []
-                        break
-                    if self.board[rVal - x][cVal + x] == playerNum and x == 3:
-                        return retList
-
-                return []
-        elif cVal >= 4:
-            if rVal == 2:
-                for x in range(1, 4):
-                    retList.append([rVal + x, cVal - x])
-                    if self.board[rVal + x][cVal - x] != playerNum:
-                        retList = []
-                        break
-                    if self.board[rVal + x][cVal - x] == playerNum and x == 3:
-                        return retList
-
-                return []
-            elif rVal == 3:
-                for x in range(1, 4):
-                    retList.append([rVal - x, cVal - x])
-                    if self.board[rVal - x][cVal - x] != playerNum:
-                        retList = []
-                        break
-                    if self.board[rVal - x][cVal - x] == playerNum and x == 3:
-                        return retList
-
-                return []
-        elif rVal == 3 or rVal == 4 or rVal == 5:
-            for x in range(1, 4):
-                retList.append([rVal - x, cVal - x])
-                if self.board[rVal - x][cVal - x] != playerNum:
-                    retList = []
-                    break
-                if self.board[rVal - x][cVal - x] == playerNum and x == 3:
-                    return retList
-
-            for x in range(1, 4):
-                retList.append([rVal + x, cVal - x])
-                if self.board[rVal + x][cVal - x] != playerNum:
-                    retList = []
-                    break
-                if self.board[rVal + x][cVal - x] == playerNum and x == 3:
-                    return retList
-
-            return []
-        elif rVal == 0 or rVal == 1 or rVal == 2:
-            for x in range(1, 4):
-                retList.append([rVal + x, cVal - x])
-                if self.board[rVal + x][cVal - x] != playerNum:
-                    retList = []
-                    break
-                if self.board[rVal + x][cVal - x] == playerNum and x == 3:
-                    return retList
-
-            for x in range(1, 4):
-                retList.append([rVal + x, cVal + x])
-                if self.board[rVal + x][cVal + x] != playerNum:
-                    retList = []
-                    break
-                if self.board[rVal + x][cVal + x] == playerNum and x == 3:
-                    return retList
-
-            return []
-        return []
+        return self.findLine(rVal, cVal, playerNum, ((1, 1), (1, -1), (-1, 1), (-1, -1)))

@@ -1,4 +1,5 @@
 import sys
+from libotp import WhisperPopup
 import time
 import string
 import types
@@ -1262,6 +1263,9 @@ class OTPClientRepository(ClientRepositoryBase):
             DistributedSmoothNode.globalActivateSmoothing(0, 0)
             self.gotTimeSync()
         else:
+            # The others tell where they are up to five times a second. With less than this in hand, they stop for a
+            # moment and leap after each message.
+            DistributedSmoothNode.Lag.setValue(0.3)
             DistributedSmoothNode.globalActivateSmoothing(1, 0)
             h = HashVal()
             hashPrcVariables(h)

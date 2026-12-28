@@ -230,7 +230,7 @@ class DistributedGardenPlot(DistributedLawnDecor.DistributedLawnDecor):
         base.localAvatar.hideGardeningGui()
         self.acceptOnce(self.toonStatueSelectionDoneEvent, self.__handleToonStatueSelectionDone, extraArgs=[species])
         self.toonStatueSelectionGui = ToonStatueSelectionGUI.ToonStatueSelectionGUI(self.toonStatueSelectionDoneEvent, True)
-        self.accept('stoppedAsleep', self.__handleToonStatueSelectionDone)
+        self.accept('stoppedAsleep', self.__handleToonStatueSelectionDone, extraArgs=[species])
 
     def popupToonStatueSelectionGuiAgain(self, species):
         self.resultDialog.destroy()

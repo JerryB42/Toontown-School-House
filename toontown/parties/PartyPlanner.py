@@ -441,7 +441,7 @@ class PartyPlanner(DirectFrame, FSM):
 
         # Different animals require different head scales.
         animal = partyPlannerStyle.getAnimal()
-        if (animal == 'cat' or animal == 'pig'):
+        if animal in ('cat', 'pig', 'raccoon', 'fox', 'frog'):
             headScale = 0.4
         elif (animal == 'dog' or animal == 'bear'):
             headScale = 0.45

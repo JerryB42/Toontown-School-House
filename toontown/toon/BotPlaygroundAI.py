@@ -14,6 +14,7 @@ REEL_SECONDS = 4.5
 STAND_UP_SECONDS = 1.9
 EMOTE_SECONDS = 4.5
 FISHING_AGAIN = 120
+CHAT_AGAIN = (20, 50)
 CATCHES = (303, 308, 309, 304, 310)
 NO_LUCK = (403, 404, 409)
 GOT_GAGS = (1600, 305, 309)
@@ -59,7 +60,7 @@ def choose(mind):
             plans.append((BotTrolleyAI.waitForTrolley(mind), 1.1))
     other = bots.friendFor(toon)
     if other:
-        plans += [(talkWith(mind, other), 0.6 + 2.6 * who.sociable),
+        plans += [(talkWith(mind, other), 0.6 + 2.6 * who.sociable if mayTalk(mind, other) else 0),
                   (mind.goAlong(other, random.uniform(10, 30)), 0.8 * who.sociable)]
     return random.choices([plan for plan, _ in plans], [weight for _, weight in plans])[0]
 
@@ -117,15 +118,18 @@ def __fish(mind, spot):
     pond = toon.air.doId2do.get(spot.pondDoId)
     yield from wait(random.uniform(2.4, 4))
     for _ in range(random.randint(3, 9)):
-        if spot.isDeleted() or spot.avId != toon.doId or not pond or not pond.targets:
+        if spot.isDeleted() or spot.avId != toon.doId or not pond or not pond.targets or mind.order:
             return
         toon.setMoney(1000)
         if len(toon.fishTank) >= toon.getMaxFishTank() - 1:
             toon.b_setFishTank([], [], [])
         with toon.air.actingAs(toon.doId):
             spot.doCast(random.uniform(0.25, 0.95), random.uniform(-24, 24))
-        yield from wait(random.uniform(4, 14))
-        if spot.isDeleted() or spot.avId != toon.doId:
+        end = now() + random.uniform(4, 14)
+        while now() < end and not mind.order:
+            yield
+        # A player told it something: it puts the rod away.
+        if spot.isDeleted() or spot.avId != toon.doId or mind.order:
             return
         if random.random() < 0.75:
             with toon.air.actingAs(toon.doId):
@@ -181,8 +185,13 @@ def hangOut(mind):
             yield from mind.fidget(random.uniform(1, 5))
 
 
-def talkWith(mind, other):
-    """Goes to another bot and has a chat with it."""
+def mayTalk(mind, other):
+    """Not one chat right after the other. They would stand on the same spot for minutes."""
+    return now() > max(mind.chatAgain, other.mind.chatAgain)
+
+
+def talkWith(mind, other, most=4):
+    """Goes to another bot and has a chat with it, about so many things at most."""
     toon, bots = mind.toon, mind.bots
     spot = bots.beside(toon.street, other.getPos(), 7)
     if not spot or other.mind.isBusy():
@@ -200,7 +209,7 @@ def talkWith(mind, other):
         __face(toon, other)
         __face(other, toon)
         yield from wait(random.uniform(0.3, 1.2))
-        for talk in random.sample(TALKS, random.randint(1, 4)):
+        for talk in random.sample(TALKS, random.randint(1, most)):
             for speaker, lines, move in talk:
                 if other.mind.talkingTo != toon.doId or other.goneAt is not None:
                     return
@@ -221,6 +230,8 @@ def talkWith(mind, other):
     finally:
         if other.mind.talkingTo == toon.doId:
             other.mind.talkingTo = None
+        for friend in (mind, other.mind):
+            friend.chatAgain = now() + random.uniform(*CHAT_AGAIN)
 
 
 def __waitFor(mind, friend):

@@ -34,7 +34,7 @@ class DeathForceAcknowledge:
         av = base.localAvatar
         self.laffMeter = LaffMeter.LaffMeter(av.style, av.hp, av.maxHp)
         self.laffMeter.reparentTo(self.dialog)
-        if av.style.getAnimal() == 'monkey':
+        if av.style.getAnimal() in ('monkey', 'elephant'):
             self.laffMeter.setPos(-0.46, 0, -0.035)
             self.laffMeter.setScale(0.085)
         else:

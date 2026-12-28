@@ -792,6 +792,11 @@ class ToontownClientRepository(OTPClientRepository.OTPClientRepository):
                 self.notify.debug('calling setCommonAndWL %s' % str(self.friendPendingChatSettings[doId]))
                 handle.setCommonAndWhitelistChatFlags(*self.friendPendingChatSettings[doId])
 
+        for friendId, flags in base.localAvatar.friendsList:
+            if self.identifyFriend(friendId) == None:
+                # This Toon is gone: don't ask for the list again and again.
+                self.friendsListError = 1
+
         if base.wantPets and base.localAvatar.hasPet():
 
             def handleAddedPet():

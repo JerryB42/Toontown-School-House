@@ -5,6 +5,7 @@ from direct.showbase.ShowBase import *
 from panda3d.core import *
 from toontown.toon import Toon
 from toontown.toon import ToonDNA
+from toontown.toon import ToonTails
 from . import GardenGlobals
 from toontown.toonbase import TTLocalizer
 from toontown.toonbase import ToontownGlobals
@@ -60,6 +61,7 @@ class DistributedToonStatuary(DistributedStatuary.DistributedStatuary):
         self.toon.initializeBodyCollisions('toonStatue')
         self.toon.stopBlink()
         self.toon.stopLookAround()
+        ToonTails.holdTail(self.toon)
         self.gender = self.toon.style.gender
         self.speciesType = self.toon.style.getAnimal()
         self.headType = self.toon.style.head

@@ -201,6 +201,9 @@ def removeReviveSuit(suit, deathSuit):
         suit.cleanupLoseActor()
     suit.healthBar.show()
     suit.reseatHealthBarForSkele()
+    suit.currHP = suit.maxHP  # It is back with all of its health.
+    if suit.healthNumber:
+        suit.showHealthNumber()
 
 
 def virtualize(deathsuit):

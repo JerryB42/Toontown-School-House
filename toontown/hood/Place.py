@@ -151,7 +151,7 @@ class Place(StateData.StateData, FriendsListManager.FriendsListManager):
             if toAvatar == localAvatar:
                 toAvatar.doTeleportResponse(fromAvatar, toAvatar, toAvatar.doId, 1, toAvatar.defaultShard, base.cr.playGame.getPlaceId(), self.getZoneId(), fromAvatar.doId)
             else:
-                self.notify.warning('handleTeleportQuery toAvatar.doId != localAvatar.doId' % (toAvatar.doId, localAvatar.doId))
+                self.notify.warning('handleTeleportQuery toAvatar.doId %s != localAvatar.doId %s' % (toAvatar.doId, localAvatar.doId))
         else:
             fromAvatar.d_teleportResponse(toAvatar.doId, 1, toAvatar.defaultShard, base.cr.playGame.getPlaceId(), self.getZoneId())
 
@@ -245,7 +245,7 @@ class Place(StateData.StateData, FriendsListManager.FriendsListManager):
         mode = doneStatus['mode']
         if mode == 'StickerBook':
             self.last = self.fsm.getCurrentState().getName()
-            self.fsm.request('stickerBook')
+            self.fsm.request('stickerBook', [doneStatus['page']] if 'page' in doneStatus else [])
         elif mode == 'Options':
             self.last = self.fsm.getCurrentState().getName()
             self.fsm.request('stickerBook', [base.localAvatar.optionsPage])
@@ -311,7 +311,7 @@ class Place(StateData.StateData, FriendsListManager.FriendsListManager):
         self.accept('teleportQuery', self.handleTeleportQuery)
         base.localAvatar.setTeleportAvailable(1)
         if page:
-            base.localAvatar.book.setPage(page)
+            base.localAvatar.book.setPage(page, enterPage=False)
         base.localAvatar.b_setAnimState('OpenBook', 1, self.enterStickerBookGUI)
         base.localAvatar.obscureMoveFurnitureButton(1)
 
@@ -568,7 +568,14 @@ class Place(StateData.StateData, FriendsListManager.FriendsListManager):
 
     def enterTunnelIn(self, requestStatus):
         self.notify.debug('enterTunnelIn(requestStatus=' + str(requestStatus) + ')')
-        tunnelOrigin = base.render.find(requestStatus['tunnelName'])
+        tunnelName = requestStatus['tunnelName']
+        tunnelOrigin = base.render.find(tunnelName)
+        if tunnelOrigin.isEmpty():
+            # The Toon left from a part of the street that the tunnel is not named after.
+            self.notify.warning('no tunnel %s' % tunnelName)
+            tunnelOrigin = base.render.find(tunnelName[:-2] + '??')
+            if tunnelOrigin.isEmpty():
+                tunnelOrigin = base.render.find('**/toph_*')
         self.accept('tunnelInMovieDone', self.__tunnelInMovieDone)
         base.localAvatar.reconsiderCheesyEffect()
         base.localAvatar.tunnelIn(tunnelOrigin)

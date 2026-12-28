@@ -89,6 +89,8 @@ class DistributedGardenPlotAI(DistributedLawnDecorAI):
             self.d_setMovie(GardenGlobals.MOVIE_PLANT)
 
         def handlePlantFlower(task):
+            if not self.air:
+                return
             flower = self.mgr.plantFlower(self.getFlowerIndex(), species, variety, plot=self,
                                           ownerIndex=self.ownerIndex, plotId=self.plot,
                                           waterLevel=0, generate=False)

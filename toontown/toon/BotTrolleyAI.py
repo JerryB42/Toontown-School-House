@@ -13,12 +13,14 @@ from toontown.toon import BotGamesAI
 from toontown.toon.BotTimeAI import now, wait
 from toontown.toonbase import ToontownGlobals
 
-RUN_SPEED = 16.0
+RUN_SPEED = 20.0
 SEATS = 4
 SEATS_ALONE = 2  # So many bots at most sit on a trolley without players.
 NEAR = 45
+FRIEND_NEAR = 120
 PATIENCE = 90
 AGAIN = 0.75
+HOP_OFF_SECONDS = 2.4
 LETS_PLAY = (508, 1000, 1406, 305)
 GOOD_GAME = (301, 302, 304, 505, 308, 309)
 
@@ -32,6 +34,14 @@ class Stage:
 
 def playersOnBoard(bots, trolley):
     return [toonId for toonId in trolley.seats if toonId and bots.isPlayer(toonId)]
+
+
+def friendsOf(toon, bots, aboard):
+    """How many others go along with a player on board and will come in a moment. They get their places first."""
+    if toon.mind.companion in aboard:
+        return 0
+    return sum(1 for other in bots.toons if other.mind.companion in aboard and other.street is toon.street and not other.mind.riding
+               and not other.mind.isBusy() and not other.getBattleId() and toon.distanceTo(other) < FRIEND_NEAR)
 
 
 def hasSeatFor(toon, bots, trolley):
@@ -48,7 +58,7 @@ def hasSeatFor(toon, bots, trolley):
                and min(toon.street.map.trolley, key=lambda spot: (spot - player.getPos()).length(), default=None)
                and any((spot - player.getPos()).length() < NEAR for spot in toon.street.map.trolley)]
     seats = SEATS - min(len(waiting), 2) if aboard else SEATS_ALONE
-    return len(taken) + len(coming) < seats
+    return len(taken) + len(coming) + friendsOf(toon, bots, aboard) < seats
 
 
 def wantsToRide(mind):
@@ -97,6 +107,10 @@ def ride(mind):
                 # No player was on board. The bots are just gone, and others come.
                 toon.goneAt = now()
                 return
+            if (mind.companion or mind.order) and trolley.accepting and not playersOnBoard(bots, trolley):
+                if (yield from __hopOff(mind, trolley)):
+                    return
+                continue
             yield
         while mind.game:
             game, mind.game = mind.game, None
@@ -106,6 +120,25 @@ def ride(mind):
     finally:
         mind.riding = mind.locked = False
         mind.game = toon.inside = None
+
+
+def __hopOff(mind, trolley):
+    """The player that it goes along with hopped off, or somebody told it something: it stays here. Returns whether it is off."""
+    toon = mind.toon
+    yield from wait(random.uniform(1, 1.6))  # It sits down first.
+    seat = trolley.findAvatar(toon.doId)
+    if seat is None or not trolley.accepting or playersOnBoard(mind.bots, trolley):
+        return False
+    with toon.air.actingAs(toon.doId):
+        trolley.requestExit()
+    yield from wait(HOP_OFF_SECONDS)
+    spots = toon.street.map.trolley
+    spot = spots[min(seat, len(spots) - 1)]
+    toon.setPosHpr(spot[0], spot[1], spot[2], toon.getH(), 0, 0)
+    toon.sendCurrentPosition()
+    toon.b_setAnimState('Happy', 1)
+    toon.startMoving()
+    return True
 
 
 def takeAlong(bots, game, botIds):
@@ -193,14 +226,19 @@ def __shop(mind):
         yield
 
 
+def isNobodyThere(mind):
+    """Whether nobody waits for it at the place that it came from. A player that it goes along with comes back as well."""
+    air, street = mind.toon.air, mind.toon.street
+    return street.hood not in air.hoods or mind.companion not in air.doId2do and not mind.bots.playersOn(street.zoneId, inside=True)
+
+
 def __comeBack(mind):
     """Teleports back to the playground, as players do, or is gone if nobody is there."""
-    toon, bots = mind.toon, mind.bots
-    street = toon.street
-    if not bots.playersOn(street.zoneId, inside=True) or street.hood not in toon.air.hoods:
+    toon, street = mind.toon, mind.toon.street
+    if isNobodyThere(mind):
         # The player comes back in a moment as well.
         yield from wait(random.uniform(1, 4))
-        if not bots.playersOn(street.zoneId, inside=True) or street.hood not in toon.air.hoods:
+        if isNobodyThere(mind):
             toon.goneAt = now()
             return
     mind.doing = 'arriving'

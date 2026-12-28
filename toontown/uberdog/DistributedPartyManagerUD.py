@@ -1172,12 +1172,10 @@ class DistributedPartyManagerUD(DistributedObjectGlobalUD):
                 return False
 
             def __avatarOnlineResp(checkedAvId, activated):
-                newFields = fields
+                avatarFields = self.copyDict(fields, 'setDeliverySchedule', 'setGiftSchedule', 'setMailboxContents', 'setAwardMailboxContents', 'setAwardSchedule')
 
-                for key in ('setDeliverySchedule', 'setGiftSchedule', 'setMailboxContents', 'setAwardMailboxContents', 'setAwardSchedule'):
-                    newFields[key] = base64.b64encode(newFields[key][0]).decode()
-
-                avatarFields = self.copyDict(newFields, 'setDeliverySchedule', 'setGiftSchedule', 'setMailboxContents', 'setAwardMailboxContents', 'setAwardSchedule')
+                for key in avatarFields:
+                    avatarFields[key] = base64.b64encode(avatarFields[key][0]).decode()
 
                 toon = PartyAvatarUD.createFromFields(avatarFields)
 
@@ -1229,6 +1227,6 @@ class DistributedPartyManagerUD(DistributedObjectGlobalUD):
                                               checkedAvId, 
                                               self.air.dclassesByName['DistributedToonUD'], 
                                               {'setGiftSchedule': (newBlob,)}, 
-                                              {'setGiftSchedule': (fields['setGiftSchedule'],)},
+                                              {'setGiftSchedule': fields['setGiftSchedule']},
                                               __handleSetGiftSchedule)
         return self.giveToonResult

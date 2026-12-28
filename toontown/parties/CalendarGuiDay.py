@@ -249,7 +249,7 @@ class CalendarGuiDay(DirectFrame):
                     item.unbind(DGG.ENTER)
                     item.unbind(DGG.EXIT)
                     item.description.destroy()
-        except e:
+        except Exception:
             self.notify.debug('pass %s' % self.myDate)
             # an empty scroll list will come to this point
             pass
@@ -308,7 +308,7 @@ class CalendarGuiDay(DirectFrame):
         numItems = 0
         try:
             numItems = len(self.scrollList['items'])
-        except e:
+        except Exception:
             numItems = 0
         if numItems <= self.scrollList["numItemsVisible"]:
             self.scrollList.incButton.hide()

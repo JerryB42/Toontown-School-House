@@ -908,6 +908,8 @@ class SpawnFO(MagicWord):
 
     def handleWord(self, invoker, avId, toon, *args):
         from toontown.building import SuitBuildingGlobals
+        if not simbase.air.wantCogdominiums:
+            return "Field Offices are turned off on this server."
         track = args[0]
         difficulty = args[1]
 

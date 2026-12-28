@@ -1,4 +1,5 @@
 from panda3d.core import *
+from libotp import WhisperPopup
 from direct.distributed.ClockDelta import *
 from direct.task.Task import Task
 from direct.interval.IntervalGlobal import *
@@ -109,6 +110,9 @@ class DistributedPicnicTable(DistributedNode.DistributedNode):
         return
 
     def handleSleep(self, task = None):
+        if not self.fsm:
+            # The Toon is somewhere else by now, and this table is gone.
+            return
         if self.fsm.getCurrentState().getName() == 'chooseMode':
             self.cancelButtonPushed()
         elif self.fsm.getCurrentState().getName() == 'sitting':
@@ -241,7 +245,9 @@ class DistributedPicnicTable(DistributedNode.DistributedNode):
                 whisper = WhisperPopup(TTLocalizer.RegularCheckersYouWon, OTPGlobals.getInterfaceFont(), WhisperPopup.WTNormal)
             elif winString == 'Find Four':
                 whisper = WhisperPopup('You won a game of Find Four!', OTPGlobals.getInterfaceFont(), WhisperPopup.WTNormal)
-        elif avId in self.cr.doId2do:
+        elif avId not in self.cr.doId2do:
+            return
+        else:
             stateString = self.fsm.getCurrentState().getName()
             if stateString == 'sitting' or stateString == 'observing':
                 base.cr.playGame.getPlace().setState('walk')
@@ -337,6 +343,9 @@ class DistributedPicnicTable(DistributedNode.DistributedNode):
             self.tutorial = ChineseTutorial(self.tutorialDone)
         elif tutVal == 2:
             self.tutorial = CheckersTutorial(self.tutorialDone)
+        else:
+            self.cancelButtonPushed()
+        self.gameMenu.removeButtons()
         self.gameMenu.picnicFunction = None
         self.gameMenu = None
         return
@@ -527,6 +536,9 @@ class DistributedPicnicTable(DistributedNode.DistributedNode):
         pass
 
     def exitSitting(self):
+        if self.gameMenu:
+            self.gameMenu.removeButtons()
+            self.gameMenu.picnicFunction = None
         self.gameMenu = None
         return
 
@@ -636,7 +648,7 @@ class DistributedPicnicTable(DistributedNode.DistributedNode):
         oldTrack = self.__toonTracks.get(avId)
         if oldTrack:
             oldTrack.pause()
-            cleanupDelayDeletes(oldTrack)
+            DelayDelete.cleanupDelayDeletes(oldTrack)
 
     def clearToonTracks(self):
         keyList = []

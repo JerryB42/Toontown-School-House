@@ -146,7 +146,7 @@ class QuestManagerAI:
             nextQuest = Quests.getNextQuest(questId, npc, av)
             if nextQuest == (Quests.NA, Quests.NA):
                 if isinstance(quest, Quests.TrackChoiceQuest):
-                    npc.presentTrackChoice(avId, questId, quest.getChoices())
+                    npc.presentTrackChoice(avId, questId, Quests.getTracksToChoose(av) or quest.getChoices())
                     return
 
                 rewardId = Quests.getAvatarRewardId(av, questId)
@@ -204,6 +204,22 @@ class QuestManagerAI:
             return
 
         self.npcGiveQuest(npc, av, questId, rewardId, toNpcId, storeReward=True)
+
+    def avatarChoseTrack(self, avId, npc, questId, trackId):
+        av = self.air.doId2do.get(avId)
+        if not av:
+            return
+
+        # The training starts empty, so this must not happen without the task that allows it.
+        if questId not in [quest[0] for quest in av.quests] or av.hasTrackAccess(trackId):
+            self.notify.warning('avatarChoseTrack: %s can not choose track %s for task %s' % (avId, trackId, questId))
+            npc.rejectAvatar(avId)
+            return
+
+        rewardId = Quests.getRewardIdFromTrackId(trackId)
+        npc.completeQuest(avId, questId, rewardId)
+        self.completeQuest(av, questId)
+        self.giveReward(av, rewardId)
 
     def npcGiveQuest(self, npc, av, questId, rewardId, toNpcId, storeReward=False):
         rewardId = Quests.transformReward(rewardId, av)

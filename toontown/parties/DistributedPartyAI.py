@@ -260,7 +260,7 @@ class DistributedPartyAI(DistributedObjectAI):
 
     def setHostName(self, newName):
         """Set the hostname on the AI only."""
-        self.hostName = self.hostName
+        self.hostName = newName
 
     def b_setHostName(self, newName):
         """Set the hostname on the ai and client"""

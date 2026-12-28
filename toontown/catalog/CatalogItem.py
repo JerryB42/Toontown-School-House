@@ -262,10 +262,12 @@ class CatalogItem:
         return None
 
     def __eq__(self, other):
-        return (self.__class__ == other.__class__)
+        return self.__class__ == other.__class__ and self.compareTo(other) == 0
 
     def __lt__(self, other):
-        return (self.__class__ < other.__class__)
+        if self.__class__ != other.__class__:
+            return self.__class__.__name__ < other.__class__.__name__
+        return self.compareTo(other) < 0
 
     def __hash__(self):
         return hash((self.__class__, self.getHashContents()))

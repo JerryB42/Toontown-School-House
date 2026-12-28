@@ -28,7 +28,7 @@ class DistributedFurnitureItemAI(DistributedSmoothNodeAI):
         posHpr = (x, y, z, h, p, r)
         if senderId != self.house.avatarId:
             # Hey! What are you doing!?
-            self.notify.warning('%d tried to move furniture of house owned by %d!' % (senderId, self.house.ownerId))
+            self.notify.warning('%d tried to move furniture of house owned by %d!' % (senderId, self.house.avatarId))
             return
 
         if not final and self.mode != HouseGlobals.FURNITURE_MODE_START:

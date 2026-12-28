@@ -310,12 +310,20 @@ def doLaugh(toon, volume = 1):
     return (track, 2, exitTrack)
 
 
+# the new animals sing with the voice of an old one
+SingingVoices = {'raccoon': 'cat',
+ 'fox': 'dog',
+ 'frog': 'duck',
+ 'elephant': 'horse',
+ 'crocodile': 'bear'}
+
 def getSingingNote(toon, note, volume = 1):
     sfx = None
     filePath = 'phase_3.5/audio/dial/'
     filePrefix = 'tt_s_dlg_sng_'
     fileSuffix = '.ogg'
     speciesName = ToonDNA.getSpeciesName(toon.style.head)
+    speciesName = SingingVoices.get(speciesName, speciesName)
     sfx = base.loader.loadSfx(filePath + filePrefix + speciesName + '_' + note + fileSuffix)
 
     def playSfx(volume = 1):

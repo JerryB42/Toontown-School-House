@@ -24,6 +24,7 @@ import math
 from . import TreasureScorePanel
 from otp.distributed.TelemetryLimiter import TelemetryLimiter, TLGatherAllAvs
 from toontown.toonbase import ToontownGlobals
+from toontown.toonbase import WideScreen
 from toontown.toonbase import TTLocalizer
 
 class DivingGameRotationLimiter(TelemetryLimiter):
@@ -230,7 +231,7 @@ class DistributedDivingGame(DistributedMinigame):
         camera.setZ(36)
         camera.setH(0)
         camera.setX(0)
-        base.camLens.setFov(45)
+        base.camLens.setMinFov(45 / (4. / 3.))
         camera.setY(-54)
         base.camLens.setFar(1500)
         self.introMovie = self.getIntroMovie()
@@ -258,6 +259,9 @@ class DistributedDivingGame(DistributedMinigame):
         boatoff = 6.75
         self.boatModel.reparentTo(self.environNode)
         self.boatModel.setPos(0, 3.0, 40 - boatoff)
+        for part in self.environModel.find('**/diving_game_background').getChildren():
+            edge = part.getTightBounds(part.getParent())[1][0] if part.getName() in ('sky', 'sea_front') else 8.1
+            WideScreen.extend(part, [((-edge, 0, 0), (-1, 0, 0)), ((edge, 0, 0), (1, 0, 0))])
         self.boatModel.setScale(2.8)
         cSphere = CollisionSphere(0.0, 0.0, 0.0 + 2.0, 3.0)
         cSphere.setTangible(0)

@@ -6,7 +6,7 @@ from direct.directnotify import DirectNotifyGlobal
 from toontown.estate import GardenGlobals
 from toontown.estate.DistributedAnimatedStatuaryAI import DistributedAnimatedStatuaryAI
 from toontown.estate.DistributedChangingStatuaryAI import DistributedChangingStatuaryAI
-from toontown.estate.DistributedFlowerAI import DistributedFlowerAI
+from toontown.estate.DistributedFlowerAI import DistributedFlowerAI, ONE_DAY
 from toontown.estate.DistributedGagTreeAI import DistributedGagTreeAI
 from toontown.estate.DistributedGardenBoxAI import DistributedGardenBoxAI
 from toontown.estate.DistributedGardenPlotAI import DistributedGardenPlotAI
@@ -192,6 +192,25 @@ class GardenAI:
             bonus[track] = level - 1
 
         av.b_setTrackBonusLevel(bonus)
+
+    def fertilize(self):
+        # One more day has passed for every plant that has water:
+        for flower in self.flowers:
+            if flower.getWaterLevel() >= 0:
+                flower.calculate(flower.lastCheck - ONE_DAY - 1)
+                flower.d_setWaterLevel(flower.getWaterLevel())
+                flower.d_setGrowthLevel(flower.getGrowthLevel())
+
+        for tree in self.trees:
+            if tree.getWaterLevel() >= 0:
+                tree.calculate(tree.lastHarvested, tree.lastCheck - ONE_DAY - 1)
+                tree.calcDependencies()
+                tree.d_setWaterLevel(tree.getWaterLevel())
+                tree.d_setGrowthLevel(tree.getGrowthLevel())
+                tree.d_setWilted(tree.getWilted())
+                tree.sendUpdate('setFruiting', [tree.getFruiting()])
+
+        self.reconsiderAvatarOrganicBonus()
 
     def hasTree(self, track, index):
         treeTypeIndex = GardenGlobals.getTreeTypeIndex(track, index)

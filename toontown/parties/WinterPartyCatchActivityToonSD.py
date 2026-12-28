@@ -4,6 +4,7 @@
 #-------------------------------------------------------------------------------
 
 from . import PartyCatchActivityToonSD
+from direct.interval.IntervalGlobal import LerpScaleInterval
 
 from panda3d.core import Vec4
 

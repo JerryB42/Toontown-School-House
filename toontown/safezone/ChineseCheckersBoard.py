@@ -750,7 +750,7 @@ class ChineseCheckersBoard:
     def getState(self, squareNum):
         return self.squareList[squareNum].getState()
 
-    def getStateOffset(self, arrayLoc):
+    def getStateOffset(self, squareNum):
         return self.squareList[squareNum - 1].getState()
 
     def setState(self, squareNum, newState):

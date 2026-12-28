@@ -49,6 +49,7 @@ class DistributedPartyJukeboxActivityBaseAI(DistributedPartyActivityAI):
     def delete(self):
         self.ignoreAll()
         self.__stopTimeout()
+        self.__stopTimerForNextSong()
         DistributedPartyActivityAI.delete(self)
 
     def generate(self):

@@ -207,6 +207,8 @@ class DistributedBattle(DistributedBattleBase.DistributedBattleBase):
         self.notify.debug('exitReward()')
         self.ignore('resumeAfterReward')
         self.movie.resetReward(finish=1)
+        for toon in self.toons:
+            self.letGo(toon)
         self._removeMembersKeep()
         NametagGlobals.setMasterArrowsOn(1)
         Emote.globalEmote.releaseAll(base.localAvatar, 'dbattle, exitReward')

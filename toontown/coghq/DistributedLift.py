@@ -94,14 +94,14 @@ class DistributedLift(BasicEntities.DistributedNodePathEntity):
         for side in self.startBoardSides:
             np = self.platformModel.find(side2srch[side])
             if np.isEmpty():
-                DistributedLift.warning("couldn't find %s board collision" % side)
+                self.notify.warning("couldn't find %s board collision" % side)
             else:
                 self.startBoardColl.addPath(np)
 
         for side in self.endBoardSides:
             np = self.platformModel.find(side2srch[side])
             if np.isEmpty():
-                DistributedLift.warning("couldn't find %s board collision" % side)
+                self.notify.warning("couldn't find %s board collision" % side)
             else:
                 self.endBoardColl.addPath(np)
 

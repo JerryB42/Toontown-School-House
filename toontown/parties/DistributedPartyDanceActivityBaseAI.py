@@ -24,9 +24,6 @@ class DistributedPartyDanceActivityBaseAI(DistributedPartyActivityAI):
         self.toonIdsToHeadings = {}  # toon's heading when it joined
         self.dancePatternToAnims = dancePatternToAnims
 
-    def delete(self):
-        pass
-
     # Distributed (clsend airecv)
     def toonJoinRequest(self):
         """Gets from client when a toon enters the dance floor."""

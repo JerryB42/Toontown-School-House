@@ -1349,7 +1349,7 @@ class DistributedPartyManagerAI(DistributedObjectAI):
             def __avatarOnlineResp(checkedAvId, activated):
                 newFields = fields
 
-                avatarFields = self.copyDict(newFields, 'setMaxMoney', 'setMaxBankMoney', 'setMoney', 'setBankMoney')
+                avatarFields = {key: newFields[key] for key in ('setMaxMoney', 'setMaxBankMoney', 'setMoney', 'setBankMoney')}
 
                 toon = PartyAvatarAI.createFromFields(avatarFields)
 
@@ -1399,8 +1399,8 @@ class DistributedPartyManagerAI(DistributedObjectAI):
                                               self.air.dclassesByName['DistributedToonAI'],
                                               {'setMoney': (newMoney,),
                                                'setBankMoney': (newBankMoney,)},
-                                              {'setMoney': (fields['setMoney'],),
-                                               'setBankMoney': (fields['setBankMoney'],)},
+                                              {'setMoney': fields['setMoney'],
+                                               'setBankMoney': fields['setBankMoney']},
                                               __handleSetMoney)
 
         return self.ableToTakeMoney

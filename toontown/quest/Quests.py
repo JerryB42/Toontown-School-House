@@ -1,3 +1,4 @@
+from panda3d.core import ConfigVariableBool
 from otp.otpbase import OTPGlobals
 from toontown.toonbase import GameBalance
 from toontown.toonbase import ToontownBattleGlobals
@@ -525,7 +526,7 @@ class CogQuest(LocationBasedQuest):
 
     def doesCogCount(self, avId, cogDict, zoneId, avList):
         questCogType = self.getCogType()
-        return (questCogType is Any or questCogType is cogDict['type']) and avId in cogDict['activeToons'] and self.isLocationMatch(zoneId)
+        return (questCogType is Any or questCogType == cogDict['type']) and avId in cogDict['activeToons'] and self.isLocationMatch(zoneId)
 
 
 class CogNewbieQuest(CogQuest, NewbieQuest):
@@ -1116,21 +1117,29 @@ class BuildingQuest(CogQuest):
         return 1
 
 
+# While field offices are off, nobody gets their tasks, and a Toon who has one can do it in Cog buildings.
+WANT_FIELD_OFFICES = ConfigVariableBool('want-cogdominiums', True).getValue()
+
+
 class CogdoQuest(BuildingQuest):
     """Field offices."""
 
     def getObjectiveStrings(self):
+        if not WANT_FIELD_OFFICES:
+            return BuildingQuest.getObjectiveStrings(self)
         count = self.getNumBuildings()
         return ((TTLocalizer.QuestsCogdoQuestDesc if count == 1 else TTLocalizer.QuestsCogdoQuestDescC) % {'count': count},)
 
     def getSCStrings(self, toNpcId, progress):
         if progress >= self.getNumBuildings():
             return getFinishToonTaskSCStrings(toNpcId)
+        if not WANT_FIELD_OFFICES:
+            return BuildingQuest.getSCStrings(self, toNpcId, progress)
         objective = TTLocalizer.QuestsCogdoQuestDesc if self.getNumBuildings() == 1 else TTLocalizer.QuestsCogdoQuestDescI
         return TTLocalizer.QuestsBuildingQuestSCString % {'objective': objective, 'location': self.getLocationName()}
 
     def doesBuildingCount(self, avId, avList):
-        return 0
+        return 0 if WANT_FIELD_OFFICES else 1
 
     def doesCogdoCount(self, avId, avList):
         return 1
@@ -1251,7 +1260,7 @@ class FactoryNewbieQuest(FactoryQuest, NewbieQuest):
         if FactoryQuest.doesFactoryCount(self, avId, location, avList):
             return self.getNumNewbies(avId, avList)
         else:
-            return num
+            return 0
 
 
 class MintQuest(LocationBasedQuest):
@@ -1327,7 +1336,7 @@ class MintNewbieQuest(MintQuest, NewbieQuest):
         if MintQuest.doesMintCount(self, avId, location, avList):
             return self.getNumNewbies(avId, avList)
         else:
-            return num
+            return 0
 
 
 class CogPartQuest(LocationBasedQuest):
@@ -1404,7 +1413,7 @@ class CogPartNewbieQuest(CogPartQuest, NewbieQuest):
         if CogPartQuest.doesCogPartCount(self, avId, location, avList):
             return self.getNumNewbies(avId, avList)
         else:
-            return num
+            return 0
 
 
 class DeliverGagQuest(Quest):
@@ -1733,6 +1742,15 @@ class RecoverItemQuest(LocationBasedQuest):
         return TTLocalizer.QuestsRecoverItemQuestHeadline
 
 
+# Every Toon starts with Throw and Squirt.
+ChoosableTracks = (ToontownBattleGlobals.HEAL_TRACK, ToontownBattleGlobals.TRAP_TRACK, ToontownBattleGlobals.LURE_TRACK, ToontownBattleGlobals.SOUND_TRACK, ToontownBattleGlobals.DROP_TRACK)
+
+
+def getTracksToChoose(av):
+    """All the gag tracks that this Toon does not have yet."""
+    return [track for track in ChoosableTracks if not av.hasTrackAccess(track)]
+
+
 class TrackChoiceQuest(Quest):
     def __init__(self, id, quest):
         Quest.__init__(self, id, quest)
@@ -1756,21 +1774,15 @@ class TrackChoiceQuest(Quest):
             return NotChosenString
 
     def getObjectiveStrings(self):
-        trackA, trackB = self.getChoices()
-        trackAName = ToontownBattleGlobals.Tracks[trackA].capitalize()
-        trackBName = ToontownBattleGlobals.Tracks[trackB].capitalize()
-        return [trackAName, trackBName]
+        return [TTLocalizer.QuestsTrackChoiceQuestObjective]
 
     def getString(self):
-        return TTLocalizer.QuestsTrackChoiceQuestString % {'trackA': self.getObjectiveStrings()[0],
-         'trackB': self.getObjectiveStrings()[1]}
+        return TTLocalizer.QuestsTrackChoiceQuestString
 
     def getSCStrings(self, toNpcId, progress):
-        trackA, trackB = self.getChoices()
-        trackAName = ToontownBattleGlobals.Tracks[trackA].capitalize()
-        trackBName = ToontownBattleGlobals.Tracks[trackB].capitalize()
-        return [TTLocalizer.QuestsTrackChoiceQuestSCString % {'trackA': trackAName,
-          'trackB': trackBName}, TTLocalizer.QuestsTrackChoiceQuestMaybeSCString % trackAName, TTLocalizer.QuestsTrackChoiceQuestMaybeSCString % trackBName] + getVisitSCStrings(toNpcId)
+        # The other games find the line by its place in this list, so it is the same for every Toon.
+        return [TTLocalizer.QuestsTrackChoiceQuestSCString] + [TTLocalizer.QuestsTrackChoiceQuestMaybeSCString % ToontownBattleGlobals.Tracks[track].capitalize()
+                                                               for track in ChoosableTracks] + getVisitSCStrings(toNpcId)
 
     def getHeadlineString(self):
         return TTLocalizer.QuestsTrackChoiceQuestHeadline
@@ -17719,7 +17731,8 @@ for questId, tier, questDesc in (
         (10153, ELDER_TIER, (CEOQuest, ToontownGlobals.BossbotHQ, 1)),
         (10154, ELDER_TIER, (CEOQuest, ToontownGlobals.BossbotHQ, 1))):
     assert questId not in QuestDict, questId
-    QuestDict[questId] = (tier, Start, questDesc, Any, ToonHQ, Any, NA, DefaultDialog)
+    start = Start if WANT_FIELD_OFFICES or questDesc[0] is not CogdoQuest else OBSOLETE
+    QuestDict[questId] = (tier, start, questDesc, Any, ToonHQ, Any, NA, DefaultDialog)
 
 # These were switched off, which left Dreamland with little more than long lists of Cogs to defeat.
 for questId, questDesc in list(QuestDict.items()):
@@ -17948,65 +17961,13 @@ def filterQuests(entireQuestPool, currentNpc, av):
     return finalQuestPool
 
 
-def chooseTrackChoiceQuest(tier, av, fixed = 0):
-
-    def fixAndCallAgain():
-        if not fixed and av.fixTrackAccess():
-            notify.info('av %s trackAccess fixed: %s' % (av.getDoId(), trackAccess))
-            return chooseTrackChoiceQuest(tier, av, fixed=1)
-        else:
-            return None
-        return None
-
-    bestQuest = None
-    trackAccess = av.getTrackAccess()
+def chooseTrackChoiceQuest(tier, av):
+    """The task to choose a track with. The choice itself is every track that the Toon does not have yet."""
     if tier == MM_TIER:
-        if trackAccess[ToontownBattleGlobals.HEAL_TRACK] == 1:
-            bestQuest = 4002
-        elif trackAccess[ToontownBattleGlobals.SOUND_TRACK] == 1:
-            bestQuest = 4001
-        else:
-            notify.warning('av %s has bogus trackAccess: %s' % (av.getDoId(), trackAccess))
-            return fixAndCallAgain()
+        return 4001
     elif tier == BR_TIER:
-        if trackAccess[ToontownBattleGlobals.TRAP_TRACK] == 1:
-            if trackAccess[ToontownBattleGlobals.SOUND_TRACK] == 1:
-                if trackAccess[ToontownBattleGlobals.DROP_TRACK] == 1:
-                    bestQuest = 5004
-                elif trackAccess[ToontownBattleGlobals.LURE_TRACK] == 1:
-                    bestQuest = 5003
-                else:
-                    notify.warning('av %s has bogus trackAccess: %s' % (av.getDoId(), trackAccess))
-                    return fixAndCallAgain()
-            elif trackAccess[ToontownBattleGlobals.HEAL_TRACK] == 1:
-                if trackAccess[ToontownBattleGlobals.DROP_TRACK] == 1:
-                    bestQuest = 5002
-                elif trackAccess[ToontownBattleGlobals.LURE_TRACK] == 1:
-                    bestQuest = 5001
-                else:
-                    notify.warning('av %s has bogus trackAccess: %s' % (av.getDoId(), trackAccess))
-                    return fixAndCallAgain()
-        elif trackAccess[ToontownBattleGlobals.SOUND_TRACK] == 0:
-            bestQuest = 5005
-        elif trackAccess[ToontownBattleGlobals.HEAL_TRACK] == 0:
-            bestQuest = 5006
-        elif trackAccess[ToontownBattleGlobals.DROP_TRACK] == 0:
-            bestQuest = 5007
-        elif trackAccess[ToontownBattleGlobals.LURE_TRACK] == 0:
-            bestQuest = 5008
-        else:
-            notify.warning('av %s has bogus trackAccess: %s' % (av.getDoId(), trackAccess))
-            return fixAndCallAgain()
-    else:
-        if notify.getDebug():
-            notify.debug('questPool for reward 400 had no dynamic choice, tier: %s' % tier)
-        bestQuest = seededRandomChoice(Tier2Reward2QuestsDict[tier][400])
-    if notify.getDebug():
-        notify.debug('chooseTrackChoiceQuest: avId: %s trackAccess: %s tier: %s bestQuest: %s' % (av.getDoId(),
-         trackAccess,
-         tier,
-         bestQuest))
-    return bestQuest
+        return 5001
+    return seededRandomChoice(Tier2Reward2QuestsDict[tier][400])
 
 
 def chooseMatchingQuest(tier, validQuestPool, rewardId, npc, av):

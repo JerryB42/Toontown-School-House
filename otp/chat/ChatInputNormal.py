@@ -1,4 +1,5 @@
 from direct.showbase import DirectObject
+from libotp import CFSpeech, CFTimeout
 from otp.otpbase import OTPGlobals
 import sys
 from direct.gui.DirectGui import *

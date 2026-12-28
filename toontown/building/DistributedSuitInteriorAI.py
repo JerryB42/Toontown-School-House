@@ -89,6 +89,9 @@ class DistributedSuitInteriorAI(DistributedObjectAI.DistributedObjectAI):
                 pass
             elif self.battle == None:
                 self.bldg.deleteSuitInterior()
+        elif self.fsm.getCurrentState().getName() == 'WaitForAllToonsInside' and not self.__hasOnlyBots() and self.__allToonsResponded():
+            # The others were only waiting for the one who left.
+            self.fsm.request('Elevator')
         return
 
     def __addToon(self, toonId):
@@ -121,6 +124,9 @@ class DistributedSuitInteriorAI(DistributedObjectAI.DistributedObjectAI):
             self.responses[toon] = int(getattr(self.air.doId2do.get(toon), 'isBot', False))
 
         self.ignoreResponses = 0
+
+    def __hasOnlyBots(self):
+        return all(getattr(self.air.doId2do.get(toon), 'isBot', False) for toon in self.toons)
 
     def __allToonsResponded(self):
         for toon in self.toons:

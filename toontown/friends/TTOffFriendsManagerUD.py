@@ -5,6 +5,7 @@ import base64
 
 from direct.directnotify import DirectNotifyGlobal
 from direct.distributed.DistributedObjectGlobalUD import DistributedObjectGlobalUD
+from direct.distributed.MsgTypes import CLIENTAGENT_DECLARE_OBJECT, CLIENTAGENT_UNDECLARE_OBJECT
 from direct.distributed.PyDatagram import *
 from direct.fsm.FSM import FSM
 
@@ -114,10 +115,6 @@ class GetFriendsListOperation(FSM):
         if fields['avId'] in self.operations:
             del self.operations[fields['avId']]
 
-        if not success:
-            self.demand('Failure', '__gotAvatarInfo received unsuccessful callback, avId=%d' % self.avId)
-            return
-
         if self.state != 'GetFriendDetails':
             self.demand('Failure', '__gotAvatarInfo while not looking for friends details, avId=%d' % self.avId)
             return
@@ -128,8 +125,10 @@ class GetFriendsListOperation(FSM):
             return
 
         self.iterated += 1
-        self.friendsDetails.append(
-            [fields['avId'], fields['setName'][0], fields['setDNAString'][0], fields['setPetId'][0]])
+        if success:
+            # A friend that is gone must not hide the others.
+            self.friendsDetails.append(
+                [fields['avId'], fields['setName'][0], fields['setDNAString'][0], fields['setPetId'][0]])
         self.__testFinished()
 
     def __testFinished(self):
@@ -202,7 +201,7 @@ class UpdateAvatarFieldOperation(FSM):
 
     def enterFailure(self, reason):
         self.mgr.notify.warning(reason)
-        self.callback(success=False)
+        self.callback(success=False, avId=self.senderId)
 
 
 class TTOffFriendsManagerUD(DistributedObjectGlobalUD):
@@ -451,18 +450,18 @@ class TTOffFriendsManagerUD(DistributedObjectGlobalUD):
         self.operations[avId] = newOperation
 
     def __handleClearListGotFriendsList(self, success, avId, fields, isPet):
-        if not success:
+        self.deleteOperation(avId)
+        if not success or isPet:
             return
 
-        if avId != fields['avId']:
+        friendIds = [friend[0] for friend in fields['setFriendsList'][0] if not isBotToon(friend[0])]
+        self.__clearNextFriend(avId, friendIds + [avId])
+
+    def __clearNextFriend(self, avId, friendIds):
+        if not friendIds:
             return
 
-        friendIds = fields['setFriendsList'][0][:]
-        friendIds.append((avId, 1))
-        if friendIds[0][0] == avId:
-            return
-
-        newOperation = GetAvatarInfoOperation(self, avId, friendIds[0][0],
+        newOperation = GetAvatarInfoOperation(self, avId, friendIds[0],
                                               functools.partial(self.__handleClearListGotFriendData,
                                                                 friendIds=friendIds[1:]))
         newOperation.start()
@@ -470,28 +469,19 @@ class TTOffFriendsManagerUD(DistributedObjectGlobalUD):
 
     def __handleClearListGotFriendData(self, success, avId, fields, isPet, friendIds=[]):
         self.deleteOperation(avId)
-        if not success:
-            if friendIds:
-                newOperation = GetAvatarInfoOperation(self, avId, friendIds[0][0],
-                                                      functools.partial(self.__handleClearListGotFriendData,
-                                                                        friendIds=friendIds[1:]))
-                newOperation.start()
-                self.operations[avId] = newOperation
-            else:
-                return
+        if not success or isPet:
+            self.__clearNextFriend(avId, friendIds)
+            return
 
-        friendsIds = fields['setFriendsList'][0][:]
         if avId == fields['avId']:
-            friendsIds = []
+            friendsList = []
         else:
-            for friend in friendsIds:
-                if friend[0] == avId:
-                    friendsIds.remove(friend)
+            friendsList = [friend for friend in fields['setFriendsList'][0] if friend[0] != avId]
 
         newOperation = UpdateAvatarFieldOperation(self, avId, fields['avId'],
                                                   functools.partial(self.__handleClearListUpdatedAvatarField,
-                                                                    friendId=fields['avId'], friendIds=friendIds[1:]))
-        newOperation.start('setFriendsList', friendsIds)
+                                                                    friendId=fields['avId'], friendIds=friendIds))
+        newOperation.start('setFriendsList', friendsList)
         self.operations[avId] = newOperation
 
     def __handleClearListUpdatedAvatarField(self, success, avId, online=False, friendId=None, friendIds=[]):
@@ -501,11 +491,4 @@ class TTOffFriendsManagerUD(DistributedObjectGlobalUD):
                                                                              self.air.ourChannel, [avId, 1])
             self.air.send(dg)
 
-        if not friendIds:
-            return
-
-        newOperation = GetAvatarInfoOperation(self, avId, friendIds[0][0],
-                                              functools.partial(self.__handleClearListGotFriendData,
-                                                                friendIds=friendIds[1:]))
-        newOperation.start()
-        self.operations[avId] = newOperation
+        self.__clearNextFriend(avId, friendIds)

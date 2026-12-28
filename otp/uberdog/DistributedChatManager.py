@@ -1,4 +1,5 @@
 from direct.distributed.DistributedObject import DistributedObject
+from libotp import WhisperPopup
 from direct.distributed.DistributedObjectGlobal import DistributedObjectGlobal
 from panda3d.core import *
 from otp.otpbase import OTPGlobals

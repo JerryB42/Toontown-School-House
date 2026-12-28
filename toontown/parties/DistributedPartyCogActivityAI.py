@@ -36,6 +36,7 @@ class DistributedPartyCogActivityAI(DistributedPartyTeamActivityAI):
             canSwitchTeams=True,
         )
 
+        self.toonScore = {}
         self.cogHeadStartZ = PartyGlobals.CogPinataHeadZ
 
 # ===============================================================================

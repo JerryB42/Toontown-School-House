@@ -24,6 +24,8 @@ class TimeManager(DistributedObject.DistributedObject):
         self.minWait = base.config.GetFloat('time-manager-min-wait', 10)
         self.maxUncertainty = base.config.GetFloat('time-manager-max-uncertainty', 1)
         self.maxAttempts = base.config.GetInt('time-manager-max-attempts', 5)
+        self.goodUncertainty = 0.06
+        self.betterTries = 20
         self.extraSkew = base.config.GetInt('time-manager-extra-skew', 0)
         if self.extraSkew != 0:
             self.notify.info('Simulating clock skew of %0.3f s' % self.extraSkew)
@@ -88,6 +90,7 @@ class TimeManager(DistributedObject.DistributedObject):
 
     def stopTask(self):
         taskMgr.remove('timeMgrTask')
+        taskMgr.remove('timeMgrBetter')
 
     def doUpdate(self, task):
         self.synchronize('timer')
@@ -119,6 +122,13 @@ class TimeManager(DistributedObject.DistributedObject):
         self.sendUpdate('requestServerTime', [self.thisContext])
         return 1
 
+    def __askAgain(self, task):
+        self.thisContext = self.nextContext
+        self.nextContext = self.nextContext + 1 & 255
+        self.start = globalClock.getRealTime()
+        self.sendUpdate('requestServerTime', [self.thisContext])
+        return Task.done
+
     def serverTime(self, context, timestamp, timeOfDay):
         end = globalClock.getRealTime()
         aiTimeSkew = timeOfDay - self.cr.getServerTimeOfDay()
@@ -144,6 +154,12 @@ class TimeManager(DistributedObject.DistributedObject):
             base.localAvatar.setChatAbsolute('latency %0.0f ms, sync \xc2\xb1%0.0f ms' % (elapsed * 1000.0, globalClockDelta.getUncertainty() * 1000.0), CFSpeech | CFTimeout)
         self._gotFirstTimeSync = True
         messenger.send('gotTimeSync')
+        if globalClockDelta.getUncertainty() > self.goodUncertainty and self.betterTries > 0:
+            # The first answer often waits while the game is still loading, and is half a second off then. Other
+            # Toons would stutter, so ask again when the game runs.
+            self.betterTries -= 1
+            taskMgr.remove('timeMgrBetter')
+            taskMgr.doMethodLater(1.0, self.__askAgain, 'timeMgrBetter')
 
         # Since we no longer use LoginScreen to handle logins, this needs to be set here.
         toontownTimeManager = getattr(self.cr, 'toontownTimeManager', None)

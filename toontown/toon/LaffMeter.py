@@ -2,6 +2,7 @@ from panda3d.core import Vec4
 from direct.gui.DirectGui import DirectFrame, DirectLabel
 from toontown.toonbase import ToontownGlobals
 from toontown.toonbase import ToontownIntervals
+from toontown.toon import ToonDNA
 
 class LaffMeter(DirectFrame):
     deathColor = Vec4(0.58039216, 0.80392157, 0.34117647, 1.0)
@@ -52,6 +53,9 @@ class LaffMeter(DirectFrame):
                 headModel = gui.find('**/bearhead')
             elif hType == 'pig':
                 headModel = gui.find('**/pighead')
+            elif hType in ToonDNA.NewAnimalNames.values():
+                newHeads = loader.loadModel('phase_3/models/gui/laff_o_meter_animals')
+                headModel = newHeads.find('**/%shead' % hType)
             else:
                 raise Exception('unknown toon species: ', hType)
             self.color = self.style.getHeadColor()

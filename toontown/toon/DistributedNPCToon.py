@@ -219,8 +219,11 @@ class DistributedNPCToon(DistributedNPCToonBase):
             if isLocalToon:
                 self.setupCamera(mode)
             tracks = quests
-            self.setChatAbsolute(TTLocalizer.QuestMovieTrackChoice, CFSpeech)
-            if isLocalToon:
+            if not isLocalToon:
+                self.setChatAbsolute(TTLocalizer.QuestMovieTrackChoice, CFSpeech)
+            else:
+                # The scrolls say it already, and would cover half of the words.
+                self.clearChat()
                 self.acceptOnce('chooseTrack', self.sendChooseTrack)
                 self.trackChoiceGui = TrackChoiceGui.TrackChoiceGui(tracks, ChoiceTimeout)
             return

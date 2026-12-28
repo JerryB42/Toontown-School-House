@@ -108,6 +108,14 @@ def cutTask(kind, amount, tier):
     return int(5 * round(amount / 5)) if amount >= 20 else int(round(amount))
 
 
+HOME_FIRST_ID = 90500000  # The other Toons of a player, who run around their estate.
+HOME_NUMBERS = 100000
+
+
+def isHomeToonId(toonId):
+    return HOME_FIRST_ID <= toonId < HOME_FIRST_ID + HOME_NUMBERS
+
+
 def isBotId(toonId):
     return BOT_FIRST_ID <= toonId < BOT_FIRST_ID + 1000 * len(BOT_LAFF)
 

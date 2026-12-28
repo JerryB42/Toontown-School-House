@@ -54,6 +54,7 @@ from . import DistributedToon
 from . import Toon
 from . import LaffMeter
 from toontown.quest import QuestMap
+from toontown.quest import TaskHelper
 from toontown.toon.DistributedNPCToonBase import DistributedNPCToonBase
 WantNewsPage = base.config.GetBool('want-news-page', ToontownGlobals.DefaultWantNewsPageSetting)
 from toontown.toontowngui import NewsPageButtonManager
@@ -170,6 +171,7 @@ class LocalToon(DistributedToon.DistributedToon, LocalAvatar.LocalAvatar):
             self.physControls.event.addAgainPattern('again%in')
             self.oldPos = None
             self.questMap = None
+            self.taskHelper = None
             self.prevToonIdx = 0
             self.teleporting = False
 
@@ -247,6 +249,9 @@ class LocalToon(DistributedToon.DistributedToon, LocalAvatar.LocalAvatar):
     def disable(self):
         self.laffMeter.destroy()
         del self.laffMeter
+        if self.taskHelper:
+            self.taskHelper.destroy()
+            self.taskHelper = None
         self.questMap.destroy()
         self.questMap = None
         if hasattr(self, 'purchaseButton'):
@@ -374,13 +379,14 @@ class LocalToon(DistributedToon.DistributedToon, LocalAvatar.LocalAvatar):
         self.laffMeter.setAvatar(self)
         self.laffMeter.setScale(0.075)
         self.laffMeter.reparentTo(base.a2dBottomLeft)
-        if self.style.getAnimal() == 'monkey':
+        if self.style.getAnimal() in ('monkey', 'elephant'):
             self.laffMeter.setPos(0.153, 0.0, 0.13)
         else:
             self.laffMeter.setPos(0.133, 0.0, 0.13)
         self.laffMeter.stop()
         self.questMap = QuestMap.QuestMap(self)
         self.questMap.stop()
+        self.taskHelper = TaskHelper.TaskHelper(self)
         if not base.cr.isPaid():
             guiButton = loader.loadModel('phase_3/models/gui/quit_button')
             self.purchaseButton = DirectButton(parent=aspect2d, relief=None, image=(guiButton.find('**/QuitBtn_UP'), guiButton.find('**/QuitBtn_DN'), guiButton.find('**/QuitBtn_RLVR')), image_scale=0.9, text=TTLocalizer.OptionsPagePurchase, text_scale=0.05, text_pos=(0, -0.01), textMayChange=0, pos=(0.885, 0, -0.94), sortOrder=100, command=self.__handlePurchase)

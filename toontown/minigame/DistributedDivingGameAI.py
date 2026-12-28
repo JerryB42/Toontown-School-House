@@ -254,6 +254,10 @@ class DistributedDivingGameAI(DistributedMinigameAI):
 
     def delete(self):
         self.notify.debug('delete')
+        # A game that never started still has its fish running.
+        for spawning in getattr(self, 'spawnings', []):
+            spawning.pause()
+
         del self.gameFSM
         DistributedMinigameAI.delete(self)
 

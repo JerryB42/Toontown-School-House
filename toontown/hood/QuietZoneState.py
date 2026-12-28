@@ -107,7 +107,7 @@ class QuietZoneState(StateData.StateData):
         if self._leftQuietZoneCallbacks:
             return self._leftQuietZoneCallbacks.add(callback, priority)
         else:
-            token = PriorityCallbacks.GetToken()
+            token = object()
             fdc = SubframeCall(callback, taskMgr.getCurrentTask().getPriority() - 1)
             self._leftQuietZoneLocalCallbacks[token] = fdc
             return token
@@ -125,7 +125,7 @@ class QuietZoneState(StateData.StateData):
         if self._setZoneCompleteCallbacks:
             return self._setZoneCompleteCallbacks.add(callback, priority)
         else:
-            token = PriorityCallbacks.GetToken()
+            token = object()
             fdc = SubframeCall(callback, taskMgr.getCurrentTask().getPriority() - 1)
             self._setZoneCompleteLocalCallbacks[token] = fdc
             return token

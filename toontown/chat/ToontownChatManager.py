@@ -3,7 +3,8 @@ from direct.showbase import DirectObject
 from direct.showbase.PythonUtil import traceFunctionCall
 from otp.otpbase import OTPGlobals
 from otp.otpbase import OTPLocalizer
-from toontown.toonbase import TTLocalizer
+from toontown.chat.BotSpeedChat import BotSpeedChat
+from toontown.toonbase import GameBalance, TTLocalizer
 from toontown.toontowngui import TeaserPanel
 from direct.directnotify import DirectNotifyGlobal
 from direct.gui.DirectGui import *
@@ -53,6 +54,7 @@ class ToontownChatManager(ChatManager.ChatManager):
         ChatManager.ChatManager.__init__(self, cr, localAvatar)
         self.defaultToWhiteList = base.config.GetBool('white-list-is-default', 1)
         self.chatInputSpeedChat = TTChatInputSpeedChat(self)
+        self.botSpeedChat = None
         self.normalPos = Vec3(0.25, 0, -0.196)
         self.whisperPos = Vec3(0.0, 0, 0.71)
         self.speedChatPlusPos = Vec3(-0.35, 0, 0.71)
@@ -70,6 +72,9 @@ class ToontownChatManager(ChatManager.ChatManager):
 
     def delete(self):
         ChatManager.ChatManager.delete(self)
+        if self.botSpeedChat:
+            self.botSpeedChat.delete()
+            self.botSpeedChat = None
         loader.unloadModel('phase_3.5/models/gui/chat_input_gui')
         self.normalButton.destroy()
         del self.normalButton
@@ -94,6 +99,36 @@ class ToontownChatManager(ChatManager.ChatManager):
     def sendSCSingingChatMessage(self, textId):
         messenger.send('chatUpdateSCSinging', [textId])
         self.announceSCChat()
+
+    def whisperTo(self, avatarName, avatarId, playerId = None):
+        ChatManager.ChatManager.whisperTo(self, avatarName, avatarId, playerId)
+        if GameBalance.isBotId(avatarId or 0) and self.whisperScButton['state'] == DGG.NORMAL:
+            self.fsm.request('whisperSpeedChat', [avatarId])
+
+    def enterWhisper(self, avatarName, avatarId, playerId = None):
+        ChatManager.ChatManager.enterWhisper(self, avatarName, avatarId, playerId)
+        if GameBalance.isBotId(avatarId or 0):
+            # Bot Toons only understand the lines of their own menu.
+            self.whisperButton['state'] = DGG.DISABLED
+
+    def enterWhisperSpeedChat(self, avatarId):
+        if not GameBalance.isBotId(avatarId or 0):
+            ChatManager.ChatManager.enterWhisperSpeedChat(self, avatarId)
+            return
+        if not self.botSpeedChat:
+            self.botSpeedChat = BotSpeedChat(self)
+        # The lines are longer than the words of the big menu, and must not hide the name.
+        self.whisperFrame.setX(1.13)
+        self.whisperFrame.show()
+        if self.wantBackgroundFocus:
+            self.chatInputNormal.chatEntry['backgroundFocus'] = 0
+        self.botSpeedChat.show(avatarId)
+
+    def exitWhisperSpeedChat(self):
+        if self.botSpeedChat:
+            self.botSpeedChat.hide()
+            self.whisperFrame.setX(0.933333)
+        ChatManager.ChatManager.exitWhisperSpeedChat(self)
 
     def sendSCSingingWhisperMessage(self, textId):
         pass

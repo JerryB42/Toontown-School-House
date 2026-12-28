@@ -335,7 +335,7 @@ class DisplaySettingsDialog(DirectFrame, StateData.StateData):
         self.notify.debug('  Y SIZE:     %s' % height)
         if self.current_pipe == pipe and bool(self.current_properties.getParentWindow()) == bool(embedded) and self.current_properties.getFullscreen() == fullscreen and self.current_properties.getXSize() == width and self.current_properties.getYSize() == height:
             self.notify.info('DISPLAY NO CHANGE REQUIRED')
-            state = True
+            result = True
         else:
             properties = WindowProperties()
             properties.setSize(width, height)

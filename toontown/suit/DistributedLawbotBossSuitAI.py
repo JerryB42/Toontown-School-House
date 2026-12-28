@@ -1,4 +1,5 @@
 from otp.ai.AIBaseGlobal import *
+from toontown.suit import SuitDialog
 from direct.distributed.ClockDelta import *
 from direct.directnotify import DirectNotifyGlobal
 from toontown.battle import SuitBattleGlobals

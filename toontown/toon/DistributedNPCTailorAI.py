@@ -90,6 +90,7 @@ class DistributedNPCTailorAI(DistributedNPCToonBaseAI):
 
     def sendClearMovie(self, task):
         self.ignore(self.air.getAvatarExitEvent(self.busy))
+        taskMgr.remove(self.uniqueName('clearMovie'))
         self.customerDNA = None
         self.customerId = None
         self.busy = 0

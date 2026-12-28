@@ -25,13 +25,13 @@ from toontown.building.GagshopBuildingAI import GagshopBuildingAI
 from toontown.coghq.DistributedCogHQDoorAI import DistributedCogHQDoorAI
 from toontown.hood import ZoneUtil
 from toontown.safezone.DistributedTrolleyAI import DistributedTrolleyAI
-from toontown.toon import BotBossAI, BotTrolleyAI
+from toontown.toon import BotBossAI, BotTrolleyAI, ToonDNA
 from toontown.toon.BotToonAI import BotToonAI
 from toontown.toonbase import GameBalance, TTLocalizer, ToontownGlobals
 from toontown.toonbase.ToontownBattleGlobals import (DROP_TRACK, HEAL_TRACK, LURE_TRACK, SOUND_TRACK, SQUIRT_TRACK,
                                                      THROW_TRACK)
 
-TICK = 0.05
+TICK = 0.03
 LONGEST_STEP = 0.25
 LOOK_AROUND = 1.0
 SAVE_SECONDS = 120
@@ -146,6 +146,13 @@ class Character:
         # What it is like, from 0 to 1.
         self.fighter, self.jumpy, self.chatty, self.sociable, self.lazy = (dice.random() for _ in range(5))
         self.turnSpeed = dice.uniform(85, 130)
+
+    def dress(self, dna):
+        """Its look. Some are one of the animals that came later, all others look the way they always did."""
+        dna.newToonRandom(seed=self.seed, gender=self.gender)
+        animal = random.Random(self.seed + '-animal').choice(ToonDNA.toonSpeciesTypes)
+        if animal in ToonDNA.NewAnimalNames:
+            dna.head = animal + dna.head[1:]
 
 
 class Names:
@@ -343,7 +350,9 @@ class BotToonsAI(DirectObject):
                 self.awake.discard(streetId)
                 for toon in [toon for toon in self.toons if toon.street.zoneId == streetId
                              and not (toon.mind.riding and toon.inside)]:
-                    self.remove(toon)
+                    # One that goes along with a player comes after them.
+                    if toon.mind.companion not in self.air.doId2do:
+                        self.remove(toon)
             return
         self.emptySince.pop(streetId, None)
         for player in players:
@@ -456,7 +465,11 @@ class BotToonsAI(DirectObject):
     def remove(self, toon):
         if toon in self.toons:
             self.toons.remove(toon)
-            toon.mind.cancel()
+            try:
+                toon.mind.cancel()
+            except Exception:
+                self.notify.warning('%s left in the middle of something' % toon.getName())
+                self.notify.warning(traceback.format_exc())
             toon.requestDelete()
 
     # ---- places to go
@@ -642,17 +655,30 @@ class BotToonsAI(DirectObject):
         share = 0.8 if self.isInvaded() else 0.5
         return len(busy) < int((len(others) + 2) * share)
 
-    def isFree(self, cog, toon):
+    def openAt(self, street, pos):
+        """This spot, if a Toon can stand there."""
+        index = None if street.map.isUpstairs(pos) else street.map.index(pos[0], pos[1])
+        return pos if index is not None and street.map.room[index] >= 2 else None
+
+    def cogToldFor(self, toon):
+        """The nearest Cog for a Toon that a player sent to fight."""
+        if not toon.street.planner:
+            return None
+        free = [cog for cog in toon.street.planner.suitList if self.isFree(cog, toon, told=True)]
+        near = min(free, key=lambda cog: toon.distanceTo(self.cogPos(cog)), default=None)
+        return near if near and toon.distanceTo(self.cogPos(near)) < 260 else None
+
+    def isFree(self, cog, toon, told=False):
         """Whether a bot may walk into this Cog: nobody else wants it, and there is room for a fight."""
         planner = toon.street.planner
-        if cog.isDeleted() or cog not in planner.suitList or cog.pathState != 1 or cog.legType != SuitLeg.TWalk \
+        if planner is None or cog.isDeleted() or cog not in planner.suitList or cog.pathState != 1 or cog.legType != SuitLeg.TWalk \
                 or ZoneUtil.getCanonicalZoneId(cog.zoneId) not in planner.battlePosDict \
                 or planner.battleMgr.cellHasBattle(cog.zoneId):
             return False
         if any(other is not toon and other.mind.hunting == cog.doId for other in self.toons):
             return False
         pos = self.cogPos(cog)
-        return all(player.getBattleId() or math.hypot(player.getX() - pos[0], player.getY() - pos[1]) > GameBalance.BOT_COG_DISTANCE
+        return told or all(player.getBattleId() or math.hypot(player.getX() - pos[0], player.getY() - pos[1]) > GameBalance.BOT_COG_DISTANCE
                    for player in self.playersOn(toon.street.zoneId))
 
     def __mostFights(self):

@@ -55,15 +55,15 @@ class PartyAvatarAI:
             totalMoney += self.bankMoney
 
         if (deltaMoney > totalMoney):
-            self.notify.warning("Not enough money! AvId: %s Has:%s Charged:%s" % (self.doId, totalMoney, deltaMoney))
+            self.notify.warning("Not enough money! Has:%s Charged:%s" % (totalMoney, deltaMoney))
             return False
 
         if (bUseBank and (deltaMoney > self.money)):
             bankMoney = min(self.bankMoney - (deltaMoney - self.money), self.maxBankMoney)
-            self.setBankMoney(bankMoney)
-            self.setMoney(0)
+            self.setBankMoney([bankMoney])
+            self.setMoney([0])
         else:
-            self.setMoney(self.money - deltaMoney)
+            self.setMoney([self.money - deltaMoney])
 
         return True
 

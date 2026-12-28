@@ -114,6 +114,8 @@ class ChineseTutorial(DirectFrame, FSM.FSM):
         pass
 
     def handleQuit(self, task = None):
+        if self.state == 'Quit':
+            return  # It is closed already.
         base.cr.playGame.getPlace().setState('walk')
         self.forceTransition('Quit')
         self.doneFunction()
@@ -251,6 +253,8 @@ class CheckersTutorial(DirectFrame, FSM.FSM):
         pass
 
     def handleQuit(self, task = None):
+        if self.state == 'Quit':
+            return  # It is closed already.
         self.forceTransition('Quit')
         base.cr.playGame.getPlace().setState('walk')
         self.doneFunction()

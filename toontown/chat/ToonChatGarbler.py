@@ -14,6 +14,11 @@ class ToonChatGarbler(ChatGarbler.ChatGarbler):
      'monkey': TTLocalizer.ChatGarblerMonkey,
      'bear': TTLocalizer.ChatGarblerBear,
      'pig': TTLocalizer.ChatGarblerPig,
+     'raccoon': TTLocalizer.ChatGarblerRaccoon,
+     'fox': TTLocalizer.ChatGarblerFox,
+     'frog': TTLocalizer.ChatGarblerFrog,
+     'elephant': TTLocalizer.ChatGarblerElephant,
+     'crocodile': TTLocalizer.ChatGarblerCrocodile,
      'default': OTPLocalizer.ChatGarblerDefault}
 
     def garble(self, toon, message):

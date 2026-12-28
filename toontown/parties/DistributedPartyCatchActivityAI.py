@@ -58,6 +58,8 @@ class DistributedPartyCatchActivityAI(DistributedPartyActivityAI, DistributedPar
         DistributedPartyCatchActivityAI.notify.debug("delete")
         taskMgr.remove(self.conclusionCountdownTask)
         taskMgr.remove(self.conclusionFinishTask)
+        for startT, task in list(self._schedTasks.values()):
+            taskMgr.remove(task)
         del self.activityFSM
         self.ignore(self._partyEndedEvent)
         DistributedPartyActivityAI.delete(self)

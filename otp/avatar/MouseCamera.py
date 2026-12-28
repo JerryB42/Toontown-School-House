@@ -24,6 +24,7 @@ class MouseCamera(DirectObject):
     ZoomStep = 1.12
     Smoothing = 22.0
     TurnRate = 14.0
+    NearLook = 4.0
 
     def __init__(self, avatar):
         self.avatar = avatar
@@ -142,8 +143,24 @@ class MouseCamera(DirectObject):
     def isFirstPerson(pos):
         return math.hypot(pos[0], pos[1]) < 1.5
 
-    def getPitchLimits(self):
+    def getView(self):
+        """
+        The camera's usual place, and the point it goes around. That is what it looks at, but some
+        views look at something far from the Toon. They go around the spot nearest to the Toon that
+        lies straight ahead of the camera.
+        """
         pos, look = self.avatar.getBaseCameraView()
+        if self.isFirstPerson(pos) or math.hypot(look[0], look[1]) < self.NearLook:
+            return pos, look
+        x, y, z = look[0] - pos[0], look[1] - pos[1], look[2] - pos[2]
+        flat = x * x + y * y
+        if flat < 0.001:
+            return pos, look
+        far = max(0.1, -(pos[0] * x + pos[1] * y) / flat)
+        return pos, Point3(pos[0] + x * far, pos[1] + y * far, pos[2] + z * far)
+
+    def getPitchLimits(self):
+        pos, look = self.getView()
         if self.isFirstPerson(pos):
             return -self.LookLimit, self.LookLimit
         out = math.hypot(pos[0] - look[0], pos[1] - look[1])
@@ -202,7 +219,7 @@ class MouseCamera(DirectObject):
         return Point3(point[0] * c - point[1] * s, point[0] * s + point[1] * c, point[2])
 
     def placeEye(self, pos):
-        base_, look = self.avatar.getBaseCameraView()
+        look = self.getView()[1]
         if self.isFirstPerson(pos):
             return self.spin(pos, self.yaw)
         x, y, z = pos[0] - look[0], pos[1] - look[1], pos[2] - look[2]
@@ -216,6 +233,8 @@ class MouseCamera(DirectObject):
 
     def placeLook(self, look):
         pos, normal = self.avatar.getBaseCameraView()
+        if look == normal:
+            look = self.getView()[1]
         if self.isFirstPerson(pos) and self.pitch:
             x, y, z = look[0] - pos[0], look[1] - pos[1], look[2] - pos[2]
             out = math.hypot(x, y)

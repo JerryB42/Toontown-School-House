@@ -32,7 +32,10 @@ class LoadGiftAvatar:
         return {key: aDict[key] for key in keys}
 
     def __gotAvatar(self, dclass, fields):
+        self.phone.giftingOperations.pop(self.avId, None)
         if dclass != self.air.dclassesByName['DistributedToonAI']:
+            self.phone.sendUpdateToAvatarId(self.avId, 'requestGiftPurchaseResponse',
+                                            [self.optional[0], ToontownGlobals.P_InvalidIndex])
             return
 
         for key in (
@@ -47,7 +50,6 @@ class LoadGiftAvatar:
                                 'setClothesBottomsList', 'setPetTrickPhrases')
 
         self.callback(self.avId, self.targetId, newDict, self.optional)
-        del self.phone.giftingOperations[self.avId]
 
 
 class DistributedPhoneAI(DistributedFurnitureItemAI):
@@ -113,12 +115,14 @@ class DistributedPhoneAI(DistributedFurnitureItemAI):
         if dclass != self.air.dclassesByName['DistributedHouseAI']:
             return
 
-        interiorItems = CatalogItemList(fields['setInteriorItems'][0], store=CatalogItem.Customization)
+        interiorItems = CatalogItemList(fields['setInteriorItems'][0],
+                                        store=CatalogItem.Customization | CatalogItem.Location)
         atticItems = CatalogItemList(fields['setAtticItems'][0], store=CatalogItem.Customization)
         atticWallpaper = CatalogItemList(fields['setAtticWallpaper'][0], store=CatalogItem.Customization)
         atticWindows = CatalogItemList(fields['setAtticWindows'][0], store=CatalogItem.Customization)
         interiorWallpaper = CatalogItemList(fields['setInteriorWallpaper'][0], store=CatalogItem.Customization)
-        interiorWindows = CatalogItemList(fields['setInteriorWindows'][0], store=CatalogItem.Customization)
+        interiorWindows = CatalogItemList(fields['setInteriorWindows'][0],
+                                          store=CatalogItem.Customization | CatalogItem.WindowPlacement)
         numItems = len(interiorItems) + len(atticItems) + len(atticWallpaper) + len(atticWindows) + len(
             interiorWallpaper) + len(interiorWindows)
         self.sendUpdateToAvatarId(fields['setAvatarId'][0], 'setLimits', [numItems])

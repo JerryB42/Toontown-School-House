@@ -6,6 +6,7 @@ from direct.fsm.FSM import FSM
 
 from toontown.estate import HouseGlobals
 from toontown.estate.DistributedHouseAI import DistributedHouseAI
+from toontown.estate.EstateToonsAI import EstateToonsAI
 from toontown.toon import ToonDNA
 
 
@@ -43,6 +44,10 @@ class LoadHouseOperation(FSM):
             self.demand('LoadHouse')
 
     def enterMakeBlankHouse(self):
+        if not self.estate.houses:
+            # The owner left before we got this far.
+            return
+
         self.house = DistributedHouseAI(self.mgr.air)
         self.house.setHousePos(self.index)
         self.house.setColor(self.index)
@@ -69,10 +74,24 @@ class LoadHouseOperation(FSM):
                                                   self.mgr.air.dclassesByName['DistributedToonAI'],
                                                   {'setHouseId': [houseId]})
 
+        if not self.estate.houses:
+            # The owner left in the meantime. The house is there for the next visit.
+            self.demand('Off')
+            return
+
         self.houseId = houseId
         self.demand('LoadHouse')
 
     def enterLoadHouse(self):
+        # A house that is still open from a moment ago has to be gone first:
+        oldHouse = self.mgr.air.doId2do.get(self.houseId)
+        if oldHouse:
+            self.acceptOnce(self.mgr.air.getAvatarExitEvent(self.houseId), self.__activateHouse)
+            oldHouse.requestDelete()
+        else:
+            self.__activateHouse()
+
+    def __activateHouse(self):
         # Activate the house:
         self.mgr.air.sendActivate(self.houseId, self.mgr.air.districtId, self.estate.zoneId,
                                   self.mgr.air.dclassesByName['DistributedHouseAI'],
@@ -85,6 +104,12 @@ class LoadHouseOperation(FSM):
         self.acceptOnce('generate-%d' % self.houseId, self.__handleHouseGenerated)
 
     def __handleHouseGenerated(self, house):
+        if not self.estate.houses:
+            # The owner left in the meantime. Our callback deletes the house.
+            self.house = house
+            self.demand('Off')
+            return
+
         # The house will need to be able to reference
         # the estate for setting up gardens, so:
         house.estate = self.estate
@@ -103,6 +128,7 @@ class LoadHouseOperation(FSM):
 
     def exitLoadHouse(self):
         self.ignore('generate-%d' % self.houseId)
+        self.ignore(self.mgr.air.getAvatarExitEvent(self.houseId))
 
     def enterOff(self):
         self.done = True
@@ -121,6 +147,7 @@ class LoadEstateOperation(FSM):
         self.avatars = None
         self.houseOperations = None
         self.petOperations = None
+        self.activated = False
 
     def start(self, accId, zoneId):
         self.accId = accId
@@ -136,7 +163,7 @@ class LoadEstateOperation(FSM):
             return
 
         if dclass != self.mgr.air.dclassesByName['AccountAI']:
-            self.mgr.notify.warning('Account %d has non-account dclass %d!' % (self.accId, dclass))
+            self.mgr.notify.warning('Account %d has non-account dclass %s!' % (self.accId, dclass))
             self.demand('Failure')
             return
 
@@ -162,7 +189,7 @@ class LoadEstateOperation(FSM):
 
         if dclass != self.mgr.air.dclassesByName['DistributedToonAI']:
             self.mgr.notify.warning(
-                'Account %d has avatar %d with non-Toon dclass %d!' % (self.accId, self.avIds[index], dclass))
+                'Account %d has avatar %d with non-Toon dclass %s!' % (self.accId, self.avIds[index], dclass))
             self.demand('Failure')
             return
 
@@ -199,6 +226,18 @@ class LoadEstateOperation(FSM):
         self.demand('LoadEstate')
 
     def enterLoadEstate(self):
+        # The account's estate can still be open from a moment ago. It has to be
+        # gone before it can be loaded again:
+        oldEstate = self.mgr.air.doId2do.get(self.estateId)
+        if oldEstate:
+            self.acceptOnce(self.mgr.air.getAvatarExitEvent(self.estateId), self.__activateEstate)
+            self.mgr.closeEstate(oldEstate)
+        else:
+            self.__activateEstate()
+
+    def __activateEstate(self):
+        self.activated = True
+
         # Set the estate fields:
         fields = {'setSlot%dToonId' % i: (avId,) for i, avId in enumerate(self.avIds)}
 
@@ -230,6 +269,7 @@ class LoadEstateOperation(FSM):
 
     def exitLoadEstate(self):
         self.ignore('generate-%d' % self.estateId)
+        self.ignore(self.mgr.air.getAvatarExitEvent(self.estateId))
 
     def enterLoadHouses(self):
         self.houseOperations = []
@@ -243,7 +283,8 @@ class LoadEstateOperation(FSM):
         if self.state != 'LoadHouses':
             # We aren't loading houses, so we probably got cancelled. Therefore,
             # the only sensible thing to do is simply destroy the house.
-            house.requestDelete()
+            if house:
+                house.requestDelete()
             return
 
         # A house operation just finished! Let's see if all of them are done:
@@ -261,7 +302,11 @@ class LoadEstateOperation(FSM):
                 petOperation.start()
 
         if not self.petOperations:
-            taskMgr.doMethodLater(0, lambda: self.demand('Finished'), 'no-pets', extraArgs=[])
+            taskMgr.doMethodLater(0, self.__noPets, 'no-pets', extraArgs=[])
+
+    def __noPets(self):
+        if self.state == 'LoadPets':
+            self.demand('Finished')
 
     def __handlePetLoaded(self, pet):
         if self.state != 'LoadPets':
@@ -282,8 +327,14 @@ class LoadEstateOperation(FSM):
 
     def cancel(self):
         if self.estate:
+            for pet in self.estate.pets:
+                pet.requestDelete()
+
             self.estate.destroy()
             self.estate = None
+        elif self.state == 'LoadEstate' and self.activated:
+            # The estate is still on its way. Send it back when it arrives:
+            self.mgr.acceptOnce('generate-%d' % self.estateId, self.mgr.closeEstate)
 
         self.demand('Off')
 
@@ -373,7 +424,10 @@ class EstateManagerAI(DistributedObjectAI):
                     if hasattr(senderAv, 'enterEstate'):
                         senderAv.enterEstate(avId, zoneId)
 
+                    self.acceptOnce(self.air.getAvatarExitEvent(senderId), self.__handleUnexpectedExit,
+                                    extraArgs=[senderAv])
                     self.sendUpdateToAvatarId(senderId, 'setEstateZone', [avId, zoneId])
+                    return
 
             # We weren't able to find the given avId at an estate, that's pretty sad.
             self.sendUpdateToAvatarId(senderId, 'setEstateZone', [0, 0])
@@ -384,6 +438,7 @@ class EstateManagerAI(DistributedObjectAI):
         if estate:
             # The sender already has an estate loaded, so let's send them there.
             self._mapToEstate(senderAv, senderAv.estate)
+            self.acceptOnce(self.air.getAvatarExitEvent(senderId), self.__handleUnexpectedExit, extraArgs=[senderAv])
 
             if senderAv and senderAv.getPetId() != 0:
                 pet = self.air.doId2do.get(senderAv.getPetId())
@@ -420,6 +475,7 @@ class EstateManagerAI(DistributedObjectAI):
                 senderAv.estate = senderAv.loadEstateOperation.estate
                 senderAv.estate.owner = senderAv
                 self._mapToEstate(senderAv, senderAv.estate)
+                senderAv.estate.homeToons = EstateToonsAI(self, senderAv.estate, senderAv.loadEstateOperation.avatars)
                 if hasattr(senderAv, 'enterEstate'):
                     senderAv.enterEstate(senderId, zoneId)
 
@@ -510,6 +566,7 @@ class EstateManagerAI(DistributedObjectAI):
 
         if getattr(av, 'loadEstateOperation', None):
             self.air.deallocateZone(av.loadEstateOperation.zoneId)
+            self.zone2owner.pop(av.loadEstateOperation.zoneId, None)
             av.loadEstateOperation.cancel()
             av.loadEstateOperation = None
 
@@ -580,6 +637,11 @@ class EstateManagerAI(DistributedObjectAI):
         if estate in self.estate2timeout:
             del self.estate2timeout[estate]
 
+        # The owner's other Toons:
+        if getattr(estate, 'homeToons', None):
+            estate.homeToons.stop()
+            estate.homeToons = None
+
         # Destroy estate and unmap from owner:
         estate.destroy()
         estate.owner.estate = None
@@ -593,6 +655,16 @@ class EstateManagerAI(DistributedObjectAI):
         # Free estate's zone:
         self.air.deallocateZone(estate.zoneId)
         del self.zone2owner[estate.zoneId]
+
+    def closeEstate(self, estate):
+        if getattr(estate, 'owner', None):
+            if estate in self.estate2timeout:
+                self.estate2timeout[estate].remove()
+
+            self._cleanupEstate(estate)
+        else:
+            # It was never opened completely.
+            estate.destroy()
 
     def _sendToonsToPlayground(self, estate, reason):
         for toon in self.estate2toons.get(estate, []):

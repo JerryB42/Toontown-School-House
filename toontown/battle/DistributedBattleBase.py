@@ -41,6 +41,7 @@ class DistributedBattleBase(DistributedNode.DistributedNode, BattleBase):
         self.__battleCleanedUp = 0
         self.activeIntervals = {}
         self.localToonJustJoined = 0
+        self.lockedIn = []
         self.choseAttackAlready = 0
         self.toons = []
         self.exitedToons = []
@@ -547,6 +548,14 @@ class DistributedBattleBase(DistributedNode.DistributedNode, BattleBase):
             self.notify.debug('setMovie() - movie is active')
             self.movie.genAttackDicts(toons, suits, id0, tr0, le0, tg0, hp0, ac0, hpb0, kbb0, died0, revive0, id1, tr1, le1, tg1, hp1, ac1, hpb1, kbb1, died1, revive1, id2, tr2, le2, tg2, hp2, ac2, hpb2, kbb2, died2, revive2, id3, tr3, le3, tg3, hp3, ac3, hpb3, kbb3, died3, revive3, sid0, at0, stg0, dm0, sd0, sb0, st0, sid1, at1, stg1, dm1, sd1, sb1, st1, sid2, at2, stg2, dm2, sd2, sb2, st2, sid3, at3, stg3, dm3, sd3, sb3, st3)
 
+    def setLockedIn(self, ids):
+        self.lockedIn = ids
+        self.__showLockedIn()
+
+    def __showLockedIn(self):
+        if self.localToonActive() and self.townBattle:
+            self.townBattle.updateLockedIn([i for i, toon in enumerate(self.activeToons) if toon.doId in self.lockedIn])
+
     def setChosenToonAttacks(self, ids, tracks, levels, targets):
         if self.__battleCleanedUp:
             return
@@ -618,6 +627,7 @@ class DistributedBattleBase(DistributedNode.DistributedNode, BattleBase):
         if self.localToonActive() and localToonInList == 1:
             if unAttack == 1 and self.fsm.getCurrentState().getName() == 'WaitForInput':
                 if self.townBattle.fsm.getCurrentState().getName() != 'Attack':
+                    self.townBattle.clearPick()
                     self.townBattle.setState('Attack')
             self.townBattle.updateChosenAttacks(self.townBattleAttacks[0], self.townBattleAttacks[1], self.townBattleAttacks[2], self.townBattleAttacks[3])
         return
@@ -680,6 +690,15 @@ class DistributedBattleBase(DistributedNode.DistributedNode, BattleBase):
         suit.battleTrapIsFresh = 0
         return
 
+    def letGo(self, toon):
+        """Another Toon is out of the fight: it moves by itself again, and stops the last thing it did here."""
+        if toon is None or toon is base.localAvatar or toon.isDisabled() or not toon.animFSM:
+            return
+        toon.startSmooth()
+        if toon.animFSM.getCurrentState().getName() == 'Happy':
+            toon.playingAnim = None
+            toon.setSpeed(toon.forwardSpeed, toon.rotateSpeed)
+
     def __removeToon(self, toon, unexpected = 0):
         self.notify.debug('__removeToon(%d)' % toon.doId)
         self.exitedToons.append(toon)
@@ -700,6 +719,8 @@ class DistributedBattleBase(DistributedNode.DistributedNode, BattleBase):
         self.ignore(toon.uniqueName('disable'))
         self.ignore(toon.uniqueName('died'))
         self.toonGone = 1
+        if not unexpected:
+            self.letGo(toon)
         if toon == base.localAvatar:
             self.removeLocalToon()
             self.__teleportToSafeZone(toon)
@@ -1116,6 +1137,12 @@ class DistributedBattleBase(DistributedNode.DistributedNode, BattleBase):
                             level = -1
                             targetId = -1
             self.d_requestAttack(base.localAvatar.doId, track, level, targetId)
+        elif mode == 'Pick':
+            track, level, target = response['track'], response['level'], response['target']
+            avatars = self.activeToons if track == HEAL else self.activeSuits
+            targetId = avatars[target].doId if 0 <= target < len(avatars) and not attackAffectsGroup(track, level) else -1
+            self.sendUpdate('requestPick', [track, level, targetId])
+            noAttack = 1
         elif mode == 'Run':
             self.notify.debug('got a run')
             self.d_toonRequestRun(base.localAvatar.doId)
@@ -1167,6 +1194,8 @@ class DistributedBattleBase(DistributedNode.DistributedNode, BattleBase):
         self.notify.debug('WaitForInput timed out')
         if self.localToonActive():
             self.notify.debug('battle timed out')
+            if self.townBattle.lockIn():
+                return  # What was picked counts when time is up.
             self.d_timeout(base.localAvatar.doId)
 
     def enterMakeMovie(self, ts = 0):
@@ -1387,6 +1416,7 @@ class DistributedBattleBase(DistributedNode.DistributedNode, BattleBase):
             self.townBattle.adjustCogsAndToons(self.activeSuits, luredSuits, trappedSuits, self.activeToons)
             if hasattr(self, 'townBattleAttacks'):
                 self.townBattle.updateChosenAttacks(self.townBattleAttacks[0], self.townBattleAttacks[1], self.townBattleAttacks[2], self.townBattleAttacks[3])
+            self.__showLockedIn()
         self.needAdjustTownBattle = 0
 
     def __adjustDone(self):

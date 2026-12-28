@@ -71,7 +71,7 @@ def createMinigame(air, playerArray, trolleyZone, minigameZone = None, previousG
         if metagameRound > -1:
             if metagameRound % 2 == 0:
                 mgId = ToontownGlobals.TravelGameId
-            elif desiredNextGame:
+            elif desiredNextGame and desiredNextGame > 0:
                 mgId = desiredNextGame
     if botIds and mgId not in BotGamesAI.GAMES:
         # Bot Toons do not know this game, so the players go without them.

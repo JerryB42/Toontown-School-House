@@ -1,6 +1,7 @@
 from panda3d.core import *
 from toontown.toonbase.ToontownGlobals import *
 from direct.directnotify import DirectNotifyGlobal
+from toontown.shtiker.ShtikerBook import PAGE_KEYS
 from . import Walk
 
 class PublicWalk(Walk.Walk):
@@ -23,6 +24,8 @@ class PublicWalk(Walk.Walk):
         self.accept(StickerBookHotkey, self.__handleStickerBookEntry)
         self.accept('enterStickerBook', self.__handleStickerBookEntry)
         self.accept(OptionsPageHotkey, self.__handleOptionsEntry)
+        for event in PAGE_KEYS:
+            self.accept(event, self.__handlePageKey, [event])
         base.localAvatar.laffMeter.start()
         base.localAvatar.beginAllowPies()
 
@@ -32,6 +35,8 @@ class PublicWalk(Walk.Walk):
         self.ignore(StickerBookHotkey)
         self.ignore('enterStickerBook')
         self.ignore(OptionsPageHotkey)
+        for event in PAGE_KEYS:
+            self.ignore(event)
         base.localAvatar.laffMeter.stop()
         base.localAvatar.endAllowPies()
 
@@ -46,6 +51,14 @@ class PublicWalk(Walk.Walk):
             doneStatus['mode'] = 'StickerBook'
             messenger.send(self.doneEvent, [doneStatus])
             return
+
+    def __handlePageKey(self, event):
+        currentState = base.localAvatar.animFSM.getCurrentState().getName()
+        if currentState == 'jumpAirborne' or base.localAvatar.book.isObscured():
+            return
+        page = base.localAvatar.book.getPageForKey(event)
+        if page:
+            messenger.send(self.doneEvent, [{'mode': 'StickerBook', 'page': page}])
 
     def __handleOptionsEntry(self):
         currentState = base.localAvatar.animFSM.getCurrentState().getName()

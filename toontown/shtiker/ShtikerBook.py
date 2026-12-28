@@ -9,6 +9,22 @@ from toontown.effects import DistributedFireworkShow
 from toontown.parties import DistributedPartyFireworksActivity
 from direct.directnotify import DirectNotifyGlobal
 
+# The pages that can have a key of their own, by the event that the key sends.
+PAGE_KEYS = {'book-page-options': TTLocalizer.OptionsPageTitle,
+ 'book-page-district': TTLocalizer.ShardPageTitle,
+ 'book-page-map': TTLocalizer.MapPageTitle,
+ 'book-page-gags': TTLocalizer.InventoryPageTitle,
+ 'book-page-tasks': TTLocalizer.QuestPageToonTasks,
+ 'book-page-training': TTLocalizer.TrackPageShortTitle,
+ 'book-page-cogs': TTLocalizer.SuitPageTitle,
+ 'book-page-fish': TTLocalizer.FishPageTitle,
+ 'book-page-kart': TTLocalizer.KartPageTitle,
+ 'book-page-disguise': TTLocalizer.DisguisePageTitle,
+ 'book-page-sos': TTLocalizer.NPCFriendPageTitle,
+ 'book-page-garden': TTLocalizer.GardenPageTitle,
+ 'book-page-golf': TTLocalizer.GolfPageTitle,
+ 'book-page-events': TTLocalizer.EventsPageName}
+
 class ShtikerBook(DirectFrame, StateData.StateData):
     notify = DirectNotifyGlobal.directNotify.newCategory('ShtikerBook')
 
@@ -77,6 +93,8 @@ class ShtikerBook(DirectFrame, StateData.StateData):
             self.accept(ToontownGlobals.StickerBookHotkey, self.__close)
             self.accept(ToontownGlobals.OptionsPageHotkey, self.__close)
             self.pageTabFrame.show()
+            for event in PAGE_KEYS:
+                self.accept(event, self.__pageKey, [event])
         self.pages[self.currPageIndex].enter()
         if hasattr(localAvatar, 'newsButtonMgr') and localAvatar.newsButtonMgr:
             localAvatar.newsButtonMgr.hideNewIssueButton()
@@ -109,6 +127,8 @@ class ShtikerBook(DirectFrame, StateData.StateData):
         self.hideButton()
         cleanupDialog('globalDialog')
         self.pageTabFrame.hide()
+        for event in PAGE_KEYS:
+            self.ignore(event)
         self.ignore('shtiker-page-done')
         self.ignore(ToontownGlobals.StickerBookHotkey)
         self.ignore(ToontownGlobals.OptionsPageHotkey)
@@ -288,6 +308,24 @@ class ShtikerBook(DirectFrame, StateData.StateData):
          ''), text_align=TextNode.ALeft, text_pos=(1, -0.2), text_scale=TTLocalizer.SBpageTab, text_fg=(1, 1, 1, 1), text_shadow=(0, 0, 0, 1), image=iconImage, image_scale=iconScale, geom=iconGeom, geom_scale=iconScale, geom_color=iconColor, pos=(0, 0, -yOffset), scale=0.06, command=buttonPressedCommand, extraArgs=extraArgs)
         self.pageTabs.insert(pageIndex, pageTab)
         return
+
+    def getPageForKey(self, event):
+        """The page that this key opens. Tells the player if they do not have it yet."""
+        name = PAGE_KEYS[event]
+        for page in self.pages:
+            if page.pageName == name and (name != TTLocalizer.GardenPageTitle or localAvatar.getGardenStarted()):
+                return page
+        localAvatar.setSystemMessage(0, TTLocalizer.BookPageMissing)
+        return None
+
+    def __pageKey(self, event):
+        page = self.getPageForKey(event)
+        if page is None or self.pageTabs[self.pages.index(page)]['state'] == DGG.DISABLED:
+            return
+        if self.isOnPage(page):
+            self.__close()
+        else:
+            self.pageTabs[self.pages.index(page)]['command']()
 
     def setPage(self, page, enterPage = True):
         if self.currPageIndex is not None:

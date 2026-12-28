@@ -110,7 +110,7 @@ def getBattleExperience(numToons, activeToons, toonExp, toonSkillPtsGained, toon
             flags |= ToontownBattleGlobals.DLF_SUPERVISOR
         if deathRecord['isVirtual']:
             flags |= ToontownBattleGlobals.DLF_VIRTUAL
-        if 'hasRevies' in deathRecord and deathRecord['hasRevives']:
+        if 'hasRevives' in deathRecord and deathRecord['hasRevives']:
             flags |= ToontownBattleGlobals.DLF_REVIVES
         deathList.extend([typeNum,
          level,

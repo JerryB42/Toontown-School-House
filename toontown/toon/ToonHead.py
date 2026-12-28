@@ -1,6 +1,8 @@
 from direct.actor import Actor
 from direct.task import Task
 from toontown.toonbase import ToontownGlobals
+from toontown.toon import ToonDNA
+from toontown.toon import FastBodies
 import string
 import random
 from panda3d.core import *
@@ -20,7 +22,12 @@ if not base.config.GetBool('want-new-anims', 1):
      'f': '/models/char/duck-heads-',
      'p': '/models/char/monkey-heads-',
      'b': '/models/char/bear-heads-',
-     's': '/models/char/pig-heads-'}
+     's': '/models/char/pig-heads-',
+     'k': '/models/char/raccoon-heads-',
+     'x': '/models/char/fox-heads-',
+     'g': '/models/char/frog-heads-',
+     'e': '/models/char/elephant-heads-',
+     'a': '/models/char/crocodile-heads-'}
 else:
     HeadDict = {'dls': '/models/char/tt_a_chr_dgm_shorts_head_',
      'dss': '/models/char/tt_a_chr_dgm_skirt_head_',
@@ -33,7 +40,12 @@ else:
      'f': '/models/char/duck-heads-',
      'p': '/models/char/monkey-heads-',
      'b': '/models/char/bear-heads-',
-     's': '/models/char/pig-heads-'}
+     's': '/models/char/pig-heads-',
+     'k': '/models/char/raccoon-heads-',
+     'x': '/models/char/fox-heads-',
+     'g': '/models/char/frog-heads-',
+     'e': '/models/char/elephant-heads-',
+     'a': '/models/char/crocodile-heads-'}
 EyelashDict = {'d': '/models/char/dog-lashes',
  'c': '/models/char/cat-lashes',
  'h': '/models/char/horse-lashes',
@@ -42,7 +54,12 @@ EyelashDict = {'d': '/models/char/dog-lashes',
  'f': '/models/char/duck-lashes',
  'p': '/models/char/monkey-lashes',
  'b': '/models/char/bear-lashes',
- 's': '/models/char/pig-lashes'}
+ 's': '/models/char/pig-lashes',
+ 'k': '/models/char/raccoon-lashes',
+ 'x': '/models/char/fox-lashes',
+ 'g': '/models/char/frog-lashes',
+ 'e': '/models/char/elephant-lashes',
+ 'a': '/models/char/crocodile-lashes'}
 DogMuzzleDict = {'dls': '/models/char/dogMM_Shorts-headMuzzles-',
  'dss': '/models/char/dogMM_Skirt-headMuzzles-',
  'dsl': '/models/char/dogSS_Shorts-headMuzzles-',
@@ -357,6 +374,10 @@ class ToonHead(Actor.Actor):
             filePrefix = HeadDict['s']
             fix = self.__fixHeadLongLong
             headHeight = 0.75
+        elif headStyle[0] in ToonDNA.NewAnimalNames:
+            filePrefix = HeadDict[headStyle[0]]
+            fix = self.__fixHeadNewAnimal
+            headHeight = ToontownGlobals.headHeightDict[headStyle]
         else:
             ToonHead.notify.error('unknown head style: %s' % headStyle)
         if len(lods) == 1:
@@ -556,7 +577,7 @@ class ToonHead(Actor.Actor):
         parts = self.findAllMatches('**/head*')
         parts.setColor(style.getHeadColor())
         animalType = style.getAnimal()
-        if animalType == 'cat' or animalType == 'rabbit' or animalType == 'bear' or animalType == 'mouse' or animalType == 'pig':
+        if animalType == 'cat' or animalType == 'rabbit' or animalType == 'bear' or animalType == 'mouse' or animalType == 'pig' or style.head[0] in ToonDNA.NewAnimalNames:
             parts = self.findAllMatches('**/ear?-*')
             parts.setColor(style.getHeadColor())
 
@@ -646,6 +667,9 @@ class ToonHead(Actor.Actor):
                 leye.setMat(lmat)
                 rmat = Mat4(0.786788, -0.617224, 0, 0, 0.602836, 0.768447, 0.214658, 0, -0.132492, -0.16889, 0.976689, 0, 0.233634, 0.418062, 0.0196875, 1)
                 reye.setMat(rmat)
+                if style.head[0] in ToonDNA.NewAnimalNames:
+                    leye.setMat(self.__findEyeMat(lp))
+                    reye.setMat(self.__findEyeMat(rp))
                 self.__lpupil = leye.attachNewNode('lpupil')
                 self.__rpupil = reye.attachNewNode('rpupil')
                 lpt = self.__eyes.attachNewNode('')
@@ -667,6 +691,33 @@ class ToonHead(Actor.Actor):
                     self.__lpupil.flattenStrong()
                     self.__rpupil.flattenStrong()
         return
+
+    def __findEyeMat(self, pupil):
+        # the matrices above fit the round eyes of the old heads: here the pupil slides along its own flat surface
+        node = pupil if pupil.node().isGeomNode() else pupil.find('**/+GeomNode')
+        points = GeomVertexReader(node.node().getGeom(0).getVertexData(), 'vertex')
+        toEyes = node.getMat(self.__eyes)
+        corners = []
+        while not points.isAtEnd():
+            corners.append(toEyes.xformPoint(points.getData3()))
+
+        out = Vec3(0, 0, 0)
+        for i in range(2, len(corners)):
+            normal = (corners[i - 1] - corners[0]).cross(corners[i] - corners[0])
+            if normal.length() > out.length():
+                out = normal
+
+        if out[1] < 0:
+            out = -out
+        out.normalize()
+        across = Vec3(out[1], -out[0], 0)
+        across.normalize()
+        up = across.cross(out)
+        mat = Mat4(Mat4.identMat())
+        mat.setRow(0, across)
+        mat.setRow(1, out)
+        mat.setRow(2, up)
+        return mat
 
     def __setPupilDirection(self, x, y):
         if y < 0.0:
@@ -887,6 +938,24 @@ class ToonHead(Actor.Actor):
 
         return
 
+    def __fixHeadNewAnimal(self, style, lodName = None, copy = 1):
+        # every part of the new heads has its size in its name: skull parts take the head's size, muzzles their own
+        if lodName == None:
+            searchRoot = self
+        else:
+            searchRoot = self.find('**/' + str(lodName))
+        sizes = {'l': 'short', 's': 'long'}
+        otherParts = searchRoot.findAllMatches('**/*%s*' % sizes[style.head[1]])
+        otherMuzzles = searchRoot.findAllMatches('**/muzzle-%s-*' % sizes[style.head[2]])
+        for parts, muzzles in ((otherParts, 0), (otherMuzzles, 1)):
+            for part in parts:
+                if not muzzles and (part.getName().startswith('muzzle-') or 'snout-' in part.getName()):
+                    continue
+                if copy:
+                    part.removeNode()
+                else:
+                    part.stash()
+
     def __fixHeadShortShort(self, style, lodName = None, copy = 1):
         if lodName == None:
             searchRoot = self
@@ -1069,6 +1138,7 @@ class ToonHead(Actor.Actor):
         pass
 
     def enterEyelidsOpen(self):
+        FastBodies.manager.change(self)
         if not self.__eyes.isEmpty():
             self.__eyes.setTexture(self.__eyesOpen, 1)
             if self.__eyelashOpen:
@@ -1093,6 +1163,7 @@ class ToonHead(Actor.Actor):
         pass
 
     def enterEyelidsClosed(self):
+        FastBodies.manager.change(self)
         if not self.__eyes.isEmpty() and self.__eyesClosed:
             self.__eyes.setTexture(self.__eyesClosed, 1)
             if self.__eyelashOpen:
@@ -1117,6 +1188,7 @@ class ToonHead(Actor.Actor):
         pass
 
     def enterEyelidsSurprised(self):
+        FastBodies.manager.change(self)
         if not self.__eyes.isEmpty() and ToonHead.EyesSurprised:
             self.__eyes.setTexture(ToonHead.EyesSurprised, 1)
             if self.__eyelashOpen:
@@ -1140,6 +1212,7 @@ class ToonHead(Actor.Actor):
                 self.__lod250rPupil.show()
 
     def exitEyelidsSurprised(self):
+        FastBodies.manager.change(self)
         if self.__muzzle:
             self.__muzzle.setTexture(ToonHead.Muzzle, 1)
 
@@ -1234,18 +1307,21 @@ class ToonHead(Actor.Actor):
         return self.__laughMuzzles
 
     def showNormalMuzzle(self):
+        FastBodies.manager.change(self)
         if self.isIgnoreCheesyEffect():
             return
         for muzzleNum in range(len(self.__muzzles)):
             self.__muzzles[muzzleNum].show()
 
     def hideNormalMuzzle(self):
+        FastBodies.manager.change(self)
         if self.isIgnoreCheesyEffect():
             return
         for muzzleNum in range(len(self.__muzzles)):
             self.__muzzles[muzzleNum].hide()
 
     def showAngryMuzzle(self):
+        FastBodies.manager.change(self)
         if self.isIgnoreCheesyEffect():
             return
         for muzzleNum in range(len(self.__angryMuzzles)):
@@ -1253,6 +1329,7 @@ class ToonHead(Actor.Actor):
             self.__muzzles[muzzleNum].hide()
 
     def hideAngryMuzzle(self):
+        FastBodies.manager.change(self)
         if self.isIgnoreCheesyEffect():
             return
         for muzzleNum in range(len(self.__angryMuzzles)):
@@ -1260,6 +1337,7 @@ class ToonHead(Actor.Actor):
             self.__muzzles[muzzleNum].show()
 
     def showSadMuzzle(self):
+        FastBodies.manager.change(self)
         if self.isIgnoreCheesyEffect():
             return
         for muzzleNum in range(len(self.__sadMuzzles)):
@@ -1267,6 +1345,7 @@ class ToonHead(Actor.Actor):
             self.__muzzles[muzzleNum].hide()
 
     def hideSadMuzzle(self):
+        FastBodies.manager.change(self)
         if self.isIgnoreCheesyEffect():
             return
         for muzzleNum in range(len(self.__sadMuzzles)):
@@ -1274,6 +1353,7 @@ class ToonHead(Actor.Actor):
             self.__muzzles[muzzleNum].show()
 
     def showSmileMuzzle(self):
+        FastBodies.manager.change(self)
         if self.isIgnoreCheesyEffect():
             return
         for muzzleNum in range(len(self.__smileMuzzles)):
@@ -1281,6 +1361,7 @@ class ToonHead(Actor.Actor):
             self.__muzzles[muzzleNum].hide()
 
     def hideSmileMuzzle(self):
+        FastBodies.manager.change(self)
         if self.isIgnoreCheesyEffect():
             return
         for muzzleNum in range(len(self.__smileMuzzles)):
@@ -1288,6 +1369,7 @@ class ToonHead(Actor.Actor):
             self.__muzzles[muzzleNum].show()
 
     def showLaughMuzzle(self):
+        FastBodies.manager.change(self)
         if self.isIgnoreCheesyEffect():
             return
         for muzzleNum in range(len(self.__laughMuzzles)):
@@ -1295,6 +1377,7 @@ class ToonHead(Actor.Actor):
             self.__muzzles[muzzleNum].hide()
 
     def hideLaughMuzzle(self):
+        FastBodies.manager.change(self)
         if self.isIgnoreCheesyEffect():
             return
         for muzzleNum in range(len(self.__laughMuzzles)):
@@ -1302,6 +1385,7 @@ class ToonHead(Actor.Actor):
             self.__muzzles[muzzleNum].show()
 
     def showSurpriseMuzzle(self):
+        FastBodies.manager.change(self)
         if self.isIgnoreCheesyEffect():
             return
         for muzzleNum in range(len(self.__surpriseMuzzles)):
@@ -1309,6 +1393,7 @@ class ToonHead(Actor.Actor):
             self.__muzzles[muzzleNum].hide()
 
     def hideSurpriseMuzzle(self):
+        FastBodies.manager.change(self)
         if self.isIgnoreCheesyEffect():
             return
         for muzzleNum in range(len(self.__surpriseMuzzles)):

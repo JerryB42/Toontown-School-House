@@ -512,6 +512,7 @@ class BattleCalculatorAI:
                             dislId = toon.DISLid
                             simbase.air.banManager.ban(toonId, dislId, commentStr)
                             print('Not enough PinkSlips to fire cog - print a warning here')
+                            attackDamage = 0
                         else:
                             suit.skeleRevives = 0
                             attackDamage = suit.getHP()
@@ -559,7 +560,7 @@ class BattleCalculatorAI:
                     continue
                 targetIndex = targets.index(targetList[currTarget])
                 if atkTrack == HEAL:
-                    result = result / len(targetList)
+                    result = int(result / len(targetList))
                     if self.notify.getDebug():
                         self.notify.debug('Splitting heal among ' + str(len(targetList)) + ' targets')
                 if targetId in self.successfulLures and atkTrack == LURE:

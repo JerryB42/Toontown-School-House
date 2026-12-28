@@ -165,7 +165,7 @@ class DistributedFurnitureManagerAI(DistributedObjectAI):
         director = self.air.doId2do.get(self.director)
         if director:
             director.b_setGhostMode(0)
-        else:
+        elif av:
             av.b_setGhostMode(1)
 
         self.b_setDirector(avId)
@@ -193,6 +193,7 @@ class DistributedFurnitureManagerAI(DistributedObjectAI):
         item = self.air.doId2do.get(itemId)
         if not item or item not in self.items:
             self.sendUpdateToAvatarId(avId, 'moveItemToAtticResponse', [ToontownGlobals.FM_InvalidItem, context])
+            return
 
         self.atticItems.append(item.catalogItem)
         self.b_setAtticItems(self.getAtticItems())
@@ -208,9 +209,9 @@ class DistributedFurnitureManagerAI(DistributedObjectAI):
 
         try:
             item = self.atticItems[index]
-        except KeyError:
+        except IndexError:
             self.air.writeServerEvent('suspicious', avId, 'av tried to move nonexistent attic item')
-            self.sendUpdateToAvatarId(avId, 'moveItemFromAtticResponse', [ToontownGlobals.FM_InvalidIndex, context])
+            self.sendUpdateToAvatarId(avId, 'moveItemFromAtticResponse', [ToontownGlobals.FM_InvalidIndex, 0, context])
             return
 
         del self.atticItems[index]
@@ -228,7 +229,7 @@ class DistributedFurnitureManagerAI(DistributedObjectAI):
 
         try:
             item = self.atticItems[index]
-        except KeyError:
+        except IndexError:
             self.air.writeServerEvent('suspicious', avId, 'av tried to delete nonexistent attic item')
             self.sendUpdateToAvatarId(avId, 'deleteItemFromAtticResponse', [ToontownGlobals.FM_InvalidIndex, context])
             return
@@ -273,7 +274,7 @@ class DistributedFurnitureManagerAI(DistributedObjectAI):
 
         try:
             item = self.atticWallpaper[index]
-        except KeyError:
+        except IndexError:
             self.air.writeServerEvent('suspicious', avId, 'av tried to move nonexistent wallpaper')
             self.sendUpdateToAvatarId(avId, 'moveWallpaperFromAtticResponse',
                                       [ToontownGlobals.FM_InvalidIndex, context])
@@ -295,7 +296,7 @@ class DistributedFurnitureManagerAI(DistributedObjectAI):
 
         try:
             item = self.atticWallpaper[index]
-        except KeyError:
+        except IndexError:
             self.air.writeServerEvent('suspicious', avId, 'av tried to delete nonexistent wallpaper')
             self.sendUpdateToAvatarId(avId, 'deleteWallpaperFromAtticResponse',
                                       [ToontownGlobals.FM_InvalidIndex, context])
@@ -318,7 +319,7 @@ class DistributedFurnitureManagerAI(DistributedObjectAI):
 
         try:
             item = self.atticWindows[index]
-        except KeyError:
+        except IndexError:
             self.air.writeServerEvent('suspicious', avId, 'av tried to move nonexistent window')
             self.sendUpdateToAvatarId(avId, 'moveWindowFromAtticResponse', [ToontownGlobals.FM_InvalidIndex, context])
             return
@@ -358,7 +359,7 @@ class DistributedFurnitureManagerAI(DistributedObjectAI):
 
         try:
             item = self.atticWindows[index]
-        except KeyError:
+        except IndexError:
             self.air.writeServerEvent('suspicious', avId, 'av tried to delete nonexistent window')
             self.sendUpdateToAvatarId(avId, 'deleteWindowFromAtticResponse', [ToontownGlobals.FM_InvalidIndex, context])
             return
@@ -382,7 +383,7 @@ class DistributedFurnitureManagerAI(DistributedObjectAI):
 
         try:
             item = self.deletedItems[index]
-        except KeyError:
+        except IndexError:
             self.air.writeServerEvent('suspicious', avId, 'av tried to recover nonexistent item')
             self.sendUpdateToAvatarId(avId, 'recoverDeletedItemResponse', [ToontownGlobals.FM_InvalidIndex, context])
             return
@@ -466,13 +467,18 @@ class DistributedFurnitureManagerAI(DistributedObjectAI):
         if self.house.avatarId != avId:
             self.air.writeServerEvent('suspicious', avId,
                                       'av tried to send perform furniture management operation %s while not owner!' % message)
-            self.sendUpdateToAvatarId(avId, message + 'Response', [ToontownGlobals.FM_NotOwner, context])
+            self._sendRefusal(avId, message, ToontownGlobals.FM_NotOwner, context)
             return False
         elif self.director != avId:
-            self.sendUpdateToAvatarId(avId, message + 'Response', [ToontownGlobals.FM_NotDirector, context])
+            self._sendRefusal(avId, message, ToontownGlobals.FM_NotDirector, context)
             return False
 
         return True
+
+    def _sendRefusal(self, avId, message, retcode, context):
+        # moveItemFromAtticResponse has the new object's doId in the middle
+        args = [retcode, 0, context] if message == 'moveItemFromAttic' else [retcode, context]
+        self.sendUpdateToAvatarId(avId, message + 'Response', args)
 
     def _deleteItem(self, item):
         self.deletedItems.append(item)

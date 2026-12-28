@@ -16,7 +16,8 @@ from otp.otpbase import OTPGlobals
 from otp.otpbase.OTPGlobals import QuietZone
 from toontown.ai import StreetMap
 from toontown.hood import ZoneUtil
-from toontown.toon import ToonDNA
+from toontown.toon import BotOrders, ToonDNA
+from toontown.toonbase.ToontownBattleGlobals import LAST_REGULAR_GAG_LEVEL
 from toontown.toon.BotTimeAI import now, wait
 from toontown.toon.BotToonAI import BotToonAI
 from toontown.toon.BotTrolleyAI import Stage
@@ -26,16 +27,12 @@ SLOT_SECONDS = 40 * 60  # So long a friend stays online or offline.
 ONLINE = 0.72
 TELEPORT_OUT, TELEPORT_IN = 3.6, 2.8
 VISIT = 0.1  # How likely an online friend comes by, each time that it thinks about it.
-GOES_ALONG = 8 * 60
-WAITS_FOR_VISIT = 40
+GOES_ALONG = 60 * 60  # Until the player tells it to stop.
+WAITS_FOR_VISIT, VISIT_SECONDS = 40, 4 * 60
 LOST = 60
 
-ON_MY_WAY = (508, 3, 305, 1416)
-BUSY_FIGHTING, BUSY_INSIDE, CAN_NOT = (802,), (812,), (807,)
-HELLO, SMALL_ANSWER = (101, 102, 104), (300, 3, 303, 307)
+HELLO = (101, 102, 104)
 STRONGER = (301, 302, 304)
-CALLS = {1001, 1100, 1102, 1103, 1104, 1117, 1400, 1603, 1701, 1702}
-WORDS_THAT_CALL = ('help', 'come', 'follow', 'join', 'teleport', 'tp', 'trolley', 'building', 'fight')
 
 
 class Elsewhere:
@@ -87,6 +84,7 @@ class BotFriendsAI:
 
     def look(self, time_):
         self.__doLater()
+        self.__obeyLater()
         wanted, here = set(), set()
         for player in self.air.getPlayers():
             here.add(player.doId)
@@ -142,7 +140,7 @@ class BotFriendsAI:
         for number in numbers:
             who, toonId = self.bots.characterOf(number), GameBalance.BOT_FIRST_ID + number
             dna = ToonDNA.ToonDNA()
-            dna.newToonRandom(seed=who.seed, gender=who.gender)
+            who.dress(dna)
             details.append([toonId, who.name, dna.makeNetString().hex()])
             self.told[playerId, number] = number in online or self.bots.toonOf(number) is not None
             if self.told[playerId, number]:
@@ -232,6 +230,9 @@ class BotFriendsAI:
         """Teleports to a street or a playground, next to a player if there is one."""
         mind = toon.mind
         mind.locked = True
+        if companion:
+            # From now on, so that the player can still call it off.
+            mind.companion, mind.companionUntil = player.doId, now() + companion
         if toon.street is not ELSEWHERE:
             toon.stopMoving()
             toon.b_setAnimState('TeleportOut', 1)
@@ -253,8 +254,6 @@ class BotFriendsAI:
         toon.sendCurrentPosition()
         toon.b_setParent(ToontownGlobals.SPRender)
         mind.stayUntil = now() + 60 * random.uniform(*GameBalance.BOT_STAY)
-        if companion:
-            mind.companion, mind.companionUntil = player.doId, now() + companion
         mind.doing = 'arriving'
         yield from wait(TELEPORT_IN)
         toon.b_setAnimState('Happy', 1)
@@ -262,19 +261,13 @@ class BotFriendsAI:
         mind.locked = False
 
     def __isBusy(self, toon):
-        """What a friend answers that can't come right now, or None."""
-        if toon.goneAt is not None:
-            return CAN_NOT
-        if toon.getBattleId() > 0:
-            return BUSY_INSIDE if toon.inside else BUSY_FIGHTING
-        if toon.street is not ELSEWHERE and toon.mind.isBusy():
-            return BUSY_INSIDE
-        return None
+        """Whether it can do nothing else right now."""
+        return toon.goneAt is not None or toon.getBattleId() > 0 or toon.street is not ELSEWHERE and toon.mind.isBusy()
 
     def __stayTogether(self, toon, time_):
         """A friend that goes along with a player comes after them to the next street."""
         number, player = toon.character.number, self.air.doId2do.get(toon.mind.companion)
-        if player is None or not self.isFriend(toon, player) or self.bots.streetOf(player.zoneId or 0) == toon.street.zoneId \
+        if player is None or self.bots.streetOf(player.zoneId or 0) == toon.street.zoneId \
                 or ZoneUtil.getBranchZone(player.zoneId or 0) == toon.street.zoneId:
             self.lost.pop(number, None)
             return
@@ -323,7 +316,7 @@ class BotFriendsAI:
             if self.bots.streetOf(player.zoneId or 0) == toon.street.zoneId and toon.distanceTo(player) < 60:
                 yield from wait(random.uniform(2.5, 4))
                 toon.say(HELLO)
-                toon.mind.companion, toon.mind.companionUntil = player.doId, now() + GOES_ALONG / 2
+                toon.mind.companion, toon.mind.companionUntil = player.doId, now() + VISIT_SECONDS
                 return
             yield from toon.mind.fidget(1)
 
@@ -347,51 +340,117 @@ class BotFriendsAI:
         if friends and random.random() < 0.7:
             self.__whisper(random.choice(friends), player, HELLO, 0.1)
 
-    def whispered(self, toon, playerId, phrase):
-        """A player whispered this SpeedChat line to a bot Toon."""
+    def whispered(self, toon, playerId, order):
+        """A player told a bot Toon something with its whisper panel."""
         player = self.air.doId2do.get(playerId)
-        if player is None or not self.bots.isPlayer(playerId):
+        if player is None or not self.bots.isPlayer(playerId) or order not in BotOrders.ORDERS:
             return
-        if self.bots.isCall(phrase) or phrase in CALLS:
-            self.call(toon, player)
+        if order in BotOrders.GAG_ORDERS:
+            self.__askForGags(toon, player, order)
             return
-        if self.bots.isGoodbye(phrase) and toon.mind.companion == playerId:
-            toon.mind.companion = None
-            toon.mind.change(None)
-        self.__whisper(toon, player, self.bots.answersTo(phrase) or SMALL_ANSWER)
+        self.bots.alone.pop(playerId, None)
+        toon.mind.order = None
+        self.__obey(toon, player, order)
 
-    def whisperedText(self, toon, playerId, text):
-        """Bot Toons only understand a few words."""
-        words = ''.join(letter if letter.isalnum() else ' ' for letter in text.lower()).split()
-        phrase = 1001 if any(word in WORDS_THAT_CALL for word in words) \
-            else 200 if any(word in ('bye', 'cya', 'leave') for word in words) \
-            else 101 if any(word in ('hi', 'hey', 'hello', 'yo', 'sup') for word in words) \
-            else 500 if any(word in ('thanks', 'thx', 'ty') for word in words) else 0
-        self.whispered(toon, playerId, phrase)
+    def __askForGags(self, toon, player, order):
+        """From now on it plays this kind of gag in fights with this player. It counts at once, also in the middle of a fight."""
+        track = BotOrders.GAG_ORDERS.index(order)
+        answer = BotOrders.GAG_ANSWERS[track]
+        if order == BotOrders.ANY_ORDER:
+            toon.gagAsk = None
+        elif order == BotOrders.MATCH_ORDER:
+            toon.gagAsk = player.doId, BotOrders.MATCH
+        elif not toon.hasTrackAccess(track):
+            answer = BotOrders.NO_SUCH_GAGS
+        else:
+            toon.gagAsk = player.doId, track
+            if not [level for level in range(LAST_REGULAR_GAG_LEVEL + 1) if toon.inventory.numItem(track, level) > 0]:
+                answer = BotOrders.OUT_OF_GAGS
+        self.__whisper(toon, player, (answer,), random.uniform(0.5, 1.2))
 
-    def call(self, toon, player):
-        """A player calls a friend for help."""
-        streetId = self.placeOf(player)
-        if not self.isFriend(toon, player):
-            self.__whisper(toon, player, CAN_NOT)
-            return
-        busy = self.__isBusy(toon)
-        if busy or not streetId:
-            self.__whisper(toon, player, busy or CAN_NOT)
-            return
-        self.bots.callForHelp(player.doId)
-        self.__whisper(toon, player, ON_MY_WAY)
-        if toon.street.zoneId == streetId and toon.distanceTo(player) < 70:
-            toon.mind.follow(player, GOES_ALONG)
-            return
+    def __obeyLater(self):
+        """Those who were in a fight or in a shop when a player told them something do it now."""
+        for toon in self.bots.toons[:]:
+            if toon.mind.order and not self.__isBusy(toon):
+                order, playerId = toon.mind.order
+                toon.mind.order = None
+                player = self.air.doId2do.get(playerId)
+                if player and not player.isDeleted():
+                    self.__obey(toon, player, order)
 
-        def come():
-            where = self.placeOf(player) if not player.isDeleted() else None
-            if where and not toon.isDeleted() and not self.__isBusy(toon):
-                self.bots.callForHelp(player.doId)
-                self.__start(toon, self.__comeTo(toon, where, player, GOES_ALONG))
+    def __obey(self, toon, player, order):
+        mind, playerId = toon.mind, player.doId
+        answer = lambda phrase: self.__whisper(toon, player, (phrase,), random.uniform(0.5, 1.2))
+        busy, streetId = self.__isBusy(toon), self.placeOf(player)
+        if order == BotOrders.STOP:
+            if toon.gagAsk and toon.gagAsk[0] == playerId:
+                toon.gagAsk = None
+            if mind.companion != playerId and not mind.standing:
+                answer(BotOrders.NOT_WITH_YOU)
+                return
+            mind.companion = None
+            if not busy:
+                mind.change(None)
+            answer(BotOrders.SEE_YOU)
+        elif toon.goneAt is not None or busy and mind.doing == 'going home':
+            answer(BotOrders.NO_WAY)
+        elif toon.getBattleId() > 0 and toon.getBattleId() == player.getBattleId() and order == BotOrders.HELP:
+            answer(BotOrders.ALREADY_THERE)
+        elif busy:
+            mind.order = order, playerId
+            answer(BotOrders.AFTER_FIGHT if toon.getBattleId() > 0 else BotOrders.AFTER_THIS)
+        elif order == BotOrders.WAIT:
+            if toon.street.zoneId != streetId:
+                answer(BotOrders.NOT_WITH_YOU)
+                return
+            mind.companion = None
+            mind.obey(mind.standStill(player))
+            answer(BotOrders.WAITING)
+        elif not streetId:
+            answer(BotOrders.NO_WAY)
+        elif toon.street.zoneId != streetId:
+            # It comes first, and does the rest there.
+            mind.order = order, playerId
+            answer(BotOrders.COMING)
+            self.__start(toon, self.__comeTo(toon, streetId, player, GOES_ALONG))
+        elif order == BotOrders.DANCE:
+            mind.obey(mind.dance())
+        else:
+            mind.companion, mind.companionUntil = playerId, now() + GOES_ALONG
+            words, plan = self.__planFor(toon, player, order)
+            answer(words)
+            mind.obey(plan or mind.goAlong(player, GOES_ALONG))
 
-        self.__after(random.uniform(2, 4), come)
+    def __planFor(self, toon, player, order):
+        """What it answers, and what it does. Without a plan it just goes along."""
+        mind, street = toon.mind, toon.street
+        if order == BotOrders.HELP:
+            battle = self.air.doId2do.get(player.getBattleId()) if player.getBattleId() > 0 else None
+            if battle is None:
+                return BotOrders.NO_FIGHT, None
+            if len(battle.toons) >= 4:
+                return BotOrders.FIGHT_FULL, None
+            self.bots.callForHelp(player.doId)
+            return BotOrders.TO_YOUR_FIGHT, mind.help(battle)
+        if order == BotOrders.FIGHT:
+            if not mind.isFit():
+                return BotOrders.TOO_HURT, None
+            cog = self.bots.cogToldFor(toon)
+            return (BotOrders.GET_COG, mind.hunt(cog)) if cog else (BotOrders.NO_COG, None)
+        if order == BotOrders.BUILDING:
+            doors = [self.bots.elevatorDoor(street, elevator) for elevator in self.bots.elevatorsOn(street)
+                     if elevator.getState() in ('waitEmpty', 'waitCountdown')]
+            if not doors:
+                return BotOrders.NO_BUILDING, None
+            door = min(doors, key=lambda door: toon.distanceTo(door.pos))
+            spot = self.bots.beside(street, door.out(12), 6) or door.out(12)
+            return BotOrders.KNOW_BUILDING, mind.lead(spot, player)
+        if order == BotOrders.TROLLEY:
+            if not street.trolley or street.trolley.isDeleted() or not street.map.trolley:
+                return BotOrders.NO_TROLLEY, None
+            stop = min(street.map.trolley, key=toon.distanceTo)
+            return BotOrders.KNOW_TROLLEY, mind.lead(self.bots.beside(street, stop, 10) or Point3(*stop), player)
+        return BotOrders.BEHIND_YOU, None
 
     # ---- getting stronger
 

@@ -123,19 +123,16 @@ class GameMenu(DirectFrame):
         DirectFrame.destroy(self)
 
     def checkersSelected(self):
-        self.picnicFunction(1)
-        self.picnicFunction = None
-        return
+        if self.picnicFunction:
+            self.picnicFunction(1)
 
     def regCheckersSelected(self):
-        self.picnicFunction(2)
-        self.picnicFunction = None
-        return
+        if self.picnicFunction:
+            self.picnicFunction(2)
 
     def findFourSelected(self):
-        self.picnicFunction(3)
-        self.picnicFunction = None
-        return
+        if self.picnicFunction:
+            self.picnicFunction(3)
 
     def doNothing(self):
         pass

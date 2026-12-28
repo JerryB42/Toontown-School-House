@@ -1,4 +1,5 @@
 from direct.directtools.DirectSelection import *
+from direct.directtools.DirectGlobals import SKIP_ALL, SKIP_BACKFACE, SKIP_CAMERA, SKIP_UNPICKABLE
 from direct.directtools.DirectUtil import ROUND_TO
 from direct.directtools.DirectGeometry import LineNodePath
 from direct.gui.DirectGui import *
@@ -13,6 +14,9 @@ from direct.showbase import PythonUtil
 from toontown.toontowngui import TTDialog
 from toontown.toonbase import TTLocalizer
 from otp.otpbase import OTPLocalizer
+def CLAMP(value, low, high):
+    return max(low, min(high, value))
+
 camPos50 = (Point3(0.0, -10.0, 50.0),
  Point3(0.0, -9.66, 49.06),
  Point3(0.0, 1.5, 12.38),

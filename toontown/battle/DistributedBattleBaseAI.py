@@ -99,6 +99,18 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
         """Bot Toons have no game that watches the fight, so nothing waits for them except picking a gag."""
         return getattr(self.air.doId2do.get(toonId), 'isBot', False)
 
+    def releaseLateBots(self):
+        """Bots that were still on their way in when the fight ended have nothing to wait for."""
+        late = [toonId for toonId in self.toons if self.isBot(toonId) and toonId not in self.activeToons]
+        for toonId in late:
+            self.__removeToon(toonId)
+        if late:
+            self.d_setMembers()
+
+    def onlyBotsCheer(self):
+        """Whether no player was in the fight itself. One who came too late does not see the rewards."""
+        return all(self.isBot(toonId) for toonId in self.activeToons)
+
     def onlyBots(self):
         return all(self.isBot(toonId) for toonId in self.toons)
 
@@ -396,6 +408,10 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
         self.notify.debug('network:setChosenToonAttacks()')
         self.sendUpdate('setChosenToonAttacks', self.getChosenToonAttacks())
 
+    def d_setLockedIn(self):
+        """Tells the games which Toons can not change their gag anymore."""
+        self.sendUpdate('setLockedIn', [[t for t in self.activeToons if self.responses.get(t)]])
+
     def getChosenToonAttacks(self):
         ids = []
         tracks = []
@@ -430,7 +446,7 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
         for toon in self.activeToons:
             toonList = []
             for trackIndex in range(MAX_TRACK_INDEX):
-                toonList.append(toon.inventory.numItem(track, uberIndex))
+                toonList.append(toon.inventory.numItem(trackIndex, uberIndex))
 
             fieldList.append(encodeUber(toonList))
 
@@ -755,6 +771,7 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
 
         self.__makeToonRun(toonId, updateAttacks)
         self.d_setMembers()
+        self.d_setLockedIn()
         self.needAdjust = 1
         self.__requestAdjust()
 
@@ -878,7 +895,7 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
                 removedOne = 1
 
         if removedOne == 1:
-            for t in self.joiningToons:
+            for t in list(self.joiningToons):
                 if self.__allToonsRespondedJoin(t):
                     self.__makeAvPending(t)
 
@@ -930,6 +947,7 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
         self.toonAttacks[toonId] = getToonAttack(toonId)
         self.d_setChosenToonAttacks()
         self.responses[toonId] += 1
+        self.d_setLockedIn()
         self.notify.debug('toon: %d timed out' % toonId)
         if self.__allActiveToonsResponded():
             self.__requestMovie(timeout=1)
@@ -1077,10 +1095,38 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
         self.d_setChosenToonAttacks()
         if validResponse == 1:
             self.responses[toonId] += 1
+        self.d_setLockedIn()
         self.notify.debug('toon: %d chose an attack' % toonId)
         if self.__allActiveToonsResponded():
             self.__requestMovie()
         return
+
+    def requestPick(self, track, level, av):
+        """A Toon looks at a gag. Everybody sees it, but it only counts when it is locked in, or when time is up."""
+        toonId = self.air.getAvatarIdFromSender()
+        if self.ignoreResponses == 1 or self.fsm.getCurrentState().getName() != 'WaitForInput':
+            return
+        if toonId not in self.activeToons or self.responses.get(toonId):
+            return
+        toon = self.getToon(toonId)
+        if toon is None:
+            return
+        if not self.validate(toonId, 0 <= track <= MAX_TRACK_INDEX, 'requestPick: invalid track %s' % track):
+            return
+        if not self.validate(toonId, 0 <= level <= MAX_LEVEL_INDEX, 'requestPick: invalid level %s' % level):
+            return
+        if toon.inventory.numItem(track, level) <= 0:
+            return
+        if attackAffectsGroup(track, level):
+            av = -1
+            if track == HEAL and len(self.activeToons) < 2:
+                return
+        elif av != -1 and av not in (self.activeToons if track == HEAL else [suit.doId for suit in self.activeSuits]):
+            return
+        attack = getToonAttack(toonId, track=track, level=level, target=av)
+        if self.toonAttacks.get(toonId) != attack:
+            self.toonAttacks[toonId] = attack
+            self.d_setChosenToonAttacks()
 
     def requestPetProxy(self, av):
         toonId = self.air.getAvatarIdFromSender()
@@ -1210,6 +1256,8 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
             attack = self.toonAttacks[t]
             if attack[TOON_TRACK_COL] == PASS or attack[TOON_TRACK_COL] == UN_ATTACK:
                 self.toonAttacks[t] = getToonAttack(t)
+            elif 0 <= attack[TOON_TRACK_COL] <= MAX_TRACK_INDEX and attack[TOON_TGT_COL] == -1 and not attackAffectsGroup(attack[TOON_TRACK_COL], attack[TOON_LVL_COL]):
+                self.toonAttacks[t] = getToonAttack(t)  # Time was up before it had a target.
             if self.toonAttacks[t][TOON_TRACK_COL] != NO_ATTACK:
                 self.addHelpfulToon(t)
 
@@ -1271,6 +1319,7 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
         self.joinableFsm.request('Joinable')
         self.runableFsm.request('Runable')
         self.resetResponses()
+        self.d_setLockedIn()
         self.__requestAdjust()
         if not self.tutorialFlag:
             self.timer.startCallback(SERVER_INPUT_TIMEOUT, self.__serverTimedOut)
@@ -1826,13 +1875,13 @@ class DistributedBattleBaseAI(DistributedObjectAI.DistributedObjectAI, BattleBas
             if self.pendingToons.count(toon) == 1:
                 self.pendingToons.remove(toon)
             else:
-                self.notify.warning('adjustDone() - toon: %d not pending!' % toon.doId)
+                self.notify.warning('adjustDone() - toon: %d not pending!' % toon)
             if self.activeToons.count(toon) == 0:
                 self.activeToons.append(toon)
                 self.ignoreResponses = 0
                 self.sendEarnedExperience(toon)
             else:
-                self.notify.warning('adjustDone() - toon: %d already active!' % toon.doId)
+                self.notify.warning('adjustDone() - toon: %d already active!' % toon)
 
         self.adjustingToons = []
         self.__addTrainTrapForNewSuits()

@@ -58,6 +58,7 @@ class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.Dis
         self.initializeSmartCamera()
         self.cameraPositions = []
         self.animMultiplier = 1.0
+        self.sprinting = False
         self.runTimeout = 2.5
         self.customMessages = []
         self.chatMgr = chatMgr
@@ -443,10 +444,31 @@ class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.Dis
         self.mouseCamera.stopAutoRun()
         self.clearPageUpDown()
 
+    def wantsToSprint(self):
+        """The sprint key counts where a Toon walks around, not inside games that have their own speed."""
+        controls, playGame = getattr(base, 'controls', None), getattr(base.cr, 'playGame', None)
+        if self.hp <= 0 or not controls or not controls.isDown('sprint'):
+            return False
+        place = playGame.getPlace() if playGame else None
+        return bool(place) and place.getState() != 'activity'
+
+    def updateSprint(self):
+        sprinting = self.wantsToSprint()
+        if sprinting == self.sprinting:
+            return
+        self.setWalkSpeedNormal()
+        if sprinting:
+            faster = OTPGlobals.ToonSprintFactor
+            self.controlManager.setSpeeds(OTPGlobals.ToonForwardSpeed * faster, OTPGlobals.ToonJumpForce, OTPGlobals.ToonReverseSpeed * faster, OTPGlobals.ToonRotateSpeed)
+        self.sprinting = sprinting
+        self.soundRun.setPlayRate(1.2 if sprinting else 1.0)
+
     def setWalkSpeedNormal(self):
+        self.sprinting = False
         self.controlManager.setSpeeds(OTPGlobals.ToonForwardSpeed, OTPGlobals.ToonJumpForce, OTPGlobals.ToonReverseSpeed, OTPGlobals.ToonRotateSpeed)
 
     def setWalkSpeedSlow(self):
+        self.sprinting = False
         self.controlManager.setSpeeds(OTPGlobals.ToonForwardSlowSpeed, OTPGlobals.ToonJumpSlowForce, OTPGlobals.ToonReverseSlowSpeed, OTPGlobals.ToonRotateSlowSpeed)
 
     def pageUp(self):
@@ -1139,6 +1161,8 @@ class LocalAvatar(DistributedAvatar.DistributedAvatar, DistributedSmoothNode.Dis
                 self.setWalkSpeedSlow()
             else:
                 self.setWalkSpeedNormal()
+        if self.hp > 0:
+            self.updateSprint()
         if self.cheesyEffect == OTPGlobals.CEFlatProfile or self.cheesyEffect == OTPGlobals.CEFlatPortrait:
             needH = None
             if rotSpeed > 0.0:

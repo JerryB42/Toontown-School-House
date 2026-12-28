@@ -76,6 +76,16 @@ class DistributedBossbotBossAI(DistributedBossCogAI.DistributedBossCogAI, FSM.FS
         self.deleteGolfSpots()
         return DistributedBossCogAI.DistributedBossCogAI.delete(self)
 
+    def removeToon(self, avId):
+        for table in self.tables:
+            table.removeToon(avId)
+
+        for golfSpot in self.golfSpots:
+            golfSpot.removeToon(avId)
+
+        self.threatDict.pop(avId, None)
+        DistributedBossCogAI.DistributedBossCogAI.removeToon(self, avId)
+
     def enterElevator(self):
         DistributedBossCogAI.DistributedBossCogAI.enterElevator(self)
         self.makeBattleOneBattles()

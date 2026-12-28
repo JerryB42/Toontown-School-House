@@ -71,7 +71,7 @@ class ToontownTimeManager:
             try:
                 self.serverTimeZoneString = simbase.config.GetString('server-timezone', TTLocalizer.TimeZone)
             except:
-                notify.error('ToontownTimeManager does not have access to base or simbase.')
+                self.notify.error('ToontownTimeManager does not have access to base or simbase.')
 
         if self.serverTimeZoneString == 'US/Pacific':
             self.serverTimeZone = ToontownTimeZone()

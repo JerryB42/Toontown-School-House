@@ -50,6 +50,7 @@ class DistributedClosetAI(DistributedFurnitureItemAI):
 
         self.customerId = avId
         self.customerDNA = av.dna
+        self.acceptOnce(self.air.getAvatarExitEvent(avId), self.__handleUnexpectedExit, extraArgs=[avId])
         owner = self.air.doId2do.get(self.ownerId)
         if not owner:
             self.air.dbInterface.queryObject(self.air.dbId, self.ownerId, self.__handleOwnerQuery,
@@ -62,13 +63,16 @@ class DistributedClosetAI(DistributedFurnitureItemAI):
 
         # Set the state:
         self.d_setState(ClosetGlobals.OPEN, self.customerId, self.ownerId, self.gender, self.topList, self.bottomList)
-        self.acceptOnce(self.air.getAvatarExitEvent(avId), self.__handleUnexpectedExit, extraArgs=[avId])
 
         # Add a 200 second timeout that'll kick the avatar out:
         taskMgr.doMethodLater(ClosetGlobals.TIMEOUT_TIME, self.__handleClosetTimeout, 'closet-timeout-%d' % avId,
                               extraArgs=[avId])
 
     def __handleOwnerQuery(self, dclass, fields):
+        if not self.customerId:
+            # They left before the answer came.
+            return
+
         self.topList = fields['setClothesTopsList'][0]
         self.bottomList = fields['setClothesBottomsList'][0]
         style = ToonDNA.ToonDNA()
@@ -84,8 +88,8 @@ class DistributedClosetAI(DistributedFurnitureItemAI):
 
     def __handleClosetTimeout(self, avId):
         self.d_setMovie(ClosetGlobals.CLOSET_MOVIE_TIMEOUT, avId)
-        self.d_setMovie(ClosetGlobals.CLOSET_MOVIE_CLEAR, 0)
-        self.d_setState(ClosetGlobals.CLOSED, avId, self.ownerId, self.gender, self.topList, self.bottomList)
+        self.ignore(self.air.getAvatarExitEvent(avId))
+        self.__handleUnexpectedExit(avId)
 
     def d_setState(self, mode, avId, ownerId, gender, topList, bottomList):
         self.sendUpdate('setState', [mode, avId, ownerId, gender, topList, bottomList])
@@ -162,7 +166,11 @@ class DistributedClosetAI(DistributedFurnitureItemAI):
                 self.air.writeServerEvent('suspicious', avId, 'av tried to steal clothing!')
                 return
 
-            if whichItems & ClosetGlobals.SHIRT:
+            # Keeping the clothes they came in: after throwing something else away.
+            newTop = (testDNA.topTex, testDNA.topTexColor, testDNA.sleeveTex, testDNA.sleeveTexColor)
+            oldTop = (self.customerDNA.topTex, self.customerDNA.topTexColor, self.customerDNA.sleeveTex,
+                      self.customerDNA.sleeveTexColor)
+            if whichItems & ClosetGlobals.SHIRT and newTop != oldTop:
                 if av.replaceItemInClothesTopsList(testDNA.topTex, testDNA.topTexColor, testDNA.sleeveTex,
                                                    testDNA.sleeveTexColor, self.customerDNA.topTex,
                                                    self.customerDNA.topTexColor, self.customerDNA.sleeveTex,
@@ -175,7 +183,9 @@ class DistributedClosetAI(DistributedFurnitureItemAI):
                     self.air.writeServerEvent('suspicious', avId, 'av tried to put on shirt they don\'t own')
                     return
 
-            if whichItems & ClosetGlobals.SHORTS:
+            newBottom = (testDNA.botTex, testDNA.botTexColor)
+            oldBottom = (self.customerDNA.botTex, self.customerDNA.botTexColor)
+            if whichItems & ClosetGlobals.SHORTS and newBottom != oldBottom:
                 if av.replaceItemInClothesBottomsList(testDNA.botTex, testDNA.botTexColor, self.customerDNA.botTex,
                                                       self.customerDNA.botTexColor):
                     self.customerDNA.botTex = testDNA.botTex
@@ -227,6 +237,7 @@ class DistributedClosetAI(DistributedFurnitureItemAI):
             self.notify.warning('received unexpected exit for av %s that is not using the closet!' % avId)
             return
 
+        taskMgr.remove('closet-timeout-%d' % avId)
         self.customerId = 0
         self.customerDNA = None
         self.gender = ''

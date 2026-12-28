@@ -433,7 +433,7 @@ class DistributedPartyTeamActivityAI(DistributedPartyActivityAI):
         state = self.activityFSM.getCurrentOrNextState()
 
         if not self._canSwitchTeams:
-            self.writeServerEvent(
+            self.air.writeServerEvent(
                 'suspicious',
                 senderId,
                 "Trying to switch teams when the team activity does not allow it.")

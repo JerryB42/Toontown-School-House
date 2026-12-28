@@ -17,6 +17,7 @@ from toontown.toonbase import ToontownAccess
 from toontown.toonbase import TTLocalizer
 from toontown.toonbase import ToontownBattleGlobals
 from toontown.toonbase import ToontownSettings
+from toontown.toonbase import Comfort
 from toontown.toonbase import Controls
 from toontown.launcher import ToontownDownloadWatcher
 import tempfile
@@ -52,7 +53,7 @@ class ToonBase(OTPBase.OTPBase):
         camera.setPosHpr(0, 0, 0, 0, 0, 0)
         self.camLens.setMinFov(ToontownGlobals.DefaultCameraFov / (4. / 3.))
         self.camLens.setNearFar(ToontownGlobals.DefaultCameraNear, ToontownGlobals.DefaultCameraFar)
-        self.musicManager.setVolume(0.65)
+        self.musicManager.setVolume(0.65)  # Comfort.applyVolume puts the player's own volume on top.
         self.setBackgroundColor(ToontownGlobals.DefaultBackgroundColor)
         tpm = TextPropertiesManager.getGlobalPtr()
         candidateActive = TextProperties()
@@ -71,6 +72,11 @@ class ToonBase(OTPBase.OTPBase):
             self.notify.debug('Enabling particles')
             self.enableParticles()
         self.controls = Controls.Controls(self.settings)
+        from toontown.toon import TalkSkipper
+        self.comfort = Comfort.Comfort(self.settings)
+        self.comfort.applyVolume()
+        self.talkSkipper = TalkSkipper.TalkSkipper()
+        self.accept('talkingToPlayer', self.talkSkipper.start)
         self.accept(ToontownGlobals.ScreenshotHotkey, self.takeScreenShot)
         self.accept('panda3d-render-error', self.panda3dRenderError)
         oldLoader = self.loader

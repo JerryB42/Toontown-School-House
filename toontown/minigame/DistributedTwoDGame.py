@@ -317,7 +317,7 @@ class DistributedTwoDGame(DistributedMinigame):
         self.headCollNP = head.attachNewNode(collNode)
         self.headCollNP.setPos(0, 0, 0.0)
         animal = base.localAvatar.style.getAnimal()
-        if animal == 'dog' or animal == 'bear' or animal == 'horse':
+        if animal in ('dog', 'bear', 'horse', 'elephant', 'crocodile'):
             torso = base.localAvatar.style.torso
             legs = base.localAvatar.style.legs
             if (torso == 'ls' or torso == 'ld') and legs == 'l':
@@ -326,7 +326,7 @@ class DistributedTwoDGame(DistributedMinigame):
                 self.headCollNP.setZ(-0.7)
         elif animal == 'mouse' or animal == 'duck':
             self.headCollNP.setZ(0.5)
-        elif animal == 'cat':
+        elif animal in ('cat', 'raccoon', 'fox', 'frog'):
             self.headCollNP.setZ(-0.3)
         elif animal == 'rabbit':
             self.headCollNP.setZ(-0.5)

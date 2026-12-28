@@ -194,6 +194,7 @@ ToonJumpForce = 24.0
 ToonReverseSpeed = 8.0 * ToonSpeedFactor
 ToonRotateSpeed = 80.0 * ToonSpeedFactor
 ToonForwardSlowSpeed = 6.0
+ToonSprintFactor = 1.4
 ToonJumpSlowForce = 4.0
 ToonReverseSlowSpeed = 2.5
 ToonRotateSlowSpeed = 33.0
@@ -228,7 +229,12 @@ toonBodyScales = {'mouse': 0.6,
  'dog': 0.85,
  'monkey': 0.68,
  'bear': 0.85,
- 'pig': 0.77}
+ 'pig': 0.77,
+ 'raccoon': 0.75,
+ 'fox': 0.75,
+ 'frog': 0.72,
+ 'elephant': 0.85,
+ 'crocodile': 0.8}
 toonHeadScales = {'mouse': Point3(1.0),
  'cat': Point3(1.0),
  'duck': Point3(1.0),
@@ -237,7 +243,12 @@ toonHeadScales = {'mouse': Point3(1.0),
  'dog': Point3(1.0),
  'monkey': Point3(1.0),
  'bear': Point3(1.0),
- 'pig': Point3(1.0)}
+ 'pig': Point3(1.0),
+ 'raccoon': Point3(1.0),
+ 'fox': Point3(1.0),
+ 'frog': Point3(1.0),
+ 'elephant': Point3(1.0),
+ 'crocodile': Point3(1.0)}
 legHeightDict = {'s': 1.5,
  'm': 2.0,
  'l': 2.75}
@@ -283,7 +294,27 @@ headHeightDict = {'dls': 0.75,
  'sls': 0.75,
  'sss': 0.5,
  'ssl': 0.5,
- 'sll': 0.75}
+ 'sll': 0.75,
+ 'kls': 0.75,
+ 'kss': 0.5,
+ 'ksl': 0.5,
+ 'kll': 0.75,
+ 'xls': 0.75,
+ 'xss': 0.5,
+ 'xsl': 0.5,
+ 'xll': 0.75,
+ 'gls': 0.75,
+ 'gss': 0.5,
+ 'gsl': 0.5,
+ 'gll': 0.75,
+ 'els': 0.75,
+ 'ess': 0.5,
+ 'esl': 0.5,
+ 'ell': 0.75,
+ 'als': 0.75,
+ 'ass': 0.5,
+ 'asl': 0.5,
+ 'all': 0.75}
 RandomButton = 'Randomize'
 TypeANameButton = 'Type Name'
 PickANameButton = 'Pick-A-Name'

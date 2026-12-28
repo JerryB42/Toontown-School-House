@@ -1,5 +1,6 @@
 from .PurchaseBase import *
 from toontown.toonbase import ToontownTimer
+from .GagSets import GagSets
 COUNT_UP_RATE = 0.15
 DELAY_BEFORE_COUNT_UP = 1.25
 DELAY_AFTER_COUNT_UP = 1.75
@@ -22,6 +23,7 @@ class ClerkPurchase(PurchaseBase):
         self.timer.reparentTo(self.frame)
         self.timer.posInTopRightCorner()
         purchaseModels.removeNode()
+        self.gagSets = GagSets(self.frame, self, (0.05, 0, -0.75))
         return
 
     def unload(self):
@@ -29,6 +31,7 @@ class ClerkPurchase(PurchaseBase):
         PurchaseBase.unload(self)
         del self.backToPlayground
         del self.timer
+        del self.gagSets
 
     def __handleBackToPlayground(self):
         self.toon.inventory.reparentTo(hidden)
@@ -44,8 +47,11 @@ class ClerkPurchase(PurchaseBase):
         self.pointDisplay.reparentTo(self.toon.inventory.storePurchaseFrame)
         self.statusLabel.reparentTo(self.toon.inventory.storePurchaseFrame)
         self.timer.countdown(self.remain, self.__timerExpired)
+        self.gagSets.accept('boughtGag', self.gagSets.noteBought)
 
     def exitPurchase(self):
+        self.gagSets.ignore('boughtGag')
+        self.gagSets.rememberUsual()
         PurchaseBase.exitPurchase(self)
         self.backToPlayground.reparentTo(self.frame)
         self.pointDisplay.reparentTo(self.frame)

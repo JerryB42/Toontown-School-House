@@ -142,6 +142,8 @@ class DistributedFishingSpotAI(DistributedObjectAI):
         taskMgr.remove('time-out-%d' % self.doId)
         self.d_setMovie(FishGlobals.NoMovie, 0, 0, 0, 0, 0, 0)
         self.d_setOccupied(0)
+        if self.avId:
+            self.ignore(self.air.getAvatarExitEvent(self.avId))
         self.avId = None
         if task:
             return task.done

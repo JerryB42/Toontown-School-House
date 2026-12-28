@@ -12,6 +12,8 @@ class DistributedFindFourAI(DistributedNodeAI):
         DistributedNodeAI.__init__(self, air)
         self.name = name
         self.air = air
+        # Runs from the last move until the board is cleared.
+        self.endSequence = None
         self.setPos(x, y, z)
         self.setHpr(h, p, r)
         self.myPos = (x, y, z)
@@ -58,7 +60,7 @@ class DistributedFindFourAI(DistributedNodeAI):
           0,
           0,
           0]]
-        self.parent = self.air.doId2do[parent]
+        self.table = self.air.doId2do[parent]
         self.parentDo = parent
         self.wantStart = []
         self.playersPlaying = []
@@ -81,21 +83,24 @@ class DistributedFindFourAI(DistributedNodeAI):
          'setH',
          'setP',
          'setR'])
-        self.parent.setCheckersZoneId(self.zoneId)
+        self.table.setCheckersZoneId(self.zoneId)
         self.timerStart = None
         self.fsm = ClassicFSM.ClassicFSM('Checkers', [State.State('waitingToBegin', self.enterWaitingToBegin, self.exitWaitingToBegin, ['playing']), State.State('playing', self.enterPlaying, self.exitPlaying, ['gameOver']), State.State('gameOver', self.enterGameOver, self.exitGameOver, ['waitingToBegin'])], 'waitingToBegin', 'waitingToBegin')
         self.fsm.enterInitialState()
         return
 
     def announceGenerate(self):
-        self.parent.setGameDoId(self.doId)
+        self.table.setGameDoId(self.doId)
 
     def getTableDoId(self):
         return self.parentDo
 
     def delete(self):
+        if self.endSequence:
+            self.endSequence.pause()
+            self.endSequence = None
         self.fsm.requestFinalState()
-        self.parent = None
+        self.table = None
         self.parentDo = None
         del self.board
         del self.fsm
@@ -108,8 +113,8 @@ class DistributedFindFourAI(DistributedNodeAI):
             self.timerEnd = 0
         elif self.playersSitting == 2:
             self.timerEnd = globalClock.getRealTime() + 20
-            self.parent.isAccepting = False
-            self.parent.sendUpdate('setIsPlaying', [1])
+            self.table.isAccepting = False
+            self.table.sendUpdate('setIsPlaying', [1])
         elif self.playersSitting > 2:
             pass
         self.sendUpdate('setTimer', [globalClockDelta.localToNetworkTime(self.timerEnd)])
@@ -118,8 +123,8 @@ class DistributedFindFourAI(DistributedNodeAI):
         self.playersSitting -= 1
         if self.playersSitting < 2 and self.fsm.getCurrentState().getName() == 'waitingToBegin':
             self.timerEnd = 0
-            self.parent.isAccepting = True
-            self.parent.sendUpdate('setIsPlaying', [0])
+            self.table.isAccepting = True
+            self.table.sendUpdate('setIsPlaying', [0])
         if self.playersSitting > 2 and self.fsm.getCurrentState().getName() == 'waitingToBegin':
             pass
         else:
@@ -163,10 +168,14 @@ class DistributedFindFourAI(DistributedNodeAI):
         self.playersTurn = 1
         self.playerNum = 1
         self.fsm.request('waitingToBegin')
-        self.parent.isAccepting = True
+        self.table.isAccepting = True
 
     def requestWin(self, pieceNum):
         avId = self.air.getAvatarIdFromSender()
+        if self.endSequence:
+            return
+        if avId not in self.playersGamePos:
+            return
         playerNum = self.playersGamePos.index(avId) + 1
         x = pieceNum[0]
         y = pieceNum[1]
@@ -175,28 +184,29 @@ class DistributedFindFourAI(DistributedNodeAI):
              y,
              self.winDirection,
              playerNum])
-            winnersSequence = Sequence(Wait(5.0), Func(self.fsm.request, 'gameOver'), Func(self.parent.announceWinner, 'Find Four', avId))
-            winnersSequence.start()
+            self.endSequence = Sequence(Wait(5.0), Func(self.fsm.request, 'gameOver'), Func(self.table.announceWinner, 'Find Four', avId))
+            self.endSequence.start()
         else:
             self.sendUpdateToAvatarId(avId, 'illegalMove', [])
 
     def distributeLaffPoints(self):
-        for x in self.parent.seats:
+        for x in self.table.seats:
             if x != None:
                 av = self.air.doId2do.get(x)
-                av.toonUp(self.winLaffPoints)
+                if av:
+                    av.toonUp(self.winLaffPoints)
 
         return
 
     def enterWaitingToBegin(self):
         self.setGameCountdownTime()
-        self.parent.isAccepting = True
+        self.table.isAccepting = True
 
     def exitWaitingToBegin(self):
         self.turnEnd = 0
 
     def enterPlaying(self):
-        self.parent.isAccepting = False
+        self.table.isAccepting = False
         for x in self.playersGamePos:
             if x != None:
                 self.playersTurn = self.playersGamePos.index(x)
@@ -213,14 +223,14 @@ class DistributedFindFourAI(DistributedNodeAI):
     def enterGameOver(self):
         self.timerEnd = 0
         isAccepting = True
-        self.parent.handleGameOver()
+        self.table.handleGameOver()
         self.playersObserving = []
         self.playersTurn = 1
         self.playerNum = 1
         self.playersPlaying = []
         self.movesMade = 0
         self.playersGamePos = [None, None]
-        self.parent.isAccepting = True
+        self.table.isAccepting = True
         self.fsm.request('waitingToBegin')
         return
 
@@ -232,13 +242,13 @@ class DistributedFindFourAI(DistributedNodeAI):
         if avId not in self.wantStart:
             self.wantStart.append(avId)
         numPlayers = 0
-        for x in self.parent.seats:
+        for x in self.table.seats:
             if x != None:
                 numPlayers = numPlayers + 1
 
         if len(self.wantStart) == numPlayers and numPlayers >= 2:
             self.d_gameStart(avId)
-            self.parent.sendIsPlaying()
+            self.table.sendIsPlaying()
         return
 
     def d_gameStart(self, avId):
@@ -247,7 +257,7 @@ class DistributedFindFourAI(DistributedNodeAI):
 
         zz = 0
         numPlayers = 0
-        for x in self.parent.seats:
+        for x in self.table.seats:
             if x != None:
                 numPlayers += 1
                 self.playersPlaying.append(x)
@@ -261,7 +271,7 @@ class DistributedFindFourAI(DistributedNodeAI):
             self.playersGamePos[1] = player2
         self.wantStart = []
         self.fsm.request('playing')
-        self.parent.getTableState()
+        self.table.getTableState()
         return
 
     def d_sendTurn(self, playersTurn):
@@ -277,12 +287,15 @@ class DistributedFindFourAI(DistributedNodeAI):
 
     def requestMove(self, moveColumn):
         avId = self.air.getAvatarIdFromSender()
+        if self.endSequence:
+            return
         turn = self.playersTurn
         if avId in self.playersGamePos:
             if self.playersGamePos.index(avId) != self.playersTurn:
                 pass
         if self.board[0][moveColumn] != 0:
             self.sendUpdateToAvatarId(avId, 'illegalMove', [])
+            return
         for x in range(6):
             if self.board[x][moveColumn] == 0:
                 movePos = x
@@ -294,8 +307,8 @@ class DistributedFindFourAI(DistributedNodeAI):
              movePos,
              turn])
             self.sendUpdate('tie', [])
-            winnersSequence = Sequence(Wait(8.0), Func(self.fsm.request, 'gameOver'))
-            winnersSequence.start()
+            self.endSequence = Sequence(Wait(8.0), Func(self.fsm.request, 'gameOver'))
+            self.endSequence.start()
             return
         self.movesMade += 1
         self.advancePlayerTurn()
@@ -396,121 +409,19 @@ class DistributedFindFourAI(DistributedNodeAI):
             return False
         return
 
+    def findLine(self, rVal, cVal, playerNum, steps):
+        for stepR, stepC in steps:
+            line = [[rVal + stepR * x, cVal + stepC * x] for x in range(1, 4)]
+            if all(0 <= r < 6 and 0 <= c < 7 and self.board[r][c] == playerNum for r, c in line):
+                return line
+
+        return []
+
     def checkHorizontal(self, rVal, cVal, playerNum):
-        if cVal == 3:
-            for x in range(1, 4):
-                if self.board[rVal][cVal - x] != playerNum:
-                    break
-                if self.board[rVal][cVal - x] == playerNum and x == 3:
-                    return True
-
-            for x in range(1, 4):
-                if self.board[rVal][cVal + x] != playerNum:
-                    break
-                if self.board[rVal][cVal + x] == playerNum and x == 3:
-                    return True
-
-            return False
-        elif cVal == 2:
-            for x in range(1, 4):
-                if self.board[rVal][cVal + x] != playerNum:
-                    break
-                if self.board[rVal][cVal + x] == playerNum and x == 3:
-                    return True
-
-            return False
-        elif cVal == 4:
-            for x in range(1, 4):
-                if self.board[rVal][cVal - x] != playerNum:
-                    break
-                if self.board[rVal][cVal - x] == playerNum and x == 3:
-                    return True
-
-            return False
-        else:
-            return False
+        return self.findLine(rVal, cVal, playerNum, ((0, 1), (0, -1))) != []
 
     def checkVertical(self, rVal, cVal, playerNum):
-        if rVal == 2:
-            for x in range(1, 4):
-                if self.board[rVal + x][cVal] != playerNum:
-                    break
-                if self.board[rVal + x][cVal] == playerNum and x == 3:
-                    return True
-
-            return False
-        elif rVal == 3:
-            for x in range(1, 4):
-                if self.board[rVal - x][cVal] != playerNum:
-                    break
-                if self.board[rVal - x][cVal] == playerNum and x == 3:
-                    return True
-
-            return False
-        else:
-            return False
+        return self.findLine(rVal, cVal, playerNum, ((1, 0), (-1, 0))) != []
 
     def checkDiagonal(self, rVal, cVal, playerNum):
-        if cVal <= 2:
-            if rVal == 2:
-                for x in range(1, 4):
-                    if self.board[rVal + x][cVal + x] != playerNum:
-                        break
-                    if self.board[rVal + x][cVal + x] == playerNum and x == 3:
-                        return True
-
-                return False
-            elif rVal == 3:
-                for x in range(1, 4):
-                    if self.board[rVal - x][cVal + x] != playerNum:
-                        break
-                    if self.board[rVal - x][cVal + x] == playerNum and x == 3:
-                        return True
-
-                return False
-        elif cVal >= 4:
-            if rVal == 2:
-                for x in range(1, 4):
-                    if self.board[rVal + x][cVal - x] != playerNum:
-                        break
-                    if self.board[rVal + x][cVal - x] == playerNum and x == 3:
-                        return True
-
-                return False
-            elif rVal == 3:
-                for x in range(1, 4):
-                    if self.board[rVal - x][cVal - x] != playerNum:
-                        break
-                    if self.board[rVal - x][cVal - x] == playerNum and x == 3:
-                        return True
-
-                return False
-        elif rVal == 3 or rVal == 4 or rVal == 5:
-            for x in range(1, 4):
-                if self.board[rVal - x][cVal - x] != playerNum:
-                    break
-                if self.board[rVal - x][cVal - x] == playerNum and x == 3:
-                    return True
-
-            for x in range(1, 4):
-                if self.board[rVal + x][cVal - x] != playerNum:
-                    break
-                if self.board[rVal + x][cVal - x] == playerNum and x == 3:
-                    return True
-
-            return False
-        elif rVal == 0 or rVal == 1 or rVal == 2:
-            for x in range(1, 4):
-                if self.board[rVal + x][cVal - x] != playerNum:
-                    break
-                if self.board[rVal + x][cVal - x] == playerNum and x == 3:
-                    return True
-
-            for x in range(1, 4):
-                if self.board[rVal + x][cVal + x] != playerNum:
-                    break
-                if self.board[rVal + x][cVal + x] == playerNum and x == 3:
-                    return True
-
-            return False
-        return False
+        return self.findLine(rVal, cVal, playerNum, ((1, 1), (1, -1), (-1, 1), (-1, -1))) != []

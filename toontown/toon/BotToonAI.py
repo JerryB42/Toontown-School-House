@@ -9,18 +9,21 @@ from direct.distributed.ClockDelta import globalClockDelta
 from panda3d.core import NodePath, Point3
 from panda3d.direct import DCPacker
 
+from otp.otpbase import OTPGlobals
 from otp.otpbase.OTPGlobals import AccessFull
 from toontown.battle import BotFighterAI
 from toontown.battle.BattleBase import BattleBase
-from toontown.toon import BotMindAI, Experience, InventoryBase
+from toontown.toon import BotMindAI, BotOrders, Experience, InventoryBase
 from toontown.toon.DistributedToonAI import DistributedToonAI
 from toontown.toonbase import GameBalance, ToontownGlobals
 
-RUN_SPEED = 16.0
+RUN_SPEED = OTPGlobals.ToonForwardSpeed  # As fast as the players.
+SPEEDS_UP = 90.0
+LOOKS_AHEAD = 8.0
 JUMP_FORCE = 24.0
 GRAVITY = 64.348
 CLOSE_ENOUGH = 2.5
-SEND_SECONDS = 0.2
+SEND_SECONDS = 0.1
 TELEPORT_IN_SECONDS = 2.8
 TELEPORT_OUT_SECONDS = 3.6
 TUNNEL_IN_SECONDS = 3.9
@@ -49,9 +52,11 @@ class BotToonAI(DistributedToonAI):
         self.path = []
         self.turnTo = None
         self.running = False
-        self.turning = 0
-        self.sway = 0
-        self.nextSway = 0
+        self.speed = 0
+        self.hurry = 1.0  # More than 1 when it has to keep up with somebody who sprints.
+        self.turnRate = 0
+        self.pace = None
+        self.isTight = False
         self.nextSend = 0
         self.jumped = None
         self.stuckSince = None
@@ -80,7 +85,7 @@ class BotToonAI(DistributedToonAI):
                 packer.endUnpack()
         who = self.character
         self.setName(who.name)
-        self.dna.newToonRandom(seed=who.seed, gender=who.gender)
+        who.dress(self.dna)
         self.setMaxHp(who.laff)
         self.setHp(who.laff)
         self.setTrackAccess(list(who.tracks))
@@ -89,6 +94,7 @@ class BotToonAI(DistributedToonAI):
         self.setMaxCarry(who.carry)
         self.inventory = InventoryBase.InventoryBase(self)
         self.inventory.maxOutInv(1, 0)
+        self.gagAsk = None  # The player who asked for a kind of gag, and its track.
         self.setTutorialAck(1)
         # Its Cog disguises, which only show in the lobbies of the bosses.
         rank = max(0, min(7, (who.laff - 45) // 11))
@@ -206,24 +212,14 @@ class BotToonAI(DistributedToonAI):
     def setWhisperSCFrom(self, fromId, phrase):
         self.bots.friends.whispered(self, self.air.getAvatarIdFromSender(), phrase)
 
-    def setWhisperSCEmoteFrom(self, fromId, emote):
-        self.bots.friends.whispered(self, self.air.getAvatarIdFromSender(), 0)
+    def __notAnOrder(self, *args):
+        """Bot Toons only understand the lines of their whisper panel."""
 
-    def setWhisperFrom(self, fromId, text, accountId):
-        self.bots.friends.whisperedText(self, self.air.getAvatarIdFromSender(), text)
-
-    setWhisperWLFrom = setWhisperFrom
-
-    def setWhisperSCCustomFrom(self, fromId, phrase):
-        self.bots.friends.whispered(self, self.air.getAvatarIdFromSender(), 0)
-
-    def setWhisperSCToontaskFrom(self, fromId, taskId, toNpcId, toonProgress, index):
-        self.bots.friends.whispered(self, self.air.getAvatarIdFromSender(), 0)
+    setWhisperSCEmoteFrom = setWhisperFrom = setWhisperWLFrom = __notAnOrder
+    setWhisperSCCustomFrom = setWhisperSCToontaskFrom = __notAnOrder
 
     def battleSOS(self, requesterId):
-        player = self.air.doId2do.get(self.air.getAvatarIdFromSender())
-        if player:
-            self.bots.friends.call(self, player)
+        self.bots.friends.whispered(self, self.air.getAvatarIdFromSender(), BotOrders.HELP)
 
     def teleportQuery(self, requesterId):
         self.bots.friends.visit(self, self.air.getAvatarIdFromSender())
@@ -253,9 +249,11 @@ class BotToonAI(DistributedToonAI):
 
     # ---- moving like somebody at a keyboard
 
-    def go(self, pos):
-        """Runs to pos. The path is empty again when it is there, or when there is no way."""
-        self.path = self.ground.route(self.getPos(), pos, random.random())
+    def go(self, pos, pace=None):
+        """Runs to pos. The path is empty again when it is there, or when there is no way. Somebody who runs beside
+        another Toon has a pace, and always the same taste, because it looks for its way again and again."""
+        self.path = self.ground.route(self.getPos(), pos, random.random() if pace is None else self.character.number)
+        self.pace = pace
         self.turnTo = None
 
     def stop(self):
@@ -274,32 +272,32 @@ class BotToonAI(DistributedToonAI):
         ground = self.ground
         heading, stride = self.getH(), 0
         x, y = self.getX(), self.getY()
-        while self.path and math.hypot(self.path[0][0] - x, self.path[0][1] - y) < CLOSE_ENOUGH:
-            self.path.pop(0)
         if self.path:
-            wanted = math.degrees(math.atan2(-(self.path[0][0] - x), self.path[0][1] - y))
-            far = math.hypot(self.path[0][0] - x, self.path[0][1] - y)
-            if now >= self.nextSway:
-                self.nextSway = now + random.uniform(0.7, 2.5)
-                self.sway = random.uniform(-9, 9) if random.random() < 0.6 else 0
-            error = turnBetween(heading, wanted + (self.sway if far > 14 else 0))
-            # Players hold an arrow key until they face the right way, then let go: straight runs and round turns.
-            if self.turning and (abs(error) < 4 or error * self.turning < 0):
-                self.turning = 0
-            elif not self.turning and abs(error) > (7 if far < 25 else 11):
-                self.turning = 1 if error > 0 else -1
-            speed = self.character.turnSpeed * (1.6 if abs(error) > 60 or far < 9 else 1)
-            heading += self.turning * min(abs(error), speed * dt)
-            # Somebody who stands still turns around first; somebody who runs makes a bow.
-            self.running = abs(error) < (100 if self.running else 50) and not (far < 7 and abs(error) > 45)
-            stride = min(RUN_SPEED * dt, far) if self.running else 0
+            aim = self.__aim(x, y)
+        if self.path:
+            wanted = math.degrees(math.atan2(-(aim[0] - x), aim[1] - y))
+            error = turnBetween(heading, wanted)
+            heading += self.__turnStep(error, dt, 1 + min(1, abs(error) / 60))
+            # Somebody who stands still turns around first. Somebody who runs makes a bow, a little slower.
+            most = 60 if not self.running or self.isTight else 125 if self.pace is None else 181
+            running = abs(error) < most
+            if running and not self.running:
+                self.speed = RUN_SPEED * self.hurry * 0.6
+            self.running = running
+            most = RUN_SPEED * (1 - 0.45 * min(1, max(0, abs(error) - 35) / 55)) if running else 0
+            most *= max(self.hurry, self.pace or 1) if self.hurry > 1 else self.pace or 1
+            self.speed += max(-SPEEDS_UP * dt, min(SPEEDS_UP * dt, most - self.speed))
+            far = math.hypot(self.path[-1][0] - x, self.path[-1][1] - y) if len(self.path) == 1 else 99
+            stride = min(self.speed * dt, far) if running else 0
         else:
-            self.running, self.turning = False, 0
+            self.running, self.speed = False, 0
             if self.turnTo is not None:
                 error = turnBetween(heading, self.turnTo)
-                heading += max(-self.character.turnSpeed * dt, min(self.character.turnSpeed * dt, error))
+                heading += self.__turnStep(error, dt, 1)
                 if abs(error) < 1:
                     self.turnTo = None
+            else:
+                self.turnRate = 0
         if stride:
             angle = math.radians(heading)
             newX, newY = x - math.sin(angle) * stride, y + math.cos(angle) * stride
@@ -307,11 +305,16 @@ class BotToonAI(DistributedToonAI):
                 x, y = newX, newY
                 self.stuckSince = None
             else:
-                # Ran into something: turn on the spot, and look for another way if that does not help.
-                self.running = False
                 self.stuckSince = self.stuckSince or now
-                heading += turnBetween(heading, wanted) * 0.5
+                error = turnBetween(heading, wanted)
+                beside = self.__slideAlong(x, y, heading, error, stride) if now < self.stuckSince + 0.8 else None
+                heading += max(-300 * dt, min(300 * dt, error))
+                if beside:
+                    x, y = beside
+                else:
+                    self.running = False  # Ran into something: turns on the spot.
                 if now > self.stuckSince + 0.8:
+                    # That does not help, so it looks for another way.
                     self.stuckSince = None
                     end = self.path[-1]
                     x, y = ground.pos(ground.nearest(Point3(x, y, 0))).getXy()
@@ -325,6 +328,50 @@ class BotToonAI(DistributedToonAI):
         if now >= self.nextSend and self.posHprBroadcastStarted():
             self.nextSend = now + SEND_SECONDS - 0.02
             self.d_broadcastPosHpr()
+
+    def __slideAlong(self, x, y, heading, error, stride):
+        """Where a wall leads somebody who runs along it, or None."""
+        side = 1 if error > 0 else -1
+        for turn in (20, 45, 70, -20, -45):
+            angle = math.radians(heading + turn * side)
+            spot = x - math.sin(angle) * stride * 0.8, y + math.cos(angle) * stride * 0.8
+            if self.ground.isOpen(spot):
+                return spot
+        return None
+
+    def __aim(self, x, y):
+        """Where it runs to right now: a little ahead on its way, so that it cuts the corners in a bow."""
+        path, straight = self.path, getattr(self.ground, 'isStraight', None)
+        far = math.hypot(path[0][0] - x, path[0][1] - y)
+        self.isTight = False
+        while far < CLOSE_ENOUGH:
+            if len(path) > 1 and far > 0.8 and straight and not straight((x, y, path[0][2]), path[1]):
+                # A gap in a wall: it has to go all the way to the corner first.
+                self.isTight = True
+                return path[0]
+            path.pop(0)
+            if not path:
+                return None
+            far = math.hypot(path[0][0] - x, path[0][1] - y)
+        if len(path) == 1 or far >= LOOKS_AHEAD or not straight:
+            return path[0]
+        corner, after = path[0], path[1]
+        leg = max(0.01, math.hypot(after[0] - corner[0], after[1] - corner[1]))
+        share = min(1, (LOOKS_AHEAD - far) / leg)
+        aim = Point3(corner[0] + (after[0] - corner[0]) * share, corner[1] + (after[1] - corner[1]) * share, corner[2])
+        if not straight((x, y, corner[2]), aim):
+            return corner
+        if far < LOOKS_AHEAD * 0.5:
+            path.pop(0)
+        return aim
+
+    def __turnStep(self, error, dt, hurry):
+        """How far it turns in this step. It does not start or stop turning all at once."""
+        most = self.character.turnSpeed * hurry
+        wanted = max(-most, min(most, error * 5))
+        self.turnRate += max(-900 * dt, min(900 * dt, wanted - self.turnRate))
+        step = self.turnRate * dt
+        return error if step * error > 0 and abs(step) > abs(error) else step
 
     def __height(self, floor, now):
         if floor is None:
@@ -350,6 +397,7 @@ class BotToonAI(DistributedToonAI):
         battle.signupToon(self.doId, *self.getPos())
         if self.doId not in battle.toons:
             return False
+        self.b_setAnimState('off', 1)
         if not self.isWithLeader():
             self.moveToZone(battle.zoneId)
         return True
@@ -362,8 +410,12 @@ class BotToonAI(DistributedToonAI):
         """Runs into a Cog. Returns whether that started a fight."""
         pos = self.bots.cogPos(cog)
         self.stop()
+        # As players do: the fight moves the Toon from now on, and afterwards it stands and runs again.
+        self.b_setAnimState('off', 1)
         with self.air.actingAs(self.doId):
             cog.requestBattle(pos[0], pos[1], pos[2], self.getH() + 180, 0, 0)
+        if self.getBattleId() <= 0:
+            self.b_setAnimState('Happy', 1)
         return self.getBattleId() > 0
 
     def __fight(self, now):
@@ -383,16 +435,21 @@ class BotToonAI(DistributedToonAI):
             self.fightSpot = self.__spotIn(battle, self.doId)
             if self.isWithLeader() and self.mind.leader in battle.activeToons:
                 self.besideOther = self.fightSpot, self.__spotIn(battle, self.mind.leader)
+        elif battle.streetBattle and self.doId in battle.pendingToons + battle.joiningToons:
+            self.fightSpot = self.__spotIn(battle, self.doId, waiting=True)
         self.fighter.think(battle, now)
 
-    def __spotIn(self, battle, toonId):
+    def __spotIn(self, battle, toonId, waiting=False):
         """Where the players' games put this Toon in the fight."""
         center = NodePath('battle')
         center.setPos(battle.pos)
         if battle.streetBattle or hasattr(battle, 'bossCogId'):
             center.headsUp(Point3(battle.initialSuitPos))
-        toons = min(len(battle.activeToons), 4)
-        spot, heading = BattleBase.toonPoints[toons - 1][min(battle.activeToons.index(toonId), toons - 1)]
+        if waiting:
+            spot, heading = BattleBase.toonPendingPoints[min((battle.pendingToons + battle.joiningToons).index(toonId), 3)]
+        else:
+            toons = min(len(battle.activeToons), 4)
+            spot, heading = BattleBase.toonPoints[toons - 1][min(battle.activeToons.index(toonId), toons - 1)]
         toon = center.attachNewNode('toon')
         toon.setPosHpr(spot, (heading, 0, 0))
         top = NodePath('top')

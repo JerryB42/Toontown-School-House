@@ -8,6 +8,7 @@ from direct.fsm import ClassicFSM, State
 from direct.fsm import State
 from direct.fsm import StateData
 from toontown.toonbase import ToontownGlobals
+from toontown.toonbase import WideScreen
 from direct.actor.Actor import Actor
 from direct.task import Task
 from direct.gui.DirectGui import *
@@ -92,7 +93,7 @@ class MakeAToon(StateData.StateData):
         if base.config.GetBool('want-qa-regression', 0):
             self.notify.info('QA-REGRESSION: MAKEATOON: Starting Make A Toon')
         base.cr.centralLogger.writeClientEvent('MAT - startingMakeAToon')
-        base.camLens.setFov(ToontownGlobals.MakeAToonCameraFov)
+        base.camLens.setMinFov(ToontownGlobals.MakeAToonCameraFov / (4. / 3.))
         base.playMusic(self.music, looping=1, volume=self.musicVolume)
         camera.setPosHpr(-5.7, -12.3501, 2.15, -24.8499, 2.73, 0)
         if self.warp:
@@ -208,6 +209,7 @@ class MakeAToon(StateData.StateData):
         ee.bind(DGG.B1PRESS, lambda x, ee = ee: self.toggleSlide())
         self.eee = ee
         self.room = loader.loadModel('phase_3/models/makeatoon/tt_m_ara_mat_room')
+        WideScreen.extendMakeAToonRoom(self.room)
         self.genderWalls = self.room.find('**/genderWalls')
         self.genderProps = self.room.find('**/genderProps')
         self.bodyWalls = self.room.find('**/bodyWalls')
@@ -228,6 +230,7 @@ class MakeAToon(StateData.StateData):
         self.spotlight.setPos(1.18, -1.27, 0.41)
         self.spotlight.setScale(2.6)
         self.spotlight.setHpr(0, 0, 0)
+        WideScreen.extendCard(self.spotlight)
         smokeSeqNode = SequenceNode('smoke')
         smokeModel = loader.loadModel('phase_3/models/makeatoon/tt_m_ara_mat_smoke')
         smokeFrameList = list(smokeModel.findAllMatches('**/smoke_*'))

@@ -30,6 +30,7 @@ ACTIONS = (
     ('step-right', STEP_RIGHT, ('', '')),
     ('jump', 'control', ('control', '')),
     ('auto-run', 'auto-run', ('', '')),
+    ('sprint', 'sprint', ('shift', '')),
     ('camera-view', 'tab', ('tab', '')),
     ('look-up', 'page_up', ('page_up', '')),
     ('look-down', 'page_down', ('page_down', '')),
@@ -42,7 +43,23 @@ ACTIONS = (
     ('chat', 'open-chat', ('enter', '')),
     ('pie', 'delete', ('delete', 'insert')),
     ('screenshot', 'f9', ('f9', '')),
+    ('page-options', 'book-page-options', ('', '')),
+    ('page-district', 'book-page-district', ('', '')),
+    ('page-map', 'book-page-map', ('', '')),
+    ('page-gags', 'book-page-gags', ('', '')),
+    ('page-tasks', 'book-page-tasks', ('', '')),
+    ('page-training', 'book-page-training', ('', '')),
+    ('page-cogs', 'book-page-cogs', ('', '')),
+    ('page-fish', 'book-page-fish', ('', '')),
+    ('page-kart', 'book-page-kart', ('', '')),
+    ('page-disguise', 'book-page-disguise', ('', '')),
+    ('page-sos', 'book-page-sos', ('', '')),
+    ('page-garden', 'book-page-garden', ('', '')),
+    ('page-golf', 'book-page-golf', ('', '')),
+    ('page-events', 'book-page-events', ('', '')),
 )
+# Keys that open the Shticker Book at a page. They have no usual key.
+PAGE_ACTIONS = tuple(action for action, name, keys in ACTIONS if action.startswith('page-'))
 GAME_NAME = {action: name for action, name, keys in ACTIONS}
 CLASSIC = {action: keys for action, name, keys in ACTIONS}
 WASD = dict(CLASSIC)
@@ -147,12 +164,21 @@ class Controls:
         return loser
 
     def useSet(self, keys):
-        self.keys = {action: list(pair) for action, pair in keys.items()}
+        chosen = {action: list(pair) for action, pair in keys.items()}
+        used = {key for pair in chosen.values() for key in pair if key}
+        for action in PAGE_ACTIONS:
+            # The sets are about walking. The player's own keys for the book stay, where they are still free.
+            chosen[action] = ['' if key in used else key for key in self.keys[action]]
+        self.keys = chosen
         self.keysChanged()
         self.save()
 
     def isSet(self, keys):
-        return all(sorted(self.keys[action]) == sorted(pair) for action, pair in keys.items())
+        return all(sorted(self.keys[action]) == sorted(pair) for action, pair in keys.items() if action not in PAGE_ACTIONS)
+
+    def isDown(self, action):
+        """Is the player holding a key of this action right now?"""
+        return any(GAME_NAME[action] in names for names in self.held.values())
 
     def keysChanged(self):
         self.releaseAll()
@@ -286,7 +312,7 @@ class Controls:
             still = {name for (when, other), more in self.held.items() if when == before for name in more}
             return [before + name + '-up' for name in names if name not in still]
         action = self.byKey.get(key)
-        if typing and (self.isText(key) or key == 'enter'):
+        if typing and (self.isText(key) or key in ('enter', 'shift')):
             action = None
         if action == 'chat' and globalClock.getRealTime() - self.lastTyped < 0.25:
             # This is the Enter that sent the last message.

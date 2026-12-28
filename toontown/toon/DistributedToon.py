@@ -27,6 +27,7 @@ from toontown.fishing import FishCollection
 from toontown.fishing import FishTank
 from toontown.suit import SuitDNA
 from toontown.coghq import CogDisguiseGlobals
+from toontown.toonbase import GameBalance
 from toontown.toonbase import TTLocalizer
 from . import Experience
 from . import InventoryNew
@@ -256,6 +257,7 @@ class DistributedToon(DistributedPlayer.DistributedPlayer, Toon.Toon, Distribute
     def generate(self):
         DistributedPlayer.DistributedPlayer.generate(self)
         DistributedSmoothNode.DistributedSmoothNode.generate(self)
+        self.smoother.setMaxPositionAge(0.4)
         self.cr.toons[self.doId] = self
         if base.cr.trophyManager != None:
             base.cr.trophyManager.d_requestTrophyScore()
@@ -268,6 +270,9 @@ class DistributedToon(DistributedPlayer.DistributedPlayer, Toon.Toon, Distribute
         DistributedPlayer.DistributedPlayer.announceGenerate(self)
         if self.animFSM.getCurrentState().getName() == 'off':
             self.setAnimState('neutral')
+        if GameBalance.isHomeToonId(self.doId):
+            # The player's own other Toon: there is nobody to whisper to or to be friends with.
+            self.setPickable(0)
         self._startZombieCheck()
 
     def _handleClientCleanup(self):
@@ -2630,6 +2635,7 @@ class DistributedToon(DistributedPlayer.DistributedPlayer, Toon.Toon, Distribute
 
     def setFriendsList(self, friendsList):
         DistributedPlayer.DistributedPlayer.setFriendsList(self, friendsList)
+        self.cr.friendsListError = 0
         for friendId, trueFriend in self.friendsList:
             if (friendId, trueFriend) in self.oldFriendsList:
                 continue

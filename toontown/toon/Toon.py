@@ -26,6 +26,8 @@ from toontown.effects import DustCloud
 from direct.showbase.PythonUtil import Functor
 from toontown.distributed import DelayDelete
 from . import AccessoryGlobals
+from . import ToonTails
+from . import FastBodies
 import types
 import importlib
 import functools
@@ -48,6 +50,7 @@ DuckDialogueArray = []
 MonkeyDialogueArray = []
 BearDialogueArray = []
 PigDialogueArray = []
+NewAnimalDialogueArrays = {}
 LegsAnimDict = {}
 TorsoAnimDict = {}
 HeadAnimDict = {}
@@ -439,6 +442,9 @@ def loadDialog():
     for file in pigDialogueFiles:
         PigDialogueArray.append(base.loader.loadSfx(loadPath + file + '.ogg'))
 
+    for animal in ToonDNA.NewAnimalNames.values():
+        NewAnimalDialogueArrays[animal] = [ base.loader.loadSfx(loadPath + 'AV_%s_%s.ogg' % (animal, kind)) for kind in ('short', 'med', 'long', 'question', 'exclaim', 'howl') ]
+
 
 def unloadDialog():
     global CatDialogueArray
@@ -459,6 +465,7 @@ def unloadDialog():
     MonkeyDialogueArray = []
     BearDialogueArray = []
     PigDialogueArray = []
+    NewAnimalDialogueArrays.clear()
 
 
 class Toon(Avatar.Avatar, ToonHead):
@@ -479,6 +486,7 @@ class Toon(Avatar.Avatar, ToonHead):
         self.avatarType = 'toon'
         self.motion = Motion.Motion(self)
         self.standWalkRunReverse = None
+        self.sprintLook = False
         self.playingAnim = None
         self.soundTeleport = None
         self.cheesyEffect = ToontownGlobals.CENormal
@@ -500,6 +508,8 @@ class Toon(Avatar.Avatar, ToonHead):
         self.hatNodes = []
         self.glassesNodes = []
         self.backpackNodes = []
+        self.tail = None
+        self.looseHead = None
         self.hat = (0, 0, 0)
         self.glasses = (0, 0, 0)
         self.backpack = (0, 0, 0)
@@ -591,7 +601,9 @@ class Toon(Avatar.Avatar, ToonHead):
             self.Toon_deleted
         except:
             self.Toon_deleted = 1
+            FastBodies.manager.remove(self)
             self.stopAnimations()
+            ToonTails.removeTail(self)
             self.rightHands = None
             self.rightHand = None
             self.leftHands = None
@@ -665,8 +677,15 @@ class Toon(Avatar.Avatar, ToonHead):
         else:
             self.attach('head', 'torso', 'joint_head')
             self.attach('torso', 'legs', 'joint_hips')
+        FastBodies.manager.add(self)
+
+    def getFastRoots(self):
+        if not self.hasLOD():
+            return []
+        return [ self.getPart('legs', lodName) for lodName in self.getLODNames() ]
 
     def unparentToonParts(self):
+        FastBodies.manager.clear(self)
         if self.hasLOD():
             for lodName in self.getLODNames():
                 self.getPart('head', lodName).reparentTo(self.getLOD(lodName))
@@ -913,6 +932,7 @@ class Toon(Avatar.Avatar, ToonHead):
                 piece = legs.find('**/%s;+s' % pieceName)
                 piece.setColor(legColor)
 
+        ToonTails.refreshTail(self)
         if self.cheesyEffect == ToontownGlobals.CEGreenToon:
             self.reapplyCheesyEffect()
 
@@ -1154,6 +1174,8 @@ class Toon(Avatar.Avatar, ToonHead):
                     self.backpackNodes.append(theNode)
                     geom.instanceTo(theNode)
 
+        if self.tail:
+            self.tail.checkBackpack()
         return
 
     def generateShoes(self):
@@ -1239,7 +1261,7 @@ class Toon(Avatar.Avatar, ToonHead):
         elif animalType == 'pig':
             dialogueArray = PigDialogueArray
         else:
-            dialogueArray = None
+            dialogueArray = NewAnimalDialogueArrays.get(animalType)
         return dialogueArray
 
     def getShadowJoint(self):
@@ -1379,6 +1401,11 @@ class Toon(Avatar.Avatar, ToonHead):
             else:
                 action = OTPGlobals.STAND_INDEX
             anim, rate = self.standWalkRunReverse[action]
+            # Faster than the usual run: the legs keep up. Two limits, so that it does not flicker between them.
+            usual = OTPGlobals.ToonForwardSpeed
+            self.sprintLook = action == OTPGlobals.RUN_INDEX and forwardSpeed > usual * (1.1 if self.sprintLook else 1.2)
+            if self.sprintLook:
+                rate *= 1.3
             self.motion.enter()
             self.motion.setState(anim, rate)
             if anim != self.playingAnim:
@@ -1824,6 +1851,9 @@ class Toon(Avatar.Avatar, ToonHead):
             if callback:
                 callback(*extraArgs)
             return
+        if hasattr(self, 'jumpLandAnimFixTask') and self.jumpLandAnimFixTask:
+            self.jumpLandAnimFixTask.remove()
+            self.jumpLandAnimFixTask = None
         self.playingAnim = 'teleport'
         Emote.globalEmote.disableAll(self, 'enterTeleportOut')
         if self.isLocal():
@@ -2465,6 +2495,9 @@ class Toon(Avatar.Avatar, ToonHead):
         for piece in legPieces:
             colorTrack.append(Func(piece.setColor, legColor))
 
+        if self.tail:
+            colorTrack.append(Func(self.tail.setColor, legColor))
+
         for piece in headPieces:
             if 'hatNode' not in str(piece) and 'glassesNode' not in str(piece):
                 colorTrack.append(Func(piece.setColor, headColor))
@@ -2765,6 +2798,7 @@ class Toon(Avatar.Avatar, ToonHead):
         toonHead.setPos(0, 0, 0.2)
         headPosNode.reparentTo(suitHeadNull)
         headPosNode.setScale(render, worldScale)
+        FastBodies.manager.change(self)
         suitGeom = suit.getGeomNode()
         suitGeom.reparentTo(self)
         if rental == True:

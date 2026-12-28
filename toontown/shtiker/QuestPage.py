@@ -2,6 +2,8 @@ from panda3d.core import *
 from . import ShtikerPage
 from direct.gui.DirectGui import *
 from toontown.quest import Quests
+from toontown.quest import TaskGuide
+from toontown.toontowngui import TTDialog
 from toontown.toon import NPCToons
 from toontown.hood import ZoneUtil
 from toontown.toonbase import ToontownGlobals
@@ -47,14 +49,24 @@ class QuestPage(ShtikerPage.ShtikerPage):
           0,
           0))
         self.questFrames = []
+        self.pinButtons = []
+        gui = loader.loadModel('phase_3/models/gui/quit_button')
         for i in range(ToontownGlobals.MaxQuestCarryLimit):
             frame = QuestBookPoster.QuestBookPoster(reverse=i > 1, mapIndex=i + 1)
             frame.reparentTo(self)
             frame.setPosHpr(*questFramePlaceList[i])
             frame.setScale(1.06)
+            frame.bind(DGG.B1CLICK, self.__clickedTask, [i])
             self.questFrames.append(frame)
+            pin = DirectButton(parent=frame.questFrame, relief=None, image=(gui.find('**/QuitBtn_UP'), gui.find('**/QuitBtn_DN'), gui.find('**/QuitBtn_RLVR')), image_scale=(0.33, 1, 0.62), text=TTLocalizer.TaskPin, text_scale=0.032, text_pos=(0, -0.009), textMayChange=1, pos=(0.292, 0, -0.195), command=self.__pinTask, extraArgs=[i])
+            pin.hide()
+            self.pinButtons.append(pin)
 
+        gui.removeNode()
+        self.hint = DirectLabel(parent=self, relief=None, text=TTLocalizer.TaskTeleportHint, text_scale=0.045, text_fg=(0.3, 0.25, 0.2, 1), textMayChange=0, pos=(0, 0, -0.695))
+        self.dialog = None
         self.accept('questsChanged', self.updatePage)
+        self.accept('task-pinned', self.__showPins)
         return
 
     def acceptOnscreenHooks(self):
@@ -67,9 +79,13 @@ class QuestPage(ShtikerPage.ShtikerPage):
 
     def unload(self):
         self.ignore('questsChanged')
+        self.ignore('task-pinned')
+        self.closeDialog()
         del self.title
+        del self.hint
         del self.quests
         del self.questFrames
+        del self.pinButtons
         loader.unloadModel('phase_3.5/models/gui/stickerbook_gui')
         ShtikerPage.ShtikerPage.unload(self)
 
@@ -119,6 +135,7 @@ class QuestPage(ShtikerPage.ShtikerPage):
             else:
                 self.questFrames[i].unbindMouseEnter()
 
+        self.__showPins()
         messenger.send('questPageUpdated')
         return
 
@@ -127,7 +144,78 @@ class QuestPage(ShtikerPage.ShtikerPage):
         ShtikerPage.ShtikerPage.enter(self)
 
     def exit(self):
+        self.closeDialog()
         ShtikerPage.ShtikerPage.exit(self)
+
+    # ---- the task that stays on the screen
+
+    def __pinTask(self, index):
+        questDesc = self.quests[index]
+        if questDesc and base.localAvatar.taskHelper:
+            base.localAvatar.taskHelper.pin(questDesc)
+
+    def __showPins(self):
+        helper = base.localAvatar.taskHelper
+        pinned = helper.pinnedTask() if helper else None
+        for i, button in enumerate(self.pinButtons):
+            questDesc = self.quests[i]
+            if not pinned or not questDesc or self.onscreen or self.book.safeMode:
+                button.hide()
+                continue
+            isPinned = questDesc[0] == pinned[0]
+            button['text'] = TTLocalizer.TaskPinned if isPinned else TTLocalizer.TaskPin
+            button['image_color'] = (0.55, 1, 0.5, 1) if isPinned else (1, 1, 1, 1)
+            button.show()
+
+    # ---- clicking a task in the book
+
+    def __clickedTask(self, index, event=None):
+        questDesc = self.quests[index]
+        if self.onscreen or self.dialog or not questDesc or self.book.safeMode or not self.book.entered:
+            return
+        av = base.localAvatar
+        hood = TaskGuide.teleportHood(av, questDesc)
+        if hood is None:
+            self.__tell(TTLocalizer.TaskTeleportAnywhere)
+            return
+        name = TaskGuide.placeName(hood)
+        here = TaskGuide.hereZone()
+        if here - here % 100 == hood:
+            self.__tell(TTLocalizer.TaskTeleportHere)
+        elif hood not in av.getTeleportAccess() or hood not in base.cr.hoodMgr.getAvailableZones():
+            self.__tell(TTLocalizer.TaskTeleportNotYet % name)
+        else:
+            self.__ask(TTLocalizer.TaskTeleportAsk % name, hood)
+
+    def __tell(self, text):
+        self.__open(text, TTDialog.Acknowledge, lambda answer: None)
+
+    def __ask(self, text, hood):
+        def answered(answer):
+            if answer == 'ok':
+                base.localAvatar.sendUpdate('checkTeleportAccess', [hood])
+                self.doneStatus = {'mode': 'teleport', 'hood': hood}
+                messenger.send(self.doneEvent)
+
+        self.__open(text, TTDialog.TwoChoice, answered)
+
+    def __open(self, text, style, callback):
+        messenger.send('wakeup')
+
+        def closed():
+            answer = self.dialog.doneStatus
+            self.closeDialog()
+            callback(answer)
+
+        self.acceptOnce('task-teleport-done', closed)
+        self.dialog = TTDialog.TTGlobalDialog(doneEvent='task-teleport-done', message=text, style=style)
+        self.dialog.show()
+
+    def closeDialog(self):
+        self.ignore('task-teleport-done')
+        if self.dialog:
+            self.dialog.cleanup()
+            self.dialog = None
 
     def showQuestsOnscreenTutorial(self):
         self.setPos(0, 0, -0.2)
@@ -149,6 +237,7 @@ class QuestPage(ShtikerPage.ShtikerPage):
         self.updatePage()
         self.reparentTo(aspect2d)
         self.title.hide()
+        self.hint.hide()
         self.show()
 
     def hideQuestsOnscreenTutorial(self):
@@ -165,6 +254,8 @@ class QuestPage(ShtikerPage.ShtikerPage):
 
         self.reparentTo(self.book)
         self.title.show()
+        self.hint.show()
+        self.__showPins()
         self.hide()
 
     def canDeleteQuest(self, questDesc):

@@ -5,7 +5,7 @@ class PetHandle:
 
     def __init__(self, avatar):
         self.doId = avatar.doId
-        self.name = avatar.name
+        self.name = avatar.getName()
         self.style = avatar.style
         self.ownerId = avatar.ownerId
         self.bFake = False

@@ -128,7 +128,7 @@ class Nametag2d(Nametag, MarginPopup):
             self.m_unknown_np.removeNode()
 
         self.m_chat_contents = self.determineContents()
-        if not NametagGlobals._master_arrows_on:
+        if not NametagGlobals._master_arrows_on or not NametagGlobals._names_2d_on:
             self.m_chat_contents = self.m_chat_contents & ~1
 
         if self.m_visible and self.isGroupManaged():

@@ -28,6 +28,7 @@ class DistributedTrunkAI(DistributedClosetAI):
 
         self.customerId = avId
         self.customerDNA = (av.getHat(), av.getGlasses(), av.getBackpack(), av.getShoes())
+        self.acceptOnce(self.air.getAvatarExitEvent(avId), self.__handleUnexpectedExit, extraArgs=[avId])
         owner = self.air.doId2do.get(self.ownerId)
         if not owner:
             self.air.dbInterface.queryObject(self.air.dbId, self.ownerId, self.__handleOwnerQuery,
@@ -43,13 +44,16 @@ class DistributedTrunkAI(DistributedClosetAI):
         # Set the state and movie:
         self.d_setState(ClosetGlobals.OPEN, avId, self.ownerId, self.gender, self.hatList, self.glassesList,
                         self.backpackList, self.shoesList)
-        self.acceptOnce(self.air.getAvatarExitEvent(avId), self.__handleUnexpectedExit, extraArgs=[avId])
 
         # Add a 200 second timeout that'll kick the avatar out:
         taskMgr.doMethodLater(ClosetGlobals.TIMEOUT_TIME, self.__handleClosetTimeout, 'closet-timeout-%d' % avId,
                               extraArgs=[avId])
 
     def __handleOwnerQuery(self, dclass, fields):
+        if not self.customerId:
+            # They left before the answer came.
+            return
+
         # Set accessory lists from db fields:
         self.hatList = fields['setHatList'][0]
         self.glassesList = fields['setGlassesList'][0]
@@ -70,9 +74,8 @@ class DistributedTrunkAI(DistributedClosetAI):
 
     def __handleClosetTimeout(self, avId):
         self.d_setMovie(ClosetGlobals.CLOSET_MOVIE_TIMEOUT, avId)
-        self.d_setMovie(ClosetGlobals.CLOSET_MOVIE_CLEAR, avId)
-        self.d_setState(ClosetGlobals.CLOSED, avId, self.ownerId, self.gender, self.hatList, self.glassesList,
-                        self.backpackList, self.shoesList)
+        self.ignore(self.air.getAvatarExitEvent(avId))
+        self.__handleUnexpectedExit(avId)
 
     def d_setState(self, mode, avId, ownerId, gender, hatList, glassesList, backpackList, shoesList):
         self.sendUpdate('setState', [mode, avId, ownerId, gender, hatList, glassesList, backpackList, shoesList])
@@ -209,6 +212,7 @@ class DistributedTrunkAI(DistributedClosetAI):
             self.notify.warning('received unexpected exit for av %s that is not using the trunk!' % avId)
             return
 
+        taskMgr.remove('closet-timeout-%d' % avId)
         self.customerId = 0
         self.customerDNA = None
         self.gender = ''

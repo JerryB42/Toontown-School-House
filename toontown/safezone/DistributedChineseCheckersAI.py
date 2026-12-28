@@ -17,7 +17,7 @@ class DistributedChineseCheckersAI(DistributedNodeAI):
         self.myPos = (x, y, z)
         self.myHpr = (h, p, r)
         self.board = ChineseCheckersBoard.ChineseCheckersBoard()
-        self.parent = self.air.doId2do[parent]
+        self.table = self.air.doId2do[parent]
         self.parentDo = parent
         self.wantStart = []
         self.playersPlaying = []
@@ -43,7 +43,7 @@ class DistributedChineseCheckersAI(DistributedNodeAI):
          'setH',
          'setP',
          'setR'])
-        self.parent.setCheckersZoneId(self.zoneId)
+        self.table.setCheckersZoneId(self.zoneId)
         self.startingPositions = [[0,
           1,
           2,
@@ -110,7 +110,7 @@ class DistributedChineseCheckersAI(DistributedNodeAI):
         return
 
     def announceGenerate(self):
-        self.parent.setGameDoId(self.doId)
+        self.table.setGameDoId(self.doId)
 
     def getTableDoId(self):
         return self.parentDo
@@ -204,7 +204,7 @@ class DistributedChineseCheckersAI(DistributedNodeAI):
                         if self.movesMade >= self.movesRequiredToWin:
                             self.distributeLaffPoints()
                             self.fsm.request('gameOver')
-                            self.parent.announceWinner('Chinese Checkers', x)
+                            self.table.announceWinner('Chinese Checkers', x)
                         else:
                             self.fsm.request('gameOver')
 
@@ -219,7 +219,7 @@ class DistributedChineseCheckersAI(DistributedNodeAI):
     def requestWin(self):
         avId = self.air.getAvatarIdFromSender()
         if avId not in self.playersGamePos:
-            self.air.writeServerEvent('suspicious', avId, 'Has requested a Chinese Checkers win and is NOT playing! SeatList of  the table - %s - PlayersGamePos - %s' % (self.parent.seats, self.playersGamePos))
+            self.air.writeServerEvent('suspicious', avId, 'Has requested a Chinese Checkers win and is NOT playing! SeatList of  the table - %s - PlayersGamePos - %s' % (self.table.seats, self.playersGamePos))
             return
         requestWinGamePos = self.playersGamePos.index(avId) + 1
         checkSquares = []
@@ -231,51 +231,51 @@ class DistributedChineseCheckersAI(DistributedNodeAI):
             if checkSquares == self.startingPositions[3]:
                 self.distributeLaffPoints()
                 self.fsm.request('gameOver')
-                self.parent.announceWinner('Chinese Checkers', avId)
+                self.table.announceWinner('Chinese Checkers', avId)
         elif requestWinGamePos == 2:
             if checkSquares == self.startingPositions[4]:
                 self.distributeLaffPoints()
                 self.fsm.request('gameOver')
-                self.parent.announceWinner('Chinese Checkers', avId)
+                self.table.announceWinner('Chinese Checkers', avId)
         elif requestWinGamePos == 3:
             if checkSquares == self.startingPositions[5]:
                 self.distributeLaffPoints()
                 self.fsm.request('gameOver')
-                self.parent.announceWinner('Chinese Checkers', avId)
+                self.table.announceWinner('Chinese Checkers', avId)
         elif requestWinGamePos == 4:
             if checkSquares == self.startingPositions[0]:
                 self.distributeLaffPoints()
                 self.fsm.request('gameOver')
-                self.parent.announceWinner('Chinese Checkers', avId)
+                self.table.announceWinner('Chinese Checkers', avId)
         elif requestWinGamePos == 5:
             if checkSquares == self.startingPositions[1]:
                 self.fsm.request('gameOver')
-                self.parent.announceWinner('Chinese Checkers', avId)
+                self.table.announceWinner('Chinese Checkers', avId)
         elif requestWinGamePos == 6:
             if checkSquares == self.startingPositions[2]:
                 self.distributeLaffPoints()
                 self.fsm.request('gameOver')
-                self.parent.announceWinner('Chinese Checkers', avId)
-        self.parent = None
+                self.table.announceWinner('Chinese Checkers', avId)
         return
 
     def distributeLaffPoints(self):
-        for x in self.parent.seats:
+        for x in self.table.seats:
             if x != None:
                 av = self.air.doId2do.get(x)
-                av.toonUp(self.winLaffPoints)
+                if av:
+                    av.toonUp(self.winLaffPoints)
 
         return
 
     def enterWaitingToBegin(self):
         self.setGameCountdownTime()
-        self.parent.isAccepting = True
+        self.table.isAccepting = True
 
     def exitWaitingToBegin(self):
         self.turnEnd = 0
 
     def enterPlaying(self):
-        self.parent.isAccepting = False
+        self.table.isAccepting = False
         for x in self.playersGamePos:
             if x != None:
                 self.playersTurn = self.playersGamePos.index(x)
@@ -293,7 +293,7 @@ class DistributedChineseCheckersAI(DistributedNodeAI):
         self.timerEnd = 0
         isAccepting = True
         self.playersObserving = []
-        self.parent.handleGameOver()
+        self.table.handleGameOver()
         self.playersTurn = 1
         self.playersPlaying = []
         self.clearBoard()
@@ -316,13 +316,13 @@ class DistributedChineseCheckersAI(DistributedNodeAI):
         if avId not in self.wantStart:
             self.wantStart.append(avId)
         numPlayers = 0
-        for x in self.parent.seats:
+        for x in self.table.seats:
             if x != None:
                 numPlayers = numPlayers + 1
 
         if len(self.wantStart) == numPlayers and numPlayers >= 2:
             self.d_gameStart(avId)
-            self.parent.sendIsPlaying()
+            self.table.sendIsPlaying()
         return
 
     def d_gameStart(self, avId):
@@ -337,7 +337,7 @@ class DistributedChineseCheckersAI(DistributedNodeAI):
          6]
         zz = 0
         numPlayers = 0
-        for x in self.parent.seats:
+        for x in self.table.seats:
             if x != None:
                 numPlayers += 1
                 self.playersPlaying.append(x)
@@ -476,14 +476,14 @@ class DistributedChineseCheckersAI(DistributedNodeAI):
         for x in range(6):
             id = self.playersGamePos[x]
             if id != None:
-                playerSeatPos[self.parent.seats.index(id)] = x + 1
+                playerSeatPos[self.table.seats.index(id)] = x + 1
 
         self.sendUpdate('announceSeatPositions', [playerSeatPos])
         self.playerSeatPos = playerSeatPos
         self.sendGameState([])
         self.wantStart = []
         self.fsm.request('playing')
-        self.parent.getTableState()
+        self.table.getTableState()
         return
 
     def d_sendTurn(self, playersTurn):

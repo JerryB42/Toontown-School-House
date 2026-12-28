@@ -606,6 +606,7 @@ class DistributedToonHallInterior(DistributedToonInterior):
          Point3(0.0, 10.0, 5.0),
          Point3(0.0, 10.0, 5.0),
          1)
+        self.wideView = 0
         self.setupCollisions(2.5)
         self.firstEnter = 1
         self.accept('CamChangeColl' + '-into', self.handleCloseToWall)
@@ -627,7 +628,6 @@ class DistributedToonHallInterior(DistributedToonInterior):
             self.cleanUpCollisions()
             self.setupCollisions(0.75)
             self.oldView = base.localAvatar.cameraIndex
-            base.localAvatar.addCameraPosition(self.toonhallView)
             self.firstEnter = 0
             self.setUpToonHallCam()
             return
@@ -689,21 +689,24 @@ class DistributedToonHallInterior(DistributedToonInterior):
             del self.arrowSfx
 
     def setUpToonHallCam(self):
+        # The wide view shows the whole Silly Meter to players who can't look up with the mouse.
+        if base.controls.mouseCamera:
+            return
+        self.wideView = 1
         base.localAvatar.setCameraFov(75)
         base.localAvatar.setCameraSettings(self.toonhallView)
 
     def restoreCam(self):
         base.localAvatar.setCameraFov(ToontownGlobals.DefaultCameraFov)
-        if hasattr(self, 'oldView'):
-            base.localAvatar.setCameraPositionByIndex(self.oldView)
+        if getattr(self, 'wideView', 0):
+            self.wideView = 0
+            base.localAvatar.setCameraPositionByIndex(base.localAvatar.cameraIndex)
 
     def disable(self):
-        self.setUpToonHallCam()
-        base.localAvatar.removeCameraPosition()
-        base.localAvatar.resetCameraPosition()
         self.restoreCam()
         self.ignoreAll()
-        self.cleanUpCollisions()
+        if hasattr(self, 'camChangeNP'):
+            self.cleanUpCollisions()
         if hasattr(self, 'sillyFSM'):
             self.sillyFSM.requestFinalState()
             del self.sillyFSM

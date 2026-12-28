@@ -9,14 +9,16 @@ import random
 
 from panda3d.core import NodePath, Point3
 
+from otp.otpbase import OTPGlobals
 from toontown.toon import BotPlaygroundAI
 from toontown.toon.BotTimeAI import now, wait
 from toontown.toon.BotTrolleyAI import Stage
 from toontown.toonbase import ToontownGlobals
 
-RUN_SPEED = 16.0
-HURRY = 1.3  # Players cut corners, so somebody who follows them has to be a little faster.
-SEND_SECONDS = 0.2
+RUN_SPEED = OTPGlobals.ToonForwardSpeed
+HURRY = 0.05  # So much faster for each foot too far behind: players cut corners, and they can sprint.
+FASTEST = 1.6
+SEND_SECONDS = 0.1
 ARRIVE_SECONDS = 60  # So long players may take from the elevator to the first room, or to the next floor.
 LEAP = 28  # Nobody runs that far between two looks, so the player went somewhere else.
 FAR_BEHIND = 120
@@ -36,7 +38,7 @@ def choose(mind):
         plans.append((waitAtElevator(mind, random.choice(elevators)), 3.2))
     other = bots.friendFor(toon)
     if other:
-        plans += [(BotPlaygroundAI.talkWith(mind, other), 0.6 + 2 * who.sociable),
+        plans += [(BotPlaygroundAI.talkWith(mind, other), 0.6 + 2 * who.sociable if BotPlaygroundAI.mayTalk(mind, other) else 0),
                   (mind.goAlong(other, random.uniform(10, 30)), 0.7 * who.sociable)]
     return random.choices([plan for plan, _ in plans], [weight for _, weight in plans])[0]
 
@@ -60,8 +62,7 @@ def waitAtElevator(mind, elevator):
 class Trail:
     """The way that a player goes, as the server hears of it: a list of spots, each on the ground or on a platform."""
 
-    def __init__(self, toon, player):
-        self.parents = toon.getParentMgr()
+    def __init__(self, player):
         self.player = player
         self.spots = []
         self.length = 0.0  # From the start to the last spot.
@@ -69,7 +70,7 @@ class Trail:
 
     def ground(self):
         """What the player stands on: the world, or a platform that only the players' games know."""
-        token = self.parents.pendingChild2parentToken.get(self.player, 0)
+        token = self.player.getParentMgr().pendingChild2parentToken.get(self.player, 0)
         return token if token >= ToontownGlobals.SPDynamic else ToontownGlobals.SPRender
 
     def look(self):
@@ -135,7 +136,7 @@ class Follower:
         """Starts to run after this player, from where they are now."""
         self.player = player
         self.toon.mind.leader = player.doId
-        self.trail, self.at = Trail(self.toon, player), 0.0
+        self.trail, self.at = Trail(player), 0.0
         self.hide()
         if player.zoneId != self.toon.zoneId:
             self.toon.inside = Stage(player.zoneId)
@@ -172,7 +173,7 @@ class Follower:
         behind = trail.length - self.at - gap
         self.running = behind > (0 if self.running else 3.5)
         if self.running:
-            self.at += min(behind, RUN_SPEED * dt * (HURRY if behind > 12 else 1))
+            self.at += min(behind, RUN_SPEED * dt * min(FASTEST, 1 + HURRY * max(0, behind - 8)))
             trail.forget(self.at - 4)
         spot, ground, inAir = trail.at(self.at)
         if ground != toon.standsOn:
@@ -249,7 +250,7 @@ class Follower:
             turned.setPosHpr(theirs, (theirHeading, 0, 0))
             spot, heading = turned.getRelativePoint(NodePath('fight'), mine), myHeading - theirHeading
         spot = world.getRelativePoint(other, spot)
-        self.trail, self.at = Trail(toon, player), 0.0
+        self.trail, self.at = Trail(player), 0.0
         self.trail.spots.append((0.0, Point3(spot), self.trail.ground(), False))
         self.trail.look()
         self.isShown = False

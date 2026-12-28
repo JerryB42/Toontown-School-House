@@ -1285,7 +1285,7 @@ class AccTabPage1(DirectFrame):
                 self.toggleGender['text'] = 'Toggle Gender (Male)'
         elif type == 'species':
             self.headType = self.headType + 1
-            if self.headType > 33:
+            if self.headType >= len(ToonDNA.toonHeadTypes):
                 self.headType = 0
             self.headName = ToonDNA.toonHeadTypes[self.headType]
             self.toggleBody['text'] = 'Toggle Head (%s)' % self.headName

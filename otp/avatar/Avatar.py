@@ -311,7 +311,7 @@ class Avatar(Actor, ShadowCaster):
         elif type == 'special':
             sfxIndex = 5
         else:
-            notify.error('unrecognized dialogue type: ', type)
+            self.notify.error('unrecognized dialogue type: %s' % type)
         if sfxIndex != None and sfxIndex < len(dialogueArray) and dialogueArray[sfxIndex] != None:
             base.playSfx(dialogueArray[sfxIndex], node=self)
         return
@@ -336,7 +336,7 @@ class Avatar(Actor, ShadowCaster):
         elif type == 'special':
             sfxIndex = 5
         else:
-            notify.error('unrecognized dialogue type: ', type)
+            self.notify.error('unrecognized dialogue type: %s' % type)
         if sfxIndex != None and sfxIndex < len(dialogueArray) and dialogueArray[sfxIndex] != None:
             retval = dialogueArray[sfxIndex]
         return retval
@@ -429,6 +429,8 @@ class Avatar(Actor, ShadowCaster):
             elif quitButton:
                 self.__chatFlags |= CFQuitButton
             self.b_setPageNumber(self.__chatParagraph, 0)
+            if pageButton:
+                messenger.send('talkingToPlayer', [self])
         return
 
     def setLocalPageChat(self, message, quitButton, extraChatFlags = None, dialogueList = []):
@@ -455,6 +457,7 @@ class Avatar(Actor, ShadowCaster):
         self.clearChat()
         self.setChatAbsolute(message, self.__chatFlags, dialogue)
         self.setPageNumber(None, 0)
+        messenger.send('talkingToPlayer', [self])
         return
 
     def setPageNumber(self, paragraph, pageNumber, timestamp = None):
@@ -474,6 +477,12 @@ class Avatar(Actor, ShadowCaster):
         else:
             messenger.send('doneChatPage', [elapsed])
         return
+
+    def isTalkingToPlayer(self):
+        """Does it say something with pages that the player still has to turn?"""
+        page = self.__chatPageNumber
+        # A Toon that is gone has no name tag any more.
+        return getattr(self, 'nametag', None) is not None and self.__chatAddressee == base.localAvatar.doId and page is not None and page[0] == self.__chatParagraph and page[1] >= 0
 
     def advancePageNumber(self):
         if self.__chatAddressee == base.localAvatar.doId and self.__chatPageNumber != None and self.__chatPageNumber[0] == self.__chatParagraph:

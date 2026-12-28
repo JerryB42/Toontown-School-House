@@ -14,7 +14,12 @@ toonSpeciesTypes = ['d',
  'f',
  'p',
  'b',
- 's']
+ 's',
+ 'k',
+ 'x',
+ 'g',
+ 'e',
+ 'a']
 toonHeadTypes = ['dls',
  'dss',
  'dsl',
@@ -48,7 +53,34 @@ toonHeadTypes = ['dls',
  'sls',
  'sss',
  'ssl',
- 'sll']
+ 'sll',
+ 'kls',
+ 'kss',
+ 'ksl',
+ 'kll',
+ 'xls',
+ 'xss',
+ 'xsl',
+ 'xll',
+ 'gls',
+ 'gss',
+ 'gsl',
+ 'gll',
+ 'els',
+ 'ess',
+ 'esl',
+ 'ell',
+ 'als',
+ 'ass',
+ 'asl',
+ 'all']
+
+# Heads travel as an index in toonHeadTypes, so new ones only ever go at the end
+NewAnimalNames = {'k': 'raccoon',
+ 'x': 'fox',
+ 'g': 'frog',
+ 'e': 'elephant',
+ 'a': 'crocodile'}
 
 def getHeadList(species):
     headList = []
@@ -91,6 +123,8 @@ def getSpeciesName(head):
         speciesName = 'bear'
     elif species == 's':
         speciesName = 'pig'
+    elif species in NewAnimalNames:
+        speciesName = NewAnimalNames[species]
     return speciesName
 
 
@@ -102,13 +136,23 @@ toonHeadAnimalIndices = [0,
  18,
  22,
  26,
- 30]
+ 30,
+ 34,
+ 38,
+ 42,
+ 46,
+ 50]
 toonHeadAnimalIndicesTrial = [0,
  4,
  12,
  14,
  18,
- 30]
+ 30,
+ 34,
+ 38,
+ 42,
+ 46,
+ 50]
 allToonHeadAnimalIndices = [0,
  1,
  2,
@@ -142,7 +186,7 @@ allToonHeadAnimalIndices = [0,
  30,
  31,
  32,
- 33]
+ 33] + list(range(34, len(toonHeadTypes)))
 allToonHeadAnimalIndicesTrial = [0,
  1,
  2,
@@ -164,7 +208,7 @@ allToonHeadAnimalIndicesTrial = [0,
  30,
  31,
  32,
- 33]
+ 33] + list(range(34, len(toonHeadTypes)))
 toonTorsoTypes = ['ss',
  'ms',
  'ls',
@@ -2661,7 +2705,8 @@ class ToonDNA(AvatarDNA.AvatarDNA):
                 animal = generator.choice(animalIndicesToUse)
                 self.head = toonHeadTypes[animal]
             else:
-                self.head = generator.choice(toonHeadTypes)
+                # a seed always has to give the same Toon, so it only picks from the heads that existed first
+                self.head = generator.choice(toonHeadTypes[:34] if seed else toonHeadTypes)
         else:
             self.head = generator.choice(toonHeadTypes[:22])
         top, topColor, sleeve, sleeveColor = getRandomTop(gender, generator=generator)
@@ -2738,6 +2783,8 @@ class ToonDNA(AvatarDNA.AvatarDNA):
             return 'bear'
         elif self.head[0] == 's':
             return 'pig'
+        elif self.head[0] in NewAnimalNames:
+            return NewAnimalNames[self.head[0]]
         else:
             notify.error('unknown headStyle: ', self.head[0])
 

@@ -4,6 +4,7 @@ from toontown.toontowngui import TTDialog
 from direct.gui.DirectGui import *
 from toontown.toonbase import TTLocalizer
 from . import DisplaySettingsDialog
+from . import ComfortTabPage
 from . import ControlsTabPage
 from direct.task import Task
 from otp.speedchat import SpeedChat
@@ -52,7 +53,7 @@ speedChatStyles = ((2000,
                     (170 / 255.0, 120 / 255.0, 20 / 255.0),
                     (165 / 255.0, 120 / 255.0, 50 / 255.0),
                     (210 / 255.0, 200 / 255.0, 180 / 255.0)))
-PageMode = PythonUtil.Enum('Options, Codes, Controls')
+PageMode = PythonUtil.Enum('Options, Codes, Controls, Extras')
 
 
 class OptionsPage(ShtikerPage.ShtikerPage):
@@ -69,6 +70,8 @@ class OptionsPage(ShtikerPage.ShtikerPage):
         self.codesTabPage.hide()
         self.controlsTabPage = ControlsTabPage.ControlsTabPage(self)
         self.controlsTabPage.hide()
+        self.extrasTabPage = ComfortTabPage.ComfortTabPage(self)
+        self.extrasTabPage.hide()
         titleHeight = 0.61
         self.title = DirectLabel(parent=self, relief=None, text=TTLocalizer.OptionsPageTitle, text_scale=0.12, pos=(0, 0, titleHeight))
         normalColor = (1, 1, 1, 1)
@@ -77,11 +80,13 @@ class OptionsPage(ShtikerPage.ShtikerPage):
         diabledColor = (1.0, 0.98, 0.15, 1)
         gui = loader.loadModel('phase_3.5/models/gui/fishingBook')
         self.optionsTab = DirectButton(parent=self, relief=None, text=TTLocalizer.OptionsPageTitle, text_scale=TTLocalizer.OPoptionsTab, text_align=TextNode.ALeft, text_pos=(0.01, 0.0, 0.0), image=gui.find('**/tabs/polySurface1'), image_pos=(0.55, 1, -0.91), image_hpr=(0, 0, -90),
-                                       image_scale=(0.033, 0.033, 0.035), image_color=normalColor, image1_color=clickColor, image2_color=rolloverColor, image3_color=diabledColor, text_fg=Vec4(0.2, 0.1, 0, 1), command=self.setMode, extraArgs=[PageMode.Options], pos=(-0.56, 0, 0.77))
+                                       image_scale=(0.033, 0.033, 0.035), image_color=normalColor, image1_color=clickColor, image2_color=rolloverColor, image3_color=diabledColor, text_fg=Vec4(0.2, 0.1, 0, 1), command=self.setMode, extraArgs=[PageMode.Options], pos=(-0.77, 0, 0.77))
         self.controlsTab = DirectButton(parent=self, relief=None, text=TTLocalizer.ControlsPageTitle, text_scale=TTLocalizer.OPoptionsTab, text_align=TextNode.ALeft, text_pos=(-0.008, 0.0, 0.0), image=gui.find('**/tabs/polySurface2'), image_pos=(0.12, 1, -0.91), image_hpr=(0, 0, -90),
-                                        image_scale=(0.033, 0.033, 0.035), image_color=normalColor, image1_color=clickColor, image2_color=rolloverColor, image3_color=diabledColor, text_fg=Vec4(0.2, 0.1, 0, 1), command=self.setMode, extraArgs=[PageMode.Controls], pos=(-0.1, 0, 0.77))
-        self.codesTab = DirectButton(parent=self, relief=None, text=TTLocalizer.OptionsPageCodesTab, text_scale=TTLocalizer.OPoptionsTab, text_align=TextNode.ALeft, text_pos=(-0.005, 0.0, 0.0), image=gui.find('**/tabs/polySurface3'), image_pos=(-0.28, 1, -0.91), image_hpr=(0, 0, -90),
-                                     image_scale=(0.033, 0.033, 0.035), image_color=normalColor, image1_color=clickColor, image2_color=rolloverColor, image3_color=diabledColor, text_fg=Vec4(0.2, 0.1, 0, 1), command=self.setMode, extraArgs=[PageMode.Codes], pos=(0.37, 0, 0.77))
+                                        image_scale=(0.033, 0.033, 0.035), image_color=normalColor, image1_color=clickColor, image2_color=rolloverColor, image3_color=diabledColor, text_fg=Vec4(0.2, 0.1, 0, 1), command=self.setMode, extraArgs=[PageMode.Controls], pos=(-0.34, 0, 0.77))
+        self.extrasTab = DirectButton(parent=self, relief=None, text=TTLocalizer.ExtrasPageTitle, text_scale=TTLocalizer.OPoptionsTab, text_align=TextNode.ALeft, text_pos=(0.03, 0.0, 0.0), image=gui.find('**/tabs/polySurface2'), image_pos=(0.12, 1, -0.91), image_hpr=(0, 0, -90),
+                                      image_scale=(0.033, 0.033, 0.035), image_color=normalColor, image1_color=clickColor, image2_color=rolloverColor, image3_color=diabledColor, text_fg=Vec4(0.2, 0.1, 0, 1), command=self.setMode, extraArgs=[PageMode.Extras], pos=(0.1, 0, 0.77))
+        self.codesTab = DirectButton(parent=self, relief=None, text=TTLocalizer.OptionsPageCodesTab, text_scale=TTLocalizer.OPoptionsTab, text_align=TextNode.ALeft, text_pos=(-0.022, 0.0, 0.0), image=gui.find('**/tabs/polySurface3'), image_pos=(-0.28, 1, -0.91), image_hpr=(0, 0, -90),
+                                     image_scale=(0.033, 0.033, 0.035), image_color=normalColor, image1_color=clickColor, image2_color=rolloverColor, image3_color=diabledColor, text_fg=Vec4(0.2, 0.1, 0, 1), command=self.setMode, extraArgs=[PageMode.Codes], pos=(0.54, 0, 0.77))
         return
 
     def enter(self):
@@ -92,11 +97,13 @@ class OptionsPage(ShtikerPage.ShtikerPage):
         self.optionsTabPage.exit()
         self.codesTabPage.exit()
         self.controlsTabPage.exit()
+        self.extrasTabPage.exit()
         ShtikerPage.ShtikerPage.exit(self)
 
     def unload(self):
         self.optionsTabPage.unload()
         self.controlsTabPage.unload()
+        self.extrasTabPage.unload()
         del self.title
         ShtikerPage.ShtikerPage.unload(self)
 
@@ -107,35 +114,21 @@ class OptionsPage(ShtikerPage.ShtikerPage):
                 return
             else:
                 self.mode = mode
-        if mode == PageMode.Options:
-            self.mode = PageMode.Options
-            self.title['text'] = TTLocalizer.OptionsPageTitle
-            self.optionsTab['state'] = DGG.DISABLED
-            self.optionsTabPage.enter()
-            self.codesTab['state'] = DGG.NORMAL
-            self.codesTabPage.exit()
-            self.controlsTab['state'] = DGG.NORMAL
-            self.controlsTabPage.exit()
-        elif mode == PageMode.Codes:
-            self.mode = PageMode.Codes
-            self.title['text'] = TTLocalizer.CdrPageTitle
-            self.optionsTab['state'] = DGG.NORMAL
-            self.optionsTabPage.exit()
-            self.controlsTab['state'] = DGG.NORMAL
-            self.controlsTabPage.exit()
-            self.codesTab['state'] = DGG.DISABLED
-            self.codesTabPage.enter()
-        elif mode == PageMode.Controls:
-            self.mode = PageMode.Controls
-            self.title['text'] = TTLocalizer.ControlsPageTitle
-            self.optionsTab['state'] = DGG.NORMAL
-            self.optionsTabPage.exit()
-            self.codesTab['state'] = DGG.NORMAL
-            self.codesTabPage.exit()
-            self.controlsTab['state'] = DGG.DISABLED
-            self.controlsTabPage.enter()
-        else:
+        tabs = {PageMode.Options: (self.optionsTab, self.optionsTabPage, TTLocalizer.OptionsPageTitle),
+                PageMode.Controls: (self.controlsTab, self.controlsTabPage, TTLocalizer.ControlsPageTitle),
+                PageMode.Extras: (self.extrasTab, self.extrasTabPage, TTLocalizer.ExtrasPageTitle),
+                PageMode.Codes: (self.codesTab, self.codesTabPage, TTLocalizer.CdrPageTitle)}
+        if mode not in tabs:
             raise Exception('OptionsPage::setMode - Invalid Mode %s' % mode)
+        self.mode = mode
+        for name, (tab, page, title) in tabs.items():
+            if name != mode:
+                tab['state'] = DGG.NORMAL
+                page.exit()
+        tab, page, title = tabs[mode]
+        self.title['text'] = title
+        tab['state'] = DGG.DISABLED
+        page.enter()
 
 
 class OptionsTabPage(DirectFrame):

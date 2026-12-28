@@ -1,4 +1,5 @@
 import os
+import sys
 
 class ModuleList:
     serverDataFolder = simbase.config.GetString('server-data-folder', '')

@@ -190,6 +190,10 @@ class DistributedBanquetTableAI(DistributedObjectAI.DistributedObjectAI, FSM.FSM
             else:
                 self.notify.debug('requestFree denied in state %s' % self.state)
 
+    def removeToon(self, avId):
+        if avId == self.avId and self.state == 'Controlled':
+            self.b_setState('Free')
+
     def __getTableId(self, avId):
         if self.boss and self.boss.tables != None:
             for table in self.boss.tables:

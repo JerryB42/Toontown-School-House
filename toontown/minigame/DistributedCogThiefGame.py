@@ -8,6 +8,7 @@ from direct.showbase import RandomNumGen
 from direct.task import Task
 from toontown.toonbase import TTLocalizer
 from toontown.toonbase import ToontownGlobals
+from toontown.toonbase import WideScreen
 from toontown.toonbase import ToontownTimer
 from toontown.minigame import CogThiefGameToonSD
 from toontown.minigame.OrthoDrive import OrthoDrive
@@ -110,6 +111,7 @@ class DistributedCogThiefGame(DistributedMinigame):
             self.gameBoard.find('**/floor_DL').show()
         else:
             self.gameBoard.find('**/floor_TT').show()
+        WideScreen.extend(self.gameBoard.find('**/floors'), [((-30.4, 0, 0), (-1, 0, 0)), ((30.4, 0, 0), (1, 0, 0))])
         self.gameBoard.setPosHpr(0, 0, 0, 0, 0, 0)
         self.gameBoard.setScale(1.0)
         self.toonSDs = {}
@@ -320,7 +322,7 @@ class DistributedCogThiefGame(DistributedMinigame):
         p = self.cameraTopView
         camera.setPosHpr(p[0], p[1], p[2], p[3], p[4], p[5])
         camera.setZ(camera.getZ() + base.config.GetFloat('cog-thief-z-camera-adjust', 0.0))
-        base.camLens.setFov(ToontownGlobals.DefaultCameraFov)
+        base.camLens.setMinFov(ToontownGlobals.DefaultCameraFov / (4. / 3.))
 
     def destroyGameWalk(self):
         self.notify.debug('destroyOrthoWalk')

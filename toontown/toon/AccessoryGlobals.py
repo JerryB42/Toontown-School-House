@@ -1138,3 +1138,37 @@ ExtendedBackpackTransTable = {1: {'m': ((0.227545, -1.05, 0.053624), (180.0, 6.0
  24: {'s': ((0.294021, -1.620192, -0.216908), (180.0, 6.340192, 0.0), (0.32, 0.32, 0.32)),
       'm': ((0.227545, -1.164832, -0.106984), (180.0, 6.0, 0.0), (0.290735, 0.290735, 0.290735)),
       'l': ((0.208737, -1.215698, 0.012413), (180.0, 0.0, 0.0), (0.295111, 0.295111, 0.295111))}}
+
+# The new animals wear everything the way an old animal with a similar head does, moved a little to fit:
+# head type -> (old head type, (x, y, z) further, times bigger)
+NewAnimalHats = {'kl': ('bl', (0.0, -0.02, 0.03), 1.12),
+ 'ks': ('bs', (0.0, -0.02, 0.03), 1.12),
+ 'xl': ('bl', (0.0, -0.02, 0.01), 1.05),
+ 'xs': ('bs', (0.0, -0.02, 0.01), 1.05),
+ 'gl': ('bl', (0.0, 0.10, 0.06), 1.12),
+ 'gs': ('bs', (0.0, 0.10, 0.12), 1.1),
+ 'el': ('bl', (0.0, 0.0, 0.13), 1.2),
+ 'es': ('bs', (0.0, 0.0, 0.13), 1.2),
+ 'al': ('bl', (0.0, 0.0, -0.05), 1.12),
+ 'as': ('bs', (0.0, 0.0, -0.05), 1.12)}
+NewAnimalGlasses = {'kl': ('cl', (0.0, 0.04, 0.05), 1.0),
+ 'ks': ('cs', (0.0, 0.04, 0.05), 1.0),
+ 'xl': ('cl', (0.0, 0.03, 0.05), 1.0),
+ 'xs': ('cs', (0.0, 0.03, 0.05), 1.0),
+ 'gl': ('cl', (0.0, 0.04, 0.25), 1.0),
+ 'gs': ('cs', (0.0, 0.05, 0.13), 1.0),
+ 'el': ('cl', (0.0, 0.06, 0.25), 1.0),
+ 'es': ('cs', (0.0, 0.05, 0.08), 1.0),
+ 'al': ('cl', (0.0, 0.04, 0.05), 1.0),
+ 'as': ('cs', (0.0, 0.04, 0.05), 1.0)}
+
+def addNewAnimals(likeOld, tables):
+    for table in tables:
+        for head, (oldHead, move, bigger) in likeOld.items():
+            if oldHead in table:
+                pos, hpr, scale = table[oldHead]
+                table[head] = (tuple([ pos[i] + move[i] for i in range(3) ]), hpr, tuple([ s * bigger for s in scale ]))
+
+
+addNewAnimals(NewAnimalHats, [HatTransTable] + list(ExtendedHatTransTable.values()))
+addNewAnimals(NewAnimalGlasses, [GlassesTransTable] + list(ExtendedGlassesTransTable.values()))

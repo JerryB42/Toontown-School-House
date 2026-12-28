@@ -111,9 +111,9 @@ class CogdoBarrelRoomAI:
             return not toon.isToonedUp()
 
     def __allBarrelsCollected(self):
-        toonsNeedingLaff = Set([toon for toon in self.cogdoInteriorAI.toons if self.__toonIdNeedsLaff(toon)])
+        toonsNeedingLaff = set([toon for toon in self.cogdoInteriorAI.toons if self.__toonIdNeedsLaff(toon)])
         for barrel in self.spawnedBarrels:
-            if not toonsNeedingLaff.issubset(Set(barrel.grabbedBy)):
+            if not toonsNeedingLaff.issubset(set(barrel.grabbedBy)):
                 return False
 
         return True

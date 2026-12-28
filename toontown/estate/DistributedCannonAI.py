@@ -118,4 +118,8 @@ class DistributedCannonAI(DistributedObjectAI.DistributedObjectAI):
         self.__doExit()
 
     def __doExit(self):
-        self.setMovie(CannonGlobals.CANNON_MOVIE_FORCE_EXIT, self.avId)
+        avId = self.avId
+        self.ignore(self.air.getAvatarExitEvent(avId))
+        self.ignore('bootAvFromEstate-' + str(avId))
+        self.setMovie(CannonGlobals.CANNON_MOVIE_FORCE_EXIT, avId)
+        self.avId = 0

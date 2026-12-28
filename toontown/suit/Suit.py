@@ -7,6 +7,7 @@ from toontown.battle import SuitBattleGlobals
 from direct.task.Task import Task
 from toontown.battle import BattleProps
 from toontown.toonbase import TTLocalizer
+from toontown.toon import FastBodies
 from libotp import *
 from direct.showbase import AppRunnerGlobal
 import string
@@ -347,6 +348,8 @@ class Suit(Avatar.Avatar):
         self.nametagJoint = None
         self.headParts = []
         self.healthBar = None
+        self.plainName = ''
+        self.healthNumber = None
         self.healthCondition = 0
         self.isDisguised = 0
         self.isWaiter = 0
@@ -358,6 +361,7 @@ class Suit(Avatar.Avatar):
             self.Suit_deleted
         except:
             self.Suit_deleted = 1
+            FastBodies.manager.remove(self)
             if self.leftHand:
                 self.leftHand.removeNode()
                 self.leftHand = None
@@ -375,6 +379,7 @@ class Suit(Avatar.Avatar):
 
             self.headParts = []
             self.removeHealthBar()
+            self.healthNumber = None
             Avatar.Avatar.delete(self)
 
         return
@@ -399,6 +404,10 @@ class Suit(Avatar.Avatar):
             self.generateSuit()
             self.initializeDropShadow()
             self.initializeNametag3d()
+            FastBodies.manager.add(self)
+
+    def getFastRoots(self):
+        return [ part for part in (self.getPart('modelRoot'),) if part ]
 
     def generateSuit(self):
         dna = self.style
@@ -849,6 +858,27 @@ class Suit(Avatar.Avatar):
         self.healthBar.hide()
         self.healthCondition = 0
 
+    def setDisplayName(self, name):
+        self.plainName = name
+        if self.healthNumber:
+            name = '%s - %s' % (name, self.healthNumber)
+        # The level and the health stay on one line.
+        self.nametag.setNameWordwrap(max(7.5, 0.7 * len(name.split('\n')[-1])) if self.healthNumber else -1)
+        Avatar.Avatar.setDisplayName(self, name)
+
+    def showHealthNumber(self):
+        """How much health the Cog has left, behind its level."""
+        if not base.comfort.isOn('cog-health'):
+            self.hideHealthNumber()
+            return
+        self.healthNumber = TTLocalizer.SuitHealthNumber % (max(0, self.currHP), self.maxHP)
+        self.setDisplayName(self.plainName)
+
+    def hideHealthNumber(self):
+        if self.healthNumber:
+            self.healthNumber = None
+            self.setDisplayName(self.plainName)
+
     def reseatHealthBarForSkele(self):
         self.healthBar.setPos(0.0, 0.1, 0.0)
 
@@ -856,6 +886,8 @@ class Suit(Avatar.Avatar):
         if hp > self.currHP:
             hp = self.currHP
         self.currHP -= hp
+        if self.healthNumber:
+            self.showHealthNumber()
         health = float(self.currHP) / float(self.maxHP)
         if health > 0.95:
             condition = 0
@@ -909,6 +941,8 @@ class Suit(Avatar.Avatar):
         return
 
     def getLoseActor(self):
+        # its parts now go to the body that falls apart
+        FastBodies.manager.remove(self)
         if base.config.GetBool('want-new-cogs', 0):
             if self.find('**/body'):
                 return self
@@ -951,6 +985,7 @@ class Suit(Avatar.Avatar):
         return
 
     def makeSkeleton(self):
+        FastBodies.manager.clear(self)
         model = 'phase_5/models/char/cog' + str.upper(self.style.body) + '_robot-zero'
         anims = self.generateAnimDict()
         anim = self.getCurrentAnim()
@@ -985,6 +1020,7 @@ class Suit(Avatar.Avatar):
                 dropShadow.reparentTo(self.shadowJoint)
         self.loop(anim)
         self.isSkeleton = 1
+        FastBodies.manager.add(self)
 
     def getHeadParts(self):
         return self.headParts

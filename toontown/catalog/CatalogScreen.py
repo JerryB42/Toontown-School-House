@@ -2,6 +2,7 @@ from panda3d.core import *
 from libotp import *
 from direct.gui.DirectGui import *
 from direct.gui.DirectScrolledList import *
+from toontown.toonbase import GameBalance
 from toontown.toonbase import ToontownGlobals
 from toontown.toontowngui import TTDialog
 from . import CatalogItem
@@ -634,7 +635,7 @@ class CatalogScreen(DirectFrame):
             if item.loyaltyRequirement() != 0:
                 self.loyaltyPanelList.append(CatalogItemPanel.CatalogItemPanel(parent=hidden, item=item, type=CatalogItem.CatalogTypeLoyalty, parentCatalogScreen=self))
             elif item.getEmblemPrices():
-                self.emblemPanelList.append(CatalogItemPanel.CatalogItemPanel(parent=hidden, item=item, type=CatalogItem.CatalogTypeBackOrder, parentCatalogScreen=self))
+                self.emblemPanelList.append(CatalogItemPanel.CatalogItemPanel(parent=hidden, item=item, type=CatalogItem.CatalogTypeBackorder, parentCatalogScreen=self))
             else:
                 self.backPanelList.append(CatalogItemPanel.CatalogItemPanel(parent=hidden, item=item, type=CatalogItem.CatalogTypeBackorder, parentCatalogScreen=self))
 
@@ -994,6 +995,8 @@ class CatalogScreen(DirectFrame):
 
         for friendPair in base.localAvatar.friendsList:
             friendId, flags = friendPair
+            if GameBalance.isBotId(friendId):
+                continue  # Bot Toons have no mailbox.
             handle = base.cr.identifyFriend(friendId)
             if handle and not self.checkFamily(friendId):
                 if hasattr(handle, 'getName'):

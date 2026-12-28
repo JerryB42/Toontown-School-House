@@ -831,7 +831,7 @@ class MagicWordManager(DistributedObject.DistributedObject):
                 response = 'Frame rate forced to %s fps.' % fps
                 base.setFrameRateMeter(1)
             else:
-                response = 'Unknown fps command: ~s' % args[1]
+                response = 'Unknown fps command: ~%s' % args[1]
         if base.frameRateMeter:
             globalClock.setAverageFrameRateInterval(ConfigVariableDouble('average-frame-rate-interval').getValue())
         if response != None:

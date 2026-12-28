@@ -1,4 +1,6 @@
 from direct.gui.DirectGui import *
+from libotp import NametagGlobals
+from panda3d.direct import SmoothMover
 from panda3d.core import *
 from panda3d.physics import *
 from direct.interval.IntervalGlobal import *

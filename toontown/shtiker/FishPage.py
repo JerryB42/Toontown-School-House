@@ -297,4 +297,4 @@ class FishingTrophy(DirectFrame):
         DirectFrame.destroy(self)
 
     def show(self):
-        ShtikerPage.show(self)
+        DirectFrame.show(self)

@@ -36,6 +36,8 @@ class TownBattleToonPanel(DirectFrame):
         self.passNode.hide()
         self.laffMeter = None
         self.whichText = DirectLabel(parent=self, text='', pos=(0.1, 0, -0.08), text_scale=0.05)
+        self.lockedText = DirectLabel(parent=self, relief=None, pos=(0, 0, 0.135), text=TTLocalizer.TownBattleLockedIn, text_scale=0.055, text_fg=(1, 1, 1, 1), text_shadow=(0, 0.35, 0, 1), text_font=ToontownGlobals.getInterfaceFont())
+        self.lockedText.hide()
         self.hide()
         gui.removeNode()
         return
@@ -77,7 +79,7 @@ class TownBattleToonPanel(DirectFrame):
     def updateLaffMeter(self, hp):
         if self.laffMeter:
             self.laffMeter.adjustFace(hp, self.avatar.maxHp)
-        self.setHealthText(hp, maxHp)
+        self.setHealthText(hp, self.avatar.maxHp)
 
     def setValues(self, index, track, level = None, numTargets = None, targetIndex = None, localNum = None):
         self.notify.debug('Toon Panel setValues: index=%s track=%s level=%s numTargets=%s targetIndex=%s localNum=%s' % (index,
@@ -120,6 +122,13 @@ class TownBattleToonPanel(DirectFrame):
         else:
             self.notify.error('Bad track value: %s' % track)
         return
+
+    def setLockedIn(self, lockedIn):
+        self['image_color'] = Vec4(0.25, 0.95, 0.3, 0.95) if lockedIn else Vec4(0.5, 0.9, 0.5, 0.7)
+        if lockedIn:
+            self.lockedText.show()
+        else:
+            self.lockedText.hide()
 
     def determineWhichText(self, numTargets, targetIndex, localNum, index):
         returnStr = ''

@@ -124,7 +124,7 @@ class PathMasterEntity(PathEntity.PathEntity):
             if __dev__:
                 messenger.send(self.getChangeEvent())
         else:
-            PathEntity.notify.warning('invalid pathIndex: %s' % pathIndex)
+            self.notify.warning('invalid pathIndex: %s' % pathIndex)
             self.path = None
         return
 

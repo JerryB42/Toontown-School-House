@@ -375,9 +375,10 @@ QuestsRecoverItemQuestRecoverFromSCString = 'I need to recover %(item)s from %(h
 QuestsRecoverItemQuestString = 'Recover %(item)s from %(holder)s'
 QuestsRecoverItemQuestHolderString = '%(level)s %(holder)d+ %(cogs)s'
 QuestsTrackChoiceQuestHeadline = 'CHOOSE'
-QuestsTrackChoiceQuestSCString = 'I need to choose between %(trackA)s and %(trackB)s.'
+QuestsTrackChoiceQuestSCString = 'I need to choose my next gag track.'
 QuestsTrackChoiceQuestMaybeSCString = 'Maybe I should choose %s.'
-QuestsTrackChoiceQuestString = 'Choose between %(trackA)s and %(trackB)s'
+QuestsTrackChoiceQuestString = 'Choose your next gag track'
+QuestsTrackChoiceQuestObjective = 'Any gag track'
 QuestsFriendQuestHeadline = 'FRIEND'
 QuestsFriendQuestSCString = 'I need to make a friend.'
 QuestsFriendQuestString = 'Make a friend'
@@ -628,7 +629,7 @@ QuestDialogDict = {160: {GREETING: '',
        COMPLETE: 'Hope you have fun ordering things from Penny!\x07I just finished redecorating my house. It looks Toontastic!\x07Keep doing ToonTasks to get more rewards!',
        LEAVING: QuestsDefaultLeaving},
  400: {GREETING: '',
-       QUEST: 'Throw and Squirt are great, but you will need more gags to fight higher level Cogs.\x07When you team up with other Toons against the Cogs, you can combine attacks for even more damage.\x07Try different combinations of gags to see what works best.\x07For your next track, choose between Sound and Toonup.\x07Sound is special because when it hits, it damages all Cogs.\x07Toonup lets you heal other Toons in battle.\x07When you are ready to decide, come back here and choose.',
+       QUEST: 'Throw and Squirt are great, but you will need more gags to fight higher level Cogs.\x07When you team up with other Toons against the Cogs, you can combine attacks for even more damage.\x07Try different combinations of gags to see what works best.\x07For your next track, you can choose any gag track that you do not have yet.\x07When you are ready to decide, come back here and choose.',
        INCOMPLETE_PROGRESS: 'Back so soon?  Okay, are you ready to choose?',
        INCOMPLETE_WRONG_NPC: 'Think about your decision before choosing.',
        COMPLETE: 'Good decision.  Now before you can use those gags, you must train for them.\x07You must complete a series of ToonTasks for training.\x07Each task will give you a single frame of your gag attack animation.\x07When you collect all 15, you can get the Final Gag Training task that will allow you to use your new gags.\x07You can check your progress in the Shticker Book.',
@@ -1892,6 +1893,11 @@ ChatGarblerDuck = ['quack', 'quackity', 'quacky']
 ChatGarblerMonkey = ['ooh', 'ooo', 'ahh']
 ChatGarblerBear = ['growl', 'grrr']
 ChatGarblerPig = ['oink', 'oik', 'snort']
+ChatGarblerRaccoon = ['chitter', 'churr', 'chrrr']
+ChatGarblerFox = ['yip', 'yap', 'ring-ding']
+ChatGarblerFrog = ['ribbit', 'croak', 'rrribbit']
+ChatGarblerElephant = ['toot', 'pawoo', 'prrt']
+ChatGarblerCrocodile = ['snap', 'chomp', 'grumble']
 ChatGarblerDefault = ['blah']
 Bossbot = 'Bossbot'
 Lawbot = 'Lawbot'
@@ -3994,9 +4000,21 @@ DisplaySettingsRevertUser = 'Your previous display settings have been restored.'
 DisplaySettingsRevertFailed = 'The selected display settings do not work on your computer.  Your previous display settings have been restored.'
 OptionsPageCodesTab = 'Enter Code'
 ControlsPageTitle = 'Controls'
+ExtrasPageTitle = 'Extras'
+ExtrasMusic = 'Music volume'
+ExtrasSounds = 'Sound volume'
+ExtrasSwitches = {'task-tracker': 'Pinned ToonTask on the screen',
+ 'task-arrow': 'Arrow to your ToonTask',
+ 'task-done': 'ToonTask done message',
+ 'cog-health': 'Cog health numbers',
+ 'gag-preview': 'Chance to hit on gags',
+ 'name-arrows': 'Names at the screen edge'}
+ExtrasHint = 'Hold %s to sprint. Hold %s to skip talking.'
+TalkSkipHint = 'Hold %s to skip'
 ControlsSections = {'moving': 'Moving',
  'camera': 'Camera',
- 'other': 'Other Keys'}
+ 'other': 'Other Keys',
+ 'pages': 'Book Pages'}
 ControlsActions = {'forward': 'Walk forward',
  'back': 'Walk back',
  'turn-left': 'Turn left',
@@ -4005,6 +4023,7 @@ ControlsActions = {'forward': 'Walk forward',
  'step-right': 'Step right',
  'jump': 'Jump, throw, fire',
  'auto-run': 'Keep running',
+ 'sprint': 'Sprint (hold)',
  'camera-view': 'Next camera view',
  'look-up': 'Look up',
  'look-down': 'Look down',
@@ -4016,7 +4035,21 @@ ControlsActions = {'forward': 'Walk forward',
  'friends': 'Friends list',
  'chat': 'Open chat',
  'pie': 'Throw a pie',
- 'screenshot': 'Take a screenshot'}
+ 'screenshot': 'Take a screenshot',
+ 'page-options': 'Options',
+ 'page-district': 'Districts',
+ 'page-map': 'Map',
+ 'page-gags': 'Gags',
+ 'page-tasks': 'ToonTasks',
+ 'page-training': 'Gag Training',
+ 'page-cogs': 'Cog Gallery',
+ 'page-fish': 'Fishing',
+ 'page-kart': 'Kart',
+ 'page-disguise': 'Cog Disguises',
+ 'page-sos': 'SOS Toons',
+ 'page-garden': 'Gardening',
+ 'page-golf': 'Golf',
+ 'page-events': 'Events'}
 ControlsKeyNames = {'arrow_up': 'Up Arrow',
  'arrow_down': 'Down Arrow',
  'arrow_left': 'Left Arrow',
@@ -4039,6 +4072,8 @@ ControlsMouseCamera = 'Mouse camera'
 ControlsMouseSpeed = 'Mouse speed'
 ControlsMouseFlip = 'Flip up and down'
 ControlsHelp = 'Click a key to change it. Every action can have two keys.'
+ControlsPagesHelp = 'Pick a key for a page, and it opens your Shticker Book right there. Press it again to close the book.'
+BookPageMissing = 'You do not have that page in your Shticker Book yet.'
 ControlsAsk = 'Press the new key for "%s". Backspace clears it, and Escape keeps it as it was.'
 ControlsCleared = '"%s" has one key less now.'
 ControlsNotAllowed = '%s has a fixed job in the game. Pick another key.'
@@ -4063,6 +4098,7 @@ CdrResultAlreadyInTrunk = "You've already received this item. Check your trunk t
 CdrResultAlreadyBeingWorn = "You've already received this item, and you are wearing it!"
 CdrResultAlreadyReceived = "You've already received this item."
 CdrResultGardenAlreadyStarted = "You already have a garden started. Check your estate to confirm."
+CdrResultGardenNotStarted = "We're sorry. You need to start a garden first, then enter your code again."
 CdrResultGardenSkillTooLow = "We're sorry. Your garden skill is too low, try again another time."
 CdrResultTooManyFails = "We're sorry. You've tried to enter an incorrect code too many times. Please try again after some time."
 CdrResultServiceUnavailable = "We're sorry. This feature is temporarily unavailable. Please try again during your next login."
@@ -4075,6 +4111,36 @@ TrackPageFilmTitle = '%s\nTraining\nFilm'
 TrackPageDone = 'FIN'
 QuestPageToonTasks = 'ToonTasks'
 QuestPageChoose = 'Choose'
+TaskHelperRide = 'Ride the Trolley'
+GagSetsRefill = 'Refill my usual gags'
+GagSetsNames = ('Streets', 'Buildings', 'Extra')
+GagSetsSave = 'Save'
+GagSetsNothing = 'You have no gags to save yet.'
+GagSetsSaved = 'Your gags are saved as "%s".'
+GagSetsNoBeans = 'You are out of jellybeans.'
+GagSetsHaveAll = 'You already have all of these gags.'
+GagSetsBought = 'You bought %d gags.'
+GagSetsBoughtOne = 'You bought 1 gag.'
+GagSetsPutBack = '%d other gags went back to make room.'
+GagSetsNotAll = 'Not all of them, for lack of beans or room.'
+TaskHelperDone = 'ToonTask done!'
+TaskHelperGoBack = 'Go back to %s'
+TaskHelperVisit = 'Visit %s'
+TaskHelperBring = '%s to %s'
+TaskHelperCount = '%d of %d'
+TaskHelperHQOfficer = 'an HQ Officer'
+TaskHelperAnywhere = 'Anywhere'
+TaskHelperTrolley = 'The Trolley'
+TaskHelperOutside = 'Outside'
+TaskHelperFishing = 'Fishing spot'
+TaskHelperCogBuilding = 'Cog Building'
+TaskTeleportHint = 'Click a ToonTask to teleport there. Pin one to keep it on your screen.'
+TaskPin = 'Pin'
+TaskPinned = 'Pinned'
+TaskTeleportAsk = 'Teleport to %s for this ToonTask?'
+TaskTeleportNotYet = 'You can not teleport to %s yet.'
+TaskTeleportHere = 'You are already in the right place for this ToonTask.'
+TaskTeleportAnywhere = 'You can work on this ToonTask anywhere.'
 QuestPageLocked = 'Locked'
 QuestPageDestination = '%s\n%s\n%s'
 QuestPageNameAndDestination = '%s\n%s\n%s\n%s'
@@ -4214,11 +4280,15 @@ KartShtikerNo = 'No %s Accessory'
 QuestChoiceGuiCancel = lCancel
 TrackChoiceGuiChoose = 'Choose'
 TrackChoiceGuiCancel = lCancel
-TrackChoiceGuiHEAL = 'Toonup lets you heal other Toons in battle.'
-TrackChoiceGuiTRAP = 'Traps are powerful gags that must be used with Lure.'
-TrackChoiceGuiLURE = 'Use Lure to stun Cogs or draw them into traps.'
-TrackChoiceGuiSOUND = 'Sound gags affect all Cogs, but are not very powerful.'
-TrackChoiceGuiDROP = 'Drop gags do lots of damage, but are not very accurate.'
+TrackChoiceGuiTitle = 'Pick your next gag track!'
+TrackChoiceGuiHeals = 'Heals'
+TrackChoiceGuiDamage = 'Damage'
+TrackChoiceGuiAccuracy = 'Accuracy'
+TrackChoiceGuiHEAL = 'Toon-Up heals the other Toons in a fight.'
+TrackChoiceGuiTRAP = 'Traps are powerful, but they need Lure to work.'
+TrackChoiceGuiLURE = 'Lure stuns Cogs, or pulls them into traps.'
+TrackChoiceGuiSOUND = 'Sound hits all the Cogs at once, but not very hard.'
+TrackChoiceGuiDROP = 'Drop does the most damage, but misses more often.'
 EmotePageTitle = 'Expressions / Emotions'
 EmotePageDance = 'You have built the following dance sequence:'
 EmoteJump = 'Jump'
@@ -4256,6 +4326,10 @@ InventorySOS = 'SOS'
 InventoryPass = 'PASS'
 InventoryFire = 'FIRE'
 InventoryClickToAttack = 'Click a\ngag to\nattack'
+InventoryNowLockIn = 'Now\npress\nLOCK-IN'
+InventoryLockIn = 'LOCK-IN'
+InventoryChance = '%d%%'
+InventoryChances = '%d-%d%%'
 InventoryDamageBonus = '(+%d)'
 NPCForceAcknowledgeMessage = "You must ride the trolley before leaving.\n\n\n\n\n\n\n\n\nYou can find the trolley next to the Gag Shop."
 NPCForceAcknowledgeMessage2 = 'You must return to Toon Headquarters before leaving.\n\n\n\n\n\n\n\n\n\nToon Headquarters is located near the center of the playground.'
@@ -4464,6 +4538,8 @@ TownBattleHealthText = '%(hitPoints)s/%(maxHit)s'
 TownBattleWaitTitle = 'Waiting for\nother players...'
 TownSoloBattleWaitTitle = 'Please wait...'
 TownBattleWaitBack = 'BACK'
+SuitHealthNumber = '%d/%d'
+TownBattleLockedIn = 'LOCKED IN'
 TownBattleSOSPetSearchTitle = 'Searching for doodle\n%s...'
 TownBattleSOSPetInfoTitle = '%s is %s'
 TownBattleSOSPetInfoOK = lOK
@@ -4858,7 +4934,12 @@ AnimalToSpecies = {'dog': 'Dog',
  'duck': 'Duck',
  'monkey': 'Monkey',
  'bear': 'Bear',
- 'pig': 'Pig'}
+ 'pig': 'Pig',
+ 'raccoon': 'Raccoon',
+ 'fox': 'Fox',
+ 'frog': 'Frog',
+ 'elephant': 'Elephant',
+ 'crocodile': 'Crocodile'}
 NameTooLong = 'That name is too long. Please try again.'
 ToonAlreadyExists = 'You already have a toon named %s!'
 NameAlreadyInUse = 'That name is already used!'
@@ -9175,3 +9256,52 @@ AccessoriesPageBackpack = 'Backpack IDs'
 AccessoriesPageShoes = 'Shoes IDs'
 TeleportGUITitle = 'Teleport'
 TeleportGUITeleport = 'Go!'
+BotOrderWords = {30500: 'Follow me!',
+ 30501: 'Stop following me.',
+ 30502: 'Wait here.',
+ 30503: 'Help me fight!',
+ 30504: 'Go fight a Cog!',
+ 30505: "Let's do a Cog building!",
+ 30506: "Let's ride the trolley!",
+ 30507: 'Do a dance!',
+ 30508: 'Play Toon-Up gags!',
+ 30509: 'Play Trap gags!',
+ 30510: 'Play Lure gags!',
+ 30511: 'Play Sound gags!',
+ 30512: 'Play Throw gags!',
+ 30513: 'Play Squirt gags!',
+ 30514: 'Play Drop gags!',
+ 30515: 'Play what I play!',
+ 30516: 'Play any gags you like!',
+ 30520: "Okay, I'm right behind you!",
+ 30521: 'Okay, see you around!',
+ 30522: "Okay, I'll wait right here.",
+ 30523: "I'm coming to your fight!",
+ 30524: "You're not in a fight, so I'll just come along.",
+ 30525: "Your fight is full. I'll stay close!",
+ 30526: "I'm already fighting with you!",
+ 30527: "I'll get that Cog!",
+ 30528: "I don't see a Cog that I can fight.",
+ 30529: 'Come with me, I know a Cog building!',
+ 30530: "There's no Cog building here.",
+ 30531: "Let's go to the trolley!",
+ 30532: "There's no trolley here.",
+ 30533: "I'm in a fight. I'll do it right after!",
+ 30534: "I'm busy. I'll do it as soon as I'm done!",
+ 30535: "I'm on my way!",
+ 30536: "I can't get to where you are.",
+ 30537: "I'm not with you right now.",
+ 30538: 'I need more Laff points before I can fight.',
+ 30540: "Okay, I'll play Toon-Up!",
+ 30541: "Okay, I'll play Trap!",
+ 30542: "Okay, I'll play Lure!",
+ 30543: "Okay, I'll play Sound!",
+ 30544: "Okay, I'll play Throw!",
+ 30545: "Okay, I'll play Squirt!",
+ 30546: "Okay, I'll play Drop!",
+ 30547: "Okay, I'll play what you play!",
+ 30548: "Okay, I'll play what fits best!",
+ 30549: "I don't have that kind of gag, so I'll play something else.",
+ 30550: "I'm all out of those, so I'll play something else for now."}
+BotGagMenu = 'GAGS TO PLAY'
+OL.SpeedChatStaticText.update(BotOrderWords)

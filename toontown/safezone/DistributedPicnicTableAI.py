@@ -136,30 +136,26 @@ class DistributedPicnicTableAI(DistributedNodeAI):
     def requestPickedGame(self, gameNum):
         avId = self.air.getAvatarIdFromSender()
         if self.hasPicked == False and avId in self.allowPickers:
-            self.hasPicked = True
-            numPickers = len(self.allowPickers)
-            self.allowPickers = []
             self.pickGame(gameNum)
             if self.game:
+                self.hasPicked = True
+                numPickers = len(self.allowPickers)
+                self.allowPickers = []
                 for x in range(numPickers):
                     self.game.informGameOfPlayer()
 
     def pickGame(self, gameNum):
-        x = 0
-        for x in self.seats:
-            if x != None:
-                x += 1
-
+        numPlayers = self.countFullSeats()
         if gameNum == 1:
             if simbase.config.GetBool('want-chinese', 0):
                 self.game = DistributedChineseCheckersAI.DistributedChineseCheckersAI(self.air, self.doId, 'chinese', self.getX(), self.getY(), self.getZ() + 2.83, self.getH(), self.getP(), self.getR())
                 self.sendUpdate('setZone', [self.game.zoneId])
         elif gameNum == 2:
-            if x <= 2:
+            if numPlayers <= 2:
                 if simbase.config.GetBool('want-checkers', 0):
                     self.game = DistributedCheckersAI.DistributedCheckersAI(self.air, self.doId, 'checkers', self.getX(), self.getY(), self.getZ() + 2.83, self.getH(), self.getP(), self.getR())
                     self.sendUpdate('setZone', [self.game.zoneId])
-        elif x <= 2:
+        elif numPlayers <= 2:
             if simbase.config.GetBool('want-findfour', 0):
                 self.game = DistributedFindFourAI.DistributedFindFourAI(self.air, self.doId, 'findFour', self.getX(), self.getY(), self.getZ() + 2.83, self.getH(), self.getP(), self.getR())
                 self.sendUpdate('setZone', [self.game.zoneId])
@@ -167,7 +163,8 @@ class DistributedPicnicTableAI(DistributedNodeAI):
 
     def requestZone(self):
         avId = self.air.getAvatarIdFromSender()
-        self.sendUpdateToAvatarId(avId, 'setZone', [self.game.zoneId])
+        if self.game:
+            self.sendUpdateToAvatarId(avId, 'setZone', [self.game.zoneId])
 
     def requestGameZone(self):
         if self.hasPicked == True:
@@ -213,6 +210,8 @@ class DistributedPicnicTableAI(DistributedNodeAI):
                 self.sendUpdateToAvatarId(avId, 'emptySlot', [avId, 255, globalClockDelta.getRealNetworkTime()])
         else:
             self.seats[seatIndex] = None
+            if avId in self.allowPickers:
+                self.allowPickers.remove(avId)
             self.ignore(self.air.getAvatarExitEvent(avId))
             self.sendUpdate('emptySlot', [avId, seatIndex, globalClockDelta.getRealNetworkTime()])
             self.getTableState()
@@ -240,11 +239,12 @@ class DistributedPicnicTableAI(DistributedNodeAI):
             pass
         else:
             self.seats[seatIndex] = None
+            if avId in self.allowPickers:
+                self.allowPickers.remove(avId)
             self.ignore(self.air.getAvatarExitEvent(avId))
             if self.game:
                 self.game.informGameOfPlayerLeave()
                 self.game.handlePlayerExit(avId)
-                self.hasPicked = False
             self.getTableState()
             numActive = 0
             for x in self.seats:
@@ -256,6 +256,8 @@ class DistributedPicnicTableAI(DistributedNodeAI):
                 self.game.requestDelete()
                 self.game = None
                 self.gameDoId = None
+                self.hasPicked = False
+                self.isAccepting = True
         return
 
     def informGameOfPlayerExit(self, avId):
@@ -264,7 +266,8 @@ class DistributedPicnicTableAI(DistributedNodeAI):
     def handleGameOver(self):
         for x in self.observers:
             self.acceptExiter(x)
-            self.observers.remove(x)
+
+        self.observers = []
 
         if self.game:
             self.game.playersObserving = []

@@ -46,6 +46,11 @@ class TownBattle(StateData.StateData):
          (-1, 0, 0),
          (-1, 0, 0),
          (-1, 0, 0)]
+        self.cogs = []
+        self.picked = False  # A gag is picked, and it is not locked in yet.
+        self.pickedTarget = None  # The Cog or Toon that it is for.
+        self.chosenAttacks = None
+        self.lockedIn = []
         self.fsm = ClassicFSM.ClassicFSM('TownBattle', [
             State.State('Off',
                 self.enterOff,
@@ -259,6 +264,7 @@ class TownBattle(StateData.StateData):
          tracks,
          levels,
          targets))
+        self.chosenAttacks = (battleIndices, tracks, levels, targets)
         for i in range(4):
             if battleIndices[i] == -1:
                 pass
@@ -278,6 +284,8 @@ class TownBattle(StateData.StateData):
                         target = -2
                     else:
                         target = targets[i]
+                        if target == -1:
+                            numTargets = None
                 else:
                     numTargets = self.numCogs
                     if self.__isGroupAttack(tracks[i], levels[i]):
@@ -289,6 +297,60 @@ class TownBattle(StateData.StateData):
                 self.toonPanels[battleIndices[i]].setValues(battleIndices[i], tracks[i], levels[i], numTargets, target, self.localNum)
 
         return
+
+    def updateLockedIn(self, battleIndices):
+        self.lockedIn = battleIndices
+        for i, toonPanel in enumerate(self.toonPanels):
+            toonPanel.setLockedIn(i in battleIndices)
+
+    # ---- the gag that is picked, but not locked in
+
+    def __isSingle(self):
+        return not self.__isGroupAttack(self.track, self.level)
+
+    def __targets(self):
+        return self.toons if self.track == HEAL_TRACK else [cog.doId for cog in self.cogs]
+
+    def __pick(self, target):
+        """Shows everybody the gag. The target is None while the player still has to choose one."""
+        self.target = target or 0
+        self.picked = target is not None
+        targets = self.__targets()
+        self.pickedTarget = targets[target] if self.picked and self.__isSingle() and target < len(targets) else None
+        base.localAvatar.inventory.showPick(self.track, self.level, self.picked)
+        messenger.send(self.battleEvent, [{'mode': 'Pick', 'track': self.track, 'level': self.level, 'target': -1 if target is None else target}])
+
+    def clearPick(self):
+        self.picked = False
+        self.pickedTarget = None
+        self.track = -1
+        self.level = -1
+        self.target = 0
+        base.localAvatar.inventory.showPick(None, None, False)
+
+    def unPick(self):
+        self.clearPick()
+        messenger.send(self.battleEvent, [{'mode': 'UnAttack'}])
+
+    def __checkPick(self):
+        """Toons and Cogs came or went, so the target can have another place in the row, or be gone."""
+        if not self.picked:
+            return
+        targets = self.__targets()
+        if self.pickedTarget in targets:
+            self.target = targets.index(self.pickedTarget)
+        elif self.pickedTarget is not None or self.track == HEAL_TRACK and self.numToons < 2:
+            self.unPick()
+
+    def lockIn(self):
+        """From now on the picked gag counts. False when there is none."""
+        if not self.picked:
+            return False
+        self.picked = False
+        response = {'mode': 'Attack', 'track': self.track, 'level': self.level, 'target': self.target}
+        self.fsm.request('AttackWait')
+        messenger.send(self.battleEvent, [response])
+        return True
 
     def chooseDefaultTarget(self):
         if self.track > -1:
@@ -314,6 +376,7 @@ class TownBattle(StateData.StateData):
          (-1, 0, 0),
          (-1, 0, 0)]
         self.target = 0
+        self.chosenAttacks = None
         if hasattr(self, 'timer'):
             self.timer.hide()
         return None
@@ -322,9 +385,8 @@ class TownBattle(StateData.StateData):
         if self.isLoaded:
             self.__enterPanels(self.numToons, self.localNum)
         self.timer.show()
-        self.track = -1
-        self.level = -1
-        self.target = 0
+        self.clearPick()
+        self.updateLockedIn([])
         return None
 
     def enterAttack(self):
@@ -333,6 +395,8 @@ class TownBattle(StateData.StateData):
         for toonPanel in self.toonPanels:
             toonPanel.setValues(0, BattleBase.NO_ATTACK)
 
+        if self.chosenAttacks:
+            self.updateChosenAttacks(*self.chosenAttacks)
         return None
 
     def exitAttack(self):
@@ -349,48 +413,25 @@ class TownBattle(StateData.StateData):
             self.toonPanels[self.localNum].setValues(self.localNum, self.track, self.level)
             if self.track == HEAL_TRACK:
                 if self.__isGroupHeal(self.level):
-                    response = {}
-                    response['mode'] = 'Attack'
-                    response['track'] = self.track
-                    response['level'] = self.level
-                    response['target'] = self.target
-                    messenger.send(self.battleEvent, [response])
-                    self.fsm.request('AttackWait')
+                    self.__pick(0)
                 elif self.numToons == 3 or self.numToons == 4:
+                    self.__pick(None)
                     self.fsm.request('ChooseToon')
                 elif self.numToons == 2:
-                    response = {}
-                    response['mode'] = 'Attack'
-                    response['track'] = self.track
-                    response['level'] = self.level
-                    if self.localNum == 0:
-                        response['target'] = 1
-                    elif self.localNum == 1:
-                        response['target'] = 0
-                    else:
-                        self.notify.error('Bad localNum value: %s' % self.localNum)
-                    messenger.send(self.battleEvent, [response])
-                    self.fsm.request('AttackWait')
+                    self.__pick(1 - self.localNum)
                 else:
-                    self.notify.error('Heal was chosen when number of toons is %s' % self.numToons)
+                    # The last of the others just left.
+                    self.notify.warning('Heal was chosen when number of toons is %s' % self.numToons)
+                    self.unPick()
             elif self.__isCogChoiceNecessary():
                 self.notify.debug('choice needed')
                 self.fsm.request('ChooseCog')
-                response = {}
-                response['mode'] = 'Attack'
-                response['track'] = self.track
-                response['level'] = self.level
-                response['target'] = -1
-                messenger.send(self.battleEvent, [response])
+                self.__pick(None)
             else:
                 self.notify.debug('no choice needed')
-                self.fsm.request('AttackWait')
-                response = {}
-                response['mode'] = 'Attack'
-                response['track'] = self.track
-                response['level'] = self.level
-                response['target'] = 0
-                messenger.send(self.battleEvent, [response])
+                self.__pick(0)
+        elif mode == 'LockIn':
+            self.lockIn()
         elif mode == 'Run':
             self.fsm.request('Run')
         elif mode == 'SOS':
@@ -398,6 +439,7 @@ class TownBattle(StateData.StateData):
         elif mode == 'Fire':
             self.fsm.request('Fire')
         elif mode == 'Pass':
+            self.clearPick()
             response = {}
             response['mode'] = 'Pass'
             response['id'] = -1
@@ -453,6 +495,9 @@ class TownBattle(StateData.StateData):
         self.toons = toonIds
         self.numToons = len(toons)
         self.localNum = toons.index(base.localAvatar)
+        self.cogs = list(cogs)
+        base.localAvatar.inventory.setBattleCogs(self.cogs, luredIndices)
+        self.__checkPick()
         currStateName = self.fsm.getCurrentState().getName()
         if resetActivateMode:
             self.__enterPanels(self.numToons, self.localNum)
@@ -481,17 +526,12 @@ class TownBattle(StateData.StateData):
     def __handleChooseCogPanelDone(self, doneStatus):
         mode = doneStatus['mode']
         if mode == 'Back':
+            self.unPick()
             self.fsm.request('Attack')
         elif mode == 'Avatar':
             self.cog = doneStatus['avatar']
-            self.target = self.cog
-            self.fsm.request('AttackWait')
-            response = {}
-            response['mode'] = 'Attack'
-            response['track'] = self.track
-            response['level'] = self.level
-            response['target'] = self.cog
-            messenger.send(self.battleEvent, [response])
+            self.fsm.request('Attack')
+            self.__pick(self.cog)
         else:
             self.notify.warning('unknown mode: %s' % mode)
 
@@ -506,17 +546,12 @@ class TownBattle(StateData.StateData):
     def __handleAttackWaitBack(self, doneStatus):
         mode = doneStatus['mode']
         if mode == 'Back':
-            if self.track == HEAL_TRACK:
-                self.fsm.request('Attack')
-            elif self.track == BattleBase.NO_ATTACK:
-                self.fsm.request('Attack')
-            elif self.__isCogChoiceNecessary():
-                self.fsm.request('ChooseCog')
-            else:
-                self.fsm.request('Attack')
+            self.fsm.request('Attack')
             response = {}
             response['mode'] = 'UnAttack'
             messenger.send(self.battleEvent, [response])
+            if self.track > -1:
+                self.__pick(self.target)
         else:
             self.notify.error('unknown mode: %s' % mode)
 
@@ -534,17 +569,12 @@ class TownBattle(StateData.StateData):
     def __handleChooseToonPanelDone(self, doneStatus):
         mode = doneStatus['mode']
         if mode == 'Back':
+            self.unPick()
             self.fsm.request('Attack')
         elif mode == 'Avatar':
             self.toon = doneStatus['avatar']
-            self.target = self.toon
-            self.fsm.request('AttackWait', [self.toon])
-            response = {}
-            response['mode'] = 'Attack'
-            response['track'] = self.track
-            response['level'] = self.level
-            response['target'] = self.toon
-            messenger.send(self.battleEvent, [response])
+            self.fsm.request('Attack')
+            self.__pick(self.toon)
         else:
             self.notify.warning('unknown mode: %s' % mode)
 
@@ -579,7 +609,7 @@ class TownBattle(StateData.StateData):
             self.fsm.request('Attack')
         elif mode == 'Avatar':
             self.cog = doneStatus['avatar']
-            self.target = self.cog
+            self.clearPick()
             self.fsm.request('AttackWait')
             response = {}
             response['mode'] = 'Fire'
@@ -603,6 +633,7 @@ class TownBattle(StateData.StateData):
         mode = doneStatus['mode']
         if mode == 'Friend':
             doId = doneStatus['friend']
+            self.clearPick()
             response = {}
             response['mode'] = 'SOS'
             response['id'] = doId
@@ -614,6 +645,7 @@ class TownBattle(StateData.StateData):
             self.fsm.request('SOSPetSearch')
         elif mode == 'NPCFriend':
             doId = doneStatus['friend']
+            self.clearPick()
             response = {}
             response['mode'] = 'NPCSOS'
             response['id'] = doId
@@ -662,6 +694,7 @@ class TownBattle(StateData.StateData):
     def __handleSOSPetInfoPanelDone(self, doneStatus):
         mode = doneStatus['mode']
         if mode == 'OK':
+            self.clearPick()
             response = {}
             response['mode'] = 'PETSOS'
             response['id'] = self.petId

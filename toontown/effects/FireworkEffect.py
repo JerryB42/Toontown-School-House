@@ -104,7 +104,7 @@ class FireworkEffect(NodePath):
             
             if self.trailTypeId is None:
                 # if trail is not needed, use velocity as explosion's position
-                self.effectNode.setPos(self.velocity)
+                self.effectsNode.setPos(self.velocity)
                 self.trailEffectsIval = Wait(self.burstDelay)
                 return self.trailEffectsIval
             

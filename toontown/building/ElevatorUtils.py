@@ -2,6 +2,7 @@ from panda3d.core import *
 from direct.interval.IntervalGlobal import *
 from .ElevatorConstants import *
 from toontown.toonbase import ToontownGlobals
+from toontown.toonbase import WideScreen
 
 def getLeftClosePoint(type):
     width = ElevatorData[type]['width']
@@ -92,6 +93,7 @@ def getCloseInterval(distObj, leftDoor, rightDoor, closeSfx, finalCloseSfx, type
 
 
 def getRideElevatorInterval(type = ELEVATOR_NORMAL):
+    WideScreen.extendElevator(camera.getParent())
     if type == ELEVATOR_VP or type == ELEVATOR_CFO or type == ELEVATOR_CJ:
         yValue = 30
         zMin = 7.8
@@ -106,9 +108,9 @@ def getRideElevatorInterval(type = ELEVATOR_NORMAL):
      ELEVATOR_CFO,
      ELEVATOR_CJ,
      ELEVATOR_BB):
-        base.camLens.setFov(ToontownGlobals.CogHQCameraFov)
+        base.camLens.setMinFov(ToontownGlobals.CogHQCameraFov / (4. / 3.))
         ival = Sequence(Wait(0.5), LerpPosInterval(camera, 0.5, Point3(0, yValue, zMin), startPos=Point3(0, yValue, zMid), blendType='easeOut'), LerpPosInterval(camera, 0.5, Point3(0, yValue, zMid), startPos=Point3(0, yValue, zMin)), Wait(1.0), LerpPosInterval(camera, 0.5, Point3(0, yValue, zMax), startPos=Point3(0, yValue, zMid), blendType='easeOut'), LerpPosInterval(camera, 1.0, Point3(0, yValue, zMid), startPos=Point3(0, yValue, zMax)))
     else:
-        base.camLens.setFov(ToontownGlobals.DefaultCameraFov)
+        base.camLens.setMinFov(ToontownGlobals.DefaultCameraFov / (4. / 3.))
         ival = Sequence(Wait(0.5), LerpPosInterval(camera, 0.5, Point3(0, 14, 3.8), startPos=Point3(0, 14, 4), blendType='easeOut'), LerpPosInterval(camera, 0.5, Point3(0, 14, 4), startPos=Point3(0, 14, 3.8)), Wait(1.0), LerpPosInterval(camera, 0.5, Point3(0, 14, 4.2), startPos=Point3(0, 14, 4), blendType='easeOut'), LerpPosInterval(camera, 1.0, Point3(0, 14, 4), startPos=Point3(0, 14, 4.2)))
     return ival

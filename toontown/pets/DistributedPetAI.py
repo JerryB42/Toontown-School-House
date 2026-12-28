@@ -139,7 +139,9 @@ class DistributedPetAI(DistributedSmoothNodeAI.DistributedSmoothNodeAI, PetLooke
             if __dev__:
                 pass
             self.inEstate = 1
-            self.estateZones = simbase.air.estateMgr.getEstateZones(self.estateOwnerId)
+            # The houses belong to the estate. Going into one is not leaving:
+            self.estateZones = (simbase.air.estateMgr.getEstateZones(self.estateOwnerId)
+                                + simbase.air.estateMgr.getEstateHouseZones(self.estateOwnerId))
         else:
             self.inEstate = 0
             self.estateZones = []
@@ -576,8 +578,6 @@ class DistributedPetAI(DistributedSmoothNodeAI.DistributedSmoothNodeAI, PetLooke
             myOldStackTrace = 'No Trace'
             if hasattr(self, 'doId'):
                 myDoId = self.doId
-            if task:
-                myTaskName = task.name
             if hasattr(self, 'destroyDoStackTrace'):
                 myOldStackTrace = self.destroyDoStackTrace.trace
             simbase.air.writeServerEvent('Pet RequestDelete duplicate', myDoId, 'from task %s' % myTaskName)
@@ -777,6 +777,9 @@ class DistributedPetAI(DistributedSmoothNodeAI.DistributedSmoothNodeAI, PetLooke
             self.startLockPetMove(avatar.doId)
             self.brain.observe(PetObserve.PetActionObserve(PetObserve.Actions.FEED, avatar.doId))
             self.feedLogger.addEvent()
+        else:
+            self.sendClearMovie()
+            self.freeAvatar(avatar.doId)
 
     def scratch(self, avatar):
         self.startLockPetMove(avatar.doId)
@@ -1007,8 +1010,12 @@ class DistributedPetAI(DistributedSmoothNodeAI.DistributedSmoothNodeAI, PetLooke
         return sum / 3.0
 
     def __lockPetMoveTask(self, avId):
-        if not hasattr(self, 'air') or avId not in self.air.doId2do:
-            self.notify.warning('avId: %s gone or self deleted!' % avId)
+        if not self.air:
+            return Task.done
+        if avId not in self.air.doId2do:
+            self.notify.warning('avId: %s gone!' % avId)
+            self.lockMover.removeImpulse('LockTarget')
+            self.disableLockMover()
             return Task.done
         av = self.air.doId2do.get(avId)
         dist = av.getDistance(self)

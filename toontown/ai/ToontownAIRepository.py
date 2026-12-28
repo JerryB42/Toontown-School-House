@@ -7,6 +7,7 @@ from panda3d.core import *
 from panda3d.toontown import *
 
 from otp.ai.AIZoneData import AIZoneDataStore
+from otp.ai.BanManagerAI import BanManagerAI
 from otp.ai.TimeManagerAI import TimeManagerAI
 from otp.distributed.OtpDoGlobals import *
 from otp.friends.FriendManagerAI import FriendManagerAI
@@ -131,6 +132,8 @@ class ToontownAIRepository(ToontownInternalRepository):
         self.estateMgr = None
         self.magicWordManager = None
         self.deliveryManager = None
+        self.banManager = BanManagerAI()
+        self.cogSuitMessageSent = False
         self.defaultAccessLevel = OTPGlobals.AccessLevelName2Int.get('TTOFF_DEVELOPER')
 
     def getTrackClsends(self):

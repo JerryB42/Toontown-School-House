@@ -48,6 +48,17 @@ def getMasterNametagsActive():
     return _master_nametags_active
 
 
+_names_2d_on = True
+
+
+def setNames2dOn(names_2d_on):
+    """Whether the names of what is out of sight show up at the edge of the screen. What they say always does."""
+    global _names_2d_on
+    global _margin_prop_seq
+    _names_2d_on = names_2d_on
+    _margin_prop_seq += 1
+
+
 _min_2d_alpha = 0.0
 
 

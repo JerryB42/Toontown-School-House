@@ -2790,7 +2790,7 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
         def setKartDNA(self, kartDNA):
             self.b_setKartBodyType(kartDNA[KartDNA.bodyType])
             self.b_setKartBodyColor(kartDNA[KartDNA.bodyColor])
-            self.b_setKartAccColor(kartDNA[KartDNA.accColor])
+            self.b_setKartAccessoryColor(kartDNA[KartDNA.accColor])
             self.b_setKartEngineBlockType(kartDNA[KartDNA.ebType])
             self.b_setKartSpoilerType(kartDNA[KartDNA.spType])
             self.b_setKartFrontWheelWellType(kartDNA[KartDNA.fwwType])
@@ -3656,11 +3656,11 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
             self.notify.warning("how did this happen, planting an item you don't own")
             return response
         if estateOwnerDoId:
-            estate = simbase.air.estateMgr.estate.get(estateOwnerDoId)
-            if estate and hasattr(estate, 'avIdList'):
-                ownerIndex = estate.avIdList.index(estateOwnerDoId)
-                if ownerIndex >= 0:
-                    estate.doEpochNow(onlyForThisToonIndex=ownerIndex)
+            house = self.air.doId2do.get(self.getHouseId())
+            if house and house.gardenManager:
+                garden = house.gardenManager.gardens.get(self.doId)
+                if garden:
+                    garden.fertilize()
                     self.removeGardenItem(special, 1)
                     response = 'success'
                     self.air.writeServerEvent('garden_fertilizer', self.doId, '')
@@ -3688,9 +3688,6 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
         senderId = self.air.getAvatarIdFromSender()
         eventStr = 'senderId=%s ' % senderId
         eventStr += eventName
-        strSearch = re.compile('AvatarHackWarning! nodename')
-        if strSearch.search(eventName, 0, 100):
-            self.air.district.recordSuspiciousEventData(len(eventStr))
         self.air.writeServerEvent('suspicious', self.doId, eventStr)
         if simbase.config.GetBool('want-ban-setSCSinging', True):
             if 'invalid msgIndex in setSCSinging:' in eventName:

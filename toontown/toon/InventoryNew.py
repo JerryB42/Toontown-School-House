@@ -7,6 +7,7 @@ from toontown.quest import BlinkingArrows
 from direct.interval.IntervalGlobal import *
 from direct.directnotify import DirectNotifyGlobal
 from toontown.toonbase import ToontownGlobals
+from toontown.battle import SuitBattleGlobals
 from otp.otpbase import OTPGlobals
 
 class InventoryNew(InventoryBase.InventoryBase, DirectFrame):
@@ -30,8 +31,12 @@ class InventoryNew(InventoryBase.InventoryBase, DirectFrame):
     UnpressableShadowBuffedColor = Vec4(1, 1, 1, 0.3)
     TrackYOffset = 0.0
     TrackYSpacing = -0.12
-    ButtonXOffset = -0.31
-    ButtonXSpacing = 0.18
+    ButtonXOffset = -0.262
+    ButtonXSpacing = 0.165
+    ButtonScale = 0.88
+    NameX = -0.79
+    NameZ = 0.012
+    NameAloneZ = -0.014
 
     def __init__(self, toon, invStr = None, ShowSuperGags = 1):
         InventoryBase.InventoryBase.__init__(self, toon, invStr)
@@ -50,6 +55,9 @@ class InventoryNew(InventoryBase.InventoryBase, DirectFrame):
         self.propAndOrganicBonusStack = base.config.GetBool('prop-and-organic-bonus-stack', 0)
         self.propBonusIval = Parallel()
         self.activateMode = 'book'
+        self.battleCogs = []
+        self.luredCogs = []
+        self.pickMark = None
         self.load()
         self.hide()
         return
@@ -80,7 +88,7 @@ class InventoryNew(InventoryBase.InventoryBase, DirectFrame):
 
     def show(self):
         if self.tutorialFlag:
-            self.tutArrows.arrowsOn(-0.43, -0.12, 180, -0.43, -0.24, 180, onTime=1.0, offTime=0.2)
+            self.tutArrows.arrowsOn(-0.325, -0.13, 180, -0.325, -0.25, 180, onTime=1.0, offTime=0.2)
             if self.numItem(THROW_TRACK, 0) == 0:
                 self.tutArrows.arrow1.reparentTo(hidden)
             else:
@@ -187,7 +195,6 @@ class InventoryNew(InventoryBase.InventoryBase, DirectFrame):
         invModel.removeNode()
         del invModel
         self.buttonModels = loader.loadModel('phase_3.5/models/gui/inventory_gui')
-        self.rowModel = self.buttonModels.find('**/InventoryRow')
         self.upButton = self.buttonModels.find('**/InventoryButtonUp')
         self.downButton = self.buttonModels.find('**/InventoryButtonDown')
         self.rolloverButton = self.buttonModels.find('**/InventoryButtonRollover')
@@ -214,20 +221,27 @@ class InventoryNew(InventoryBase.InventoryBase, DirectFrame):
         self.trackNameLabels = []
         self.trackBars = []
         self.buttons = []
+        # One board with all the rows on it. The frames of the rows only hold their things and notice the mouse.
+        high = -self.TrackYSpacing / 2.0
+        board = CardMaker('gag-board')
+        board.setFrame(-0.8333, 0.8333, self.TrackYOffset + (len(Tracks) - 1) * self.TrackYSpacing - high, self.TrackYOffset + high)
+        self.gagBoard = self.invFrame.attachNewNode(board.generate())
+        boardTexture = loader.loadTexture('phase_3.5/maps/gag_board.png')
+        boardTexture.setMinfilter(SamplerState.FTLinearMipmapLinear)
+        boardTexture.setWrapU(SamplerState.WMClamp)
+        boardTexture.setWrapV(SamplerState.WMClamp)
+        self.gagBoard.setTexture(boardTexture)
+        self.gagBoard.setTransparency(TransparencyAttrib.MAlpha)
         for track in range(0, len(Tracks)):
-            trackFrame = DirectFrame(parent=self.invFrame, image=self.rowModel, scale=(1.0, 1.0, 1.1), pos=(0, 0.3, self.TrackYOffset + track * self.TrackYSpacing), image_color=(TrackColors[track][0],
-             TrackColors[track][1],
-             TrackColors[track][2],
-             1), state=DGG.NORMAL, relief=None)
+            trackFrame = DirectFrame(parent=self.invFrame, pos=(0, 0.3, self.TrackYOffset + track * self.TrackYSpacing), frameSize=(-0.8333, 0.8333, -high, high), state=DGG.NORMAL, relief=None)
             trackFrame.bind(DGG.WITHIN, self.enterTrackFrame, extraArgs=[track])
             trackFrame.bind(DGG.WITHOUT, self.exitTrackFrame, extraArgs=[track])
             self.trackRows.append(trackFrame)
-            adjustLeft = -0.065
-            self.trackNameLabels.append(DirectLabel(text=TextEncoder.upper(Tracks[track]), parent=self.trackRows[track], pos=(-0.72 + adjustLeft, -0.1, 0.01), scale=TTLocalizer.INtrackNameLabels, relief=None, text_fg=(0.2, 0.2, 0.2, 1), text_font=getInterfaceFont(), text_align=TextNode.ALeft, textMayChange=0))
-            self.trackBars.append(DirectWaitBar(parent=self.trackRows[track], pos=(-0.58 + adjustLeft, -0.1, -0.025), relief=DGG.SUNKEN, frameSize=(-0.6,
+            self.trackNameLabels.append(DirectLabel(text=TextEncoder.upper(Tracks[track]), parent=self.trackRows[track], pos=(self.NameX, -0.1, self.NameZ), scale=TTLocalizer.INtrackNameLabels, relief=None, text_fg=(0.13, 0.12, 0.12, 1), text_font=getInterfaceFont(), text_align=TextNode.ALeft, textMayChange=0))
+            self.trackBars.append(DirectWaitBar(parent=self.trackRows[track], pos=(self.NameX + 0.15, -0.1, -0.026), relief=DGG.SUNKEN, frameSize=(-0.6,
              0.6,
-             -0.1,
-             0.1), borderWidth=(0.02, 0.02), scale=0.25, frameColor=(TrackColors[track][0] * 0.6,
+             -0.085,
+             0.085), borderWidth=(0.02, 0.02), scale=0.25, frameColor=(TrackColors[track][0] * 0.6,
              TrackColors[track][1] * 0.6,
              TrackColors[track][2] * 0.6,
              1), barColor=(TrackColors[track][0] * 0.9,
@@ -239,7 +253,7 @@ class InventoryNew(InventoryBase.InventoryBase, DirectFrame):
                 button = DirectButton(parent=self.trackRows[track], image=(self.upButton,
                  self.downButton,
                  self.rolloverButton,
-                 self.flatButton), geom=self.invModels[track][item], text='50', text_scale=0.04, text_align=TextNode.ARight, geom_scale=0.7, geom_pos=(-0.01, -0.1, 0), text_fg=Vec4(1, 1, 1, 1), text_pos=(0.07, -0.04), textMayChange=1, relief=None, image_color=(0, 0.6, 1, 1), pos=(self.ButtonXOffset + item * self.ButtonXSpacing + adjustLeft, -0.1, 0), command=self.__handleSelection, extraArgs=[track, item])
+                 self.flatButton), geom=self.invModels[track][item], text='50', text_scale=0.04, text_align=TextNode.ARight, geom_scale=0.7, geom_pos=(-0.01, -0.1, 0), text_fg=Vec4(1, 1, 1, 1), text_pos=(0.07, -0.04), textMayChange=1, relief=None, image_color=(0, 0.6, 1, 1), pos=(self.ButtonXOffset + item * self.ButtonXSpacing, -0.1, 0), scale=self.ButtonScale, command=self.__handleSelection, extraArgs=[track, item])
                 button.bind(DGG.ENTER, self.showDetail, extraArgs=[track, item])
                 button.bind(DGG.EXIT, self.hideDetail)
                 self.buttons[track].append(button)
@@ -260,6 +274,69 @@ class InventoryNew(InventoryBase.InventoryBase, DirectFrame):
             pass
         else:
             messenger.send('inventory-selection', [track, level])
+
+    def __handleLockIn(self):
+        messenger.send('inventory-lock-in')
+
+    def showPick(self, track, level, ready):
+        """Marks the gag that the player picked. LOCK-IN works as soon as it has a target."""
+        if self.pickMark:
+            self.pickMark.removeNode()
+            self.pickMark = None
+        if self.battleFrame is None:
+            return
+        self.lockInButton['state'] = DGG.NORMAL if ready else DGG.DISABLED
+        if self.tutorialFlag:
+            self.tutText['text'] = TTLocalizer.InventoryNowLockIn if ready else TTLocalizer.InventoryClickToAttack
+            if ready:
+                self.tutArrows.arrowsOff()
+        if track is None:
+            return
+        # A bright rim behind the button, and this row over its neighbours, or they would cover the rim.
+        self.trackRows[track].reparentTo(self.trackRows[track].getParent())
+        self.pickMark = self.trackRows[track].attachNewNode('pick-mark', -10)
+        self.flatButton.copyTo(self.pickMark)
+        self.pickMark.setPos(self.buttons[track][level].getPos())
+        self.pickMark.setScale(1.13 * self.ButtonScale, 1, 1.19 * self.ButtonScale)
+        self.pickMark.setColorScale(1, 0.95, 0.15, 1)
+
+    def setBattleCogs(self, cogs, luredIndices):
+        self.battleCogs = cogs
+        self.luredCogs = [cogs[i] for i in luredIndices if i < len(cogs)]
+
+    def getChanceToHit(self, track, level):
+        """What the server counts with for the Cogs of this fight, as (lowest, highest) in percent. Other Toons' gags can add to it."""
+        if track == TRAP_TRACK:
+            return 100, 100
+        cogs = [cog for cog in self.battleCogs if getattr(cog, 'dna', None)]
+        chance = AvPropAccuracy[track][level]
+        if track == LURE_TRACK and (self.toon.checkGagBonus(track, level) or self.checkPropBonus(track)):
+            chance = AvLureBonusAccuracy[level]
+        skill = 10 * self.toon.experience.getExpLevel(track)
+        if track == HEAL_TRACK:
+            return (min(MaxToonAcc, int(chance + skill * 0.5)),) * 2
+        if not cogs:
+            return (min(MaxToonAcc, chance + skill),) * 2
+        defense = lambda cog: SuitBattleGlobals.SuitAttributes[cog.dna.name]['def'][cog.getLevel()]
+        cap = lambda value: max(0, min(MaxToonAcc, int(value)))
+        lured = [cog for cog in cogs if cog in self.luredCogs]
+        if isGroup(track, level):
+            if track not in (LURE_TRACK, DROP_TRACK) and lured:
+                if len(lured) == len(cogs):
+                    return 100, 100
+                chance += 100 * len(lured) // len(cogs)
+            elif track == DROP_TRACK and len(lured) == len(cogs):
+                return 0, 0
+            return (cap(chance + skill - max(defense(cog) for cog in cogs)),) * 2
+        chances = []
+        for cog in cogs:
+            if cog not in lured:
+                chances.append(cap(chance + skill - defense(cog)))
+            elif track == DROP_TRACK:
+                chances.append(0)
+            elif track != LURE_TRACK:
+                chances.append(100)
+        return (min(chances), max(chances)) if chances else (0, 0)
 
     def __handleRun(self):
         messenger.send('inventory-run')
@@ -305,6 +382,9 @@ class InventoryNew(InventoryBase.InventoryBase, DirectFrame):
         accString = AvTrackAccStrings[track]
         if (organicBonus or propBonus) and track == LURE_TRACK:
             accString = TTLocalizer.BattleGlobalLureAccMedium
+        if self.activateMode == 'battle' and base.comfort.isOn('gag-preview'):
+            low, high = self.getChanceToHit(track, level)
+            accString = TTLocalizer.InventoryChance % high if low == high else TTLocalizer.InventoryChances % (low, high)
         self.detailDataLabel.configure(text=TTLocalizer.InventoryDetailData % {'accuracy': accString,
          'damageString': self.getToonupDmgStr(track, level),
          'damage': damage,
@@ -885,9 +965,10 @@ class InventoryNew(InventoryBase.InventoryBase, DirectFrame):
         self.battleFrame.show()
         self.battleFrame.setScale(0.9)
         self.invFrame.reparentTo(self.battleFrame)
-        self.invFrame.setPos(-0.26, 0, 0.35)
-        self.invFrame.setScale(1)
-        self.detailFrame.setPos(1.125, 0, -0.08)
+        self.invFrame.setPos(-0.25, 0, 0.349)
+        self.invFrame.setScale(0.98, 1, 1)
+        self.detailFrame.setPos(1.138, 0, 0.027)
+        self.lockInButton.show()
         self.detailFrame.setScale(1)
         self.deleteEnterButton.hide()
         self.deleteExitButton.hide()
@@ -950,9 +1031,11 @@ class InventoryNew(InventoryBase.InventoryBase, DirectFrame):
         self.battleFrame.show()
         self.battleFrame.setScale(0.9)
         self.invFrame.reparentTo(self.battleFrame)
-        self.invFrame.setPos(-0.25, 0, 0.35)
-        self.invFrame.setScale(1)
-        self.detailFrame.setPos(1.125, 0, -0.08)
+        self.invFrame.setPos(-0.25, 0, 0.349)
+        self.invFrame.setScale(0.98, 1, 1)
+        self.detailFrame.setPos(1.138, 0, 0.027)
+        self.lockInButton.hide()
+        self.fireButton.hide()
         self.detailFrame.setScale(1)
         self.deleteEnterButton.hide()
         self.deleteExitButton.hide()
@@ -980,6 +1063,7 @@ class InventoryNew(InventoryBase.InventoryBase, DirectFrame):
         return
 
     def plantTreeDeactivateButtons(self):
+        self.fireButton.show()
         self.passButton['text'] = TTLocalizer.InventoryPass
         self.invFrame.reparentTo(self)
         self.battleFrame.hide()
@@ -1095,12 +1179,14 @@ class InventoryNew(InventoryBase.InventoryBase, DirectFrame):
 
     def hideTrack(self, trackIndex):
         self.trackNameLabels[trackIndex].show()
+        self.trackNameLabels[trackIndex].setZ(self.NameAloneZ)
         self.trackBars[trackIndex].hide()
         for levelIndex in range(0, len(Levels[trackIndex])):
             self.buttons[trackIndex][levelIndex].hide()
 
     def showTrack(self, trackIndex):
         self.trackNameLabels[trackIndex].show()
+        self.trackNameLabels[trackIndex].setZ(self.NameZ)
         self.trackBars[trackIndex].show()
         for levelIndex in range(0, len(Levels[trackIndex])):
             self.buttons[trackIndex][levelIndex].show()
@@ -1189,17 +1275,52 @@ class InventoryNew(InventoryBase.InventoryBase, DirectFrame):
 
     def loadBattleFrame(self):
         battleModels = loader.loadModel('phase_3.5/models/gui/battle_gui')
-        self.battleFrame = DirectFrame(relief=None, image=battleModels.find('**/BATTLE_Menu'), image_scale=0.8, parent=self)
-        self.runButton = DirectButton(parent=self.battleFrame, relief=None, pos=(0.73, 0, -0.398), text=TTLocalizer.InventoryRun, text_scale=TTLocalizer.INrunButton, text_pos=(0, -0.02), text_fg=Vec4(1, 1, 1, 1), textMayChange=0, image=(self.upButton, self.downButton, self.rolloverButton), image_scale=1.05, image_color=(0, 0.6, 1, 1), command=self.__handleRun)
-        self.sosButton = DirectButton(parent=self.battleFrame, relief=None, pos=(0.96, 0, -0.398), text=TTLocalizer.InventorySOS, text_scale=0.05, text_pos=(0, -0.02), text_fg=Vec4(1, 1, 1, 1), textMayChange=0, image=(self.upButton, self.downButton, self.rolloverButton), image_scale=1.05, image_color=(0, 0.6, 1, 1), command=self.__handleSOS)
-        self.passButton = DirectButton(parent=self.battleFrame, relief=None, pos=(0.96, 0, -0.242), text=TTLocalizer.InventoryPass, text_scale=TTLocalizer.INpassButton, text_pos=(0, -0.02), text_fg=Vec4(1, 1, 1, 1), textMayChange=1, image=(self.upButton, self.downButton, self.rolloverButton), image_scale=1.05, image_color=(0, 0.6, 1, 1), command=self.__handlePass)
-        self.fireButton = DirectButton(parent=self.battleFrame, relief=None, pos=(0.73, 0, -0.242), text=TTLocalizer.InventoryFire, text_scale=TTLocalizer.INfireButton, text_pos=(0, -0.02), text_fg=Vec4(1, 1, 1, 1), textMayChange=0, image=(self.upButton, self.downButton, self.rolloverButton), image_scale=1.05, image_color=(0, 0.6, 1, 1), command=self.__handleFire)
-        self.tutText = DirectFrame(parent=self.battleFrame, relief=None, pos=(0.05, 0, -0.1133), scale=0.143, image=DGG.getDefaultDialogGeom(), image_scale=5.125, image_pos=(0, 0, -0.65), image_color=ToontownGlobals.GlobalDialogColor, text_scale=TTLocalizer.INclickToAttack, text=TTLocalizer.InventoryClickToAttack, textMayChange=0)
+        # The old panel, drawn again with a place for LOCK-IN.
+        panel = battleModels.find('**/BATTLE_Menu')
+        panel.setTexture(loader.loadTexture('phase_3.5/maps/BATTLE_Menu_lockin.png'), 1)
+        self.battleFrame = DirectFrame(relief=None, image=panel, image_scale=0.8, parent=self)
+        self.runButton = DirectButton(parent=self.battleFrame, relief=None, pos=(0.73, 0, -0.276), text=TTLocalizer.InventoryRun, text_scale=TTLocalizer.INrunButton, text_pos=(0, -0.02), text_fg=Vec4(1, 1, 1, 1), textMayChange=0, image=(self.upButton, self.downButton, self.rolloverButton), image_scale=1.05, image_color=(0, 0.6, 1, 1), command=self.__handleRun)
+        self.sosButton = DirectButton(parent=self.battleFrame, relief=None, pos=(0.96, 0, -0.276), text=TTLocalizer.InventorySOS, text_scale=0.05, text_pos=(0, -0.02), text_fg=Vec4(1, 1, 1, 1), textMayChange=0, image=(self.upButton, self.downButton, self.rolloverButton), image_scale=1.05, image_color=(0, 0.6, 1, 1), command=self.__handleSOS)
+        self.passButton = DirectButton(parent=self.battleFrame, relief=None, pos=(0.96, 0, -0.135), text=TTLocalizer.InventoryPass, text_scale=TTLocalizer.INpassButton, text_pos=(0, -0.02), text_fg=Vec4(1, 1, 1, 1), textMayChange=1, image=(self.upButton, self.downButton, self.rolloverButton), image_scale=1.05, image_color=(0, 0.6, 1, 1), command=self.__handlePass)
+        self.fireButton = DirectButton(parent=self.battleFrame, relief=None, pos=(0.73, 0, -0.135), text=TTLocalizer.InventoryFire, text_scale=TTLocalizer.INfireButton, text_pos=(0, -0.02), text_fg=Vec4(1, 1, 1, 1), textMayChange=0, image=(self.upButton, self.downButton, self.rolloverButton), image_scale=1.05, image_color=(0, 0.6, 1, 1), command=self.__handleFire)
+        self.tutText = DirectFrame(parent=self.battleFrame, relief=None, pos=(0.17, 0, -0.1133), scale=0.143, image=DGG.getDefaultDialogGeom(), image_scale=5.125, image_pos=(0, 0, -0.65), image_color=ToontownGlobals.GlobalDialogColor, text_scale=TTLocalizer.INclickToAttack, text=TTLocalizer.InventoryClickToAttack, textMayChange=1)
         self.tutText.hide()
+        self.lockInButton = DirectButton(parent=self.battleFrame, relief=None, pos=(0.845, 0, -0.413), text=TTLocalizer.InventoryLockIn, text_scale=0.062, text_pos=(0, -0.021), text_font=getInterfaceFont(), text_fg=Vec4(1, 1, 1, 1), text_shadow=(0, 0.25, 0, 1), text3_fg=Vec4(1, 1, 1, 0.45), text3_shadow=(0, 0, 0, 0),
+                                         image=tuple(self.__widen(button, 2.32) for button in (self.upButton, self.downButton, self.rolloverButton, self.flatButton)), image_scale=(1, 1, 0.86), image_color=(0.1, 0.75, 0.15, 1), image3_color=(0.4, 0.4, 0.4, 0.8), command=self.__handleLockIn)
+        self.lockInButton['state'] = DGG.DISABLED
         self.tutArrows = BlinkingArrows.BlinkingArrows(parent=self.battleFrame)
         battleModels.removeNode()
         self.battleFrame.hide()
         return
+
+    @staticmethod
+    def __widen(button, times):
+        """The same button, but so many times as wide, with its round ends as they were."""
+        wide = NodePath('wide')
+        copy = button.copyTo(wide)
+        copy.setPosHprScale(0, 0, 0, 0, 0, 0, 1, 1, 1)
+        geom = copy.node().modifyGeom(0)
+        low, high = copy.getTightBounds(wide)
+        vertex, uv = GeomVertexReader(geom.getVertexData(), 'vertex'), GeomVertexReader(geom.getVertexData(), 'texcoord')
+        corners = {}
+        while not vertex.isAtEnd():
+            point, spot = vertex.getData3(), uv.getData2()
+            corners[point[0] > (low[0] + high[0]) / 2, point[2] > (low[2] + high[2]) / 2] = LPoint2f(spot)
+        data = GeomVertexData('wide', GeomVertexFormat.getV3t2(), Geom.UHStatic)
+        points, spots = GeomVertexWriter(data, 'vertex'), GeomVertexWriter(data, 'texcoord')
+        half = (high[0] - low[0]) / 2
+        for x, along in ((-half * times, 0), (half - half * times, 0.5), (half * times - half, 0.5), (half * times, 1)):
+            for top in (False, True):
+                points.addData3(x, 0, high[2] if top else low[2])
+                spots.addData2(corners[False, top] * (1 - along) + corners[True, top] * along)
+        triangles = GeomTriangles(Geom.UHStatic)
+        for i in (0, 2, 4):
+            triangles.addVertices(i, i + 2, i + 3)
+            triangles.addVertices(i, i + 3, i + 1)
+        geom.clearPrimitives()
+        geom.setVertexData(data)
+        geom.addPrimitive(triangles)
+        return wide
 
     def loadPurchaseFrame(self):
         purchaseModels = loader.loadModel('phase_4/models/gui/purchase_gui')

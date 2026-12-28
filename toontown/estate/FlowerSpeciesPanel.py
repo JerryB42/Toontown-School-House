@@ -81,7 +81,7 @@ class FlowerSpeciesPanel(DirectFrame):
             varietyList = GardenGlobals.getFlowerVarieties(self.species)
             self.speciesLabels = []
             offset = 0.075
-            startPos = len(varietyList) / 2 * offset
+            startPos = len(varietyList) // 2 * offset
             if not len(varietyList) % 2:
                 startPos -= offset / 2
             for variety in range(len(varietyList)):

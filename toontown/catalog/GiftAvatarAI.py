@@ -122,6 +122,11 @@ class GiftAvatarAI:
                                                                            simbase.air.ourChannel,
                                                                            [self.getGiftScheduleBlob()]))
 
+        # The update does not come back to its own sender, so a friend who is here must be told as well.
+        recipient = simbase.air.doId2do.get(targetId)
+        if recipient:
+            recipient.setGiftSchedule(self.getGiftScheduleBlob())
+
     @staticmethod
     def createFromFields(fields):
         avatar = GiftAvatarAI()

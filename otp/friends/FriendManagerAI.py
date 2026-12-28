@@ -5,6 +5,7 @@ import random
 
 from direct.directnotify import DirectNotifyGlobal
 from direct.distributed.DistributedObjectAI import DistributedObjectAI
+from direct.distributed.MsgTypes import CLIENTAGENT_DECLARE_OBJECT
 from direct.distributed.PyDatagram import *
 
 from otp.otpbase import OTPGlobals

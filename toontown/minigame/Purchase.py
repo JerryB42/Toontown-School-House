@@ -9,6 +9,7 @@ from direct.showbase.PythonUtil import Functor
 from toontown.minigame import TravelGameGlobals
 from toontown.distributed import DelayDelete
 from toontown.toonbase import ToontownGlobals
+from toontown.toonbase import WideScreen
 from . import MinigameGlobals
 COUNT_UP_RATE = 0.15
 COUNT_UP_DURATION = 0.5
@@ -124,11 +125,16 @@ class Purchase(PurchaseBase):
         self.backgroundL.setHpr(180, 0, 0)
         self.backgroundR = self.backgroundL.copyTo(hidden)
         self.backgroundR.setPos(20, -25, -5)
+        house = self.backgroundL.copyTo(hidden)
+        for side, x in ((self.backgroundL, 25), (self.backgroundR, -25), (self.backgroundR, -50)):
+            house.copyTo(side).setPosHpr(x, 0.3, 0, 0, 0, 0)
+        house.removeNode()
         streets = loader.loadModel('phase_3.5/models/modules/street_modules')
         sidewalk = streets.find('**/street_sidewalk_40x40')
         self.sidewalk = sidewalk.copyTo(hidden)
         self.sidewalk.setPos(-20, -25, -5.5)
         self.sidewalk.setColor(0.9, 0.6, 0.4)
+        WideScreen.extend(self.sidewalk, [((-20, 0, 0), (-1, 0, 0)), ((20, 0, 0), (1, 0, 0))])
         streets.removeNode()
         doors = loader.loadModel('phase_4/models/modules/doors')
         door = doors.find('**/door_single_square_ur_door')
@@ -279,7 +285,7 @@ class Purchase(PurchaseBase):
         self.counters = []
         self.totalCounters = []
         camera.reparentTo(render)
-        base.camLens.setFov(ToontownGlobals.DefaultCameraFov)
+        base.camLens.setMinFov(ToontownGlobals.DefaultCameraFov / (4. / 3.))
         camera.setPos(0, 16.0, 2.0)
         camera.lookAt(0, 0, 0.75)
         base.transitions.irisIn(0.4)
